@@ -546,14 +546,14 @@ const breadcrumbJsonLd = {
     color: var(--accent-text);
   }
 
-  .article-content :global(a) {
+  .article-content :global(a:not(.btn)) {
     color: var(--accent-text);
     font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 0.18em;
   }
 
-  .article-content :global(a:hover) {
+  .article-content :global(a:not(.btn):hover) {
     color: var(--accent-hover);
   }
 

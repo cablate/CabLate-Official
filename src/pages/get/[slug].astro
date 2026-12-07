@@ -64,7 +64,9 @@ const breadcrumbJsonLd = {
 
   .offer-card {
     display: grid;
-    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 2.75rem);
+    padding: clamp(1.5rem, 4vw, 2.5rem);
     overflow: hidden;
   }
 
@@ -74,15 +76,16 @@ const breadcrumbJsonLd = {
 
   .offer-card__cover {
     display: block;
+    align-self: start;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: top;
-    border-right: 1px solid var(--border);
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-md);
   }
 
   .offer-card__body {
-    padding: clamp(1.5rem, 4vw, 2.5rem);
+    min-width: 0;
   }
 
   .offer-card__meta {
@@ -136,9 +139,8 @@ const breadcrumbJsonLd = {
     }
 
     .offer-card__cover {
-      max-height: 14rem;
-      border-right: 0;
-      border-bottom: 1px solid var(--border);
+      width: min(60%, 14rem);
+      margin: 0 auto;
     }
   }
 </style>
