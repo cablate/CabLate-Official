@@ -57,14 +57,6 @@ const laurenPoints = [
           <p class="resource-card__source">由 Cab 整理 Lauren Tan 的公開演講、長文與開源專案，觀念全部出自她的公開內容，她沒有參與整理，也沒有替內容背書。</p>
         </div>
       </article>
-
-      <article class="resource-card resource-card--soon page-paper paper-card paper-card--clip" aria-labelledby="resource-done">
-        <div class="resource-card__body">
-          <p class="resource-card__meta">製作中</p>
-          <h2 id="resource-done">《AI 說做完了》</h2>
-          <p>當 AI 告訴你它做完了，你該怎麼確認它真的做完，而不是只相信它的回覆。</p>
-        </div>
-      </article>
     </div>
 
   </div>
@@ -97,7 +89,7 @@ const laurenPoints = [
 
   .resources-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
     align-items: start;
   }
@@ -152,10 +144,6 @@ const laurenPoints = [
     margin: 0;
     font-size: .82rem;
     color: var(--text-muted) !important;
-  }
-
-  .resource-card--soon {
-    border-style: dashed;
   }
 
   .resources-form {
