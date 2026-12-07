@@ -10,6 +10,8 @@ import SEO from '../components/SEO.astro';
 import ArticleNav from '../components/ArticleNav.astro';
 import ArticleEnd from '../components/ArticleEnd.astro';
 import TableOfContents from '../components/TableOfContents.astro';
+import KitForm from '../components/common/KitForm.astro';
+import { siteConfig } from '../config/siteConfig';
 import { formatDate } from '../utils/format';
 
 interface Props {
@@ -20,6 +22,8 @@ interface Props {
 const { entry, headings } = Astro.props;
 const { Content } = await render(entry);
 const h2Headings = headings.filter((h) => h.depth === 2);
+// 正文裡單獨一行連到 /resources/ 的段落，會被 rehype-article-enhance 換成內嵌訂閱框插槽
+const inlineKitCount = (entry.body ?? '').match(/^\s*\[[^\]\n]+\]\(\/resources\/\)\s*$/gm)?.length ?? 0;
 
 const breadcrumbJsonLd = {
   '@context': 'https://schema.org',
@@ -103,6 +107,17 @@ const breadcrumbJsonLd = {
             <div class="article-content">
               <Content />
             </div>
+
+            {inlineKitCount > 0 && (
+              <div class="article-inline-kit-source" hidden>
+                {Array.from({ length: inlineKitCount }, (_, i) => (
+                  <div data-inline-kit-form>
+                    <p class="article-inline-kit__title">{siteConfig.newsletter.reward.title}</p>
+                    <KitForm idSuffix={`inline-${i + 1}`} loadScript={false} submitLabel="免費下載" />
+                  </div>
+                ))}
+              </div>
+            )}
 
             <ArticleEnd category={entry.data.category} tags={entry.data.tags} />
             <ArticleNav currentSlug={entry.id} />
@@ -235,6 +250,20 @@ const breadcrumbJsonLd = {
       initArticleEnhancements();
       document.addEventListener('astro:page-load', initArticleEnhancements);
     })();
+  </script>
+  <script>
+    // 把預先渲染好的訂閱框搬進正文的插槽（搬移保留 ck.5.js 綁好的事件，不用複製）
+    function mountInlineKits() {
+      const forms = document.querySelectorAll<HTMLElement>('.article-inline-kit-source [data-inline-kit-form]');
+      document.querySelectorAll<HTMLElement>('[data-inline-kit]').forEach((slot, i) => {
+        const form = forms[i];
+        if (!form || slot.dataset.mounted) return;
+        slot.dataset.mounted = '1';
+        slot.replaceChildren(form);
+      });
+    }
+    mountInlineKits();
+    document.addEventListener('astro:page-load', mountInlineKits);
   </script>
 </BaseLayout>
 
@@ -588,6 +617,21 @@ const breadcrumbJsonLd = {
     transform: scaleX(0);
     transform-origin: 0 50%;
     will-change: transform;
+  }
+
+  /* 內嵌訂閱框（正文單獨一行連到 /resources/ 的地方） */
+  .article-content :global(.article-inline-kit [data-inline-kit-form]) {
+    margin: 1.4rem 0;
+    padding: 1.1rem 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-elevated);
+  }
+
+  .article-content :global(.article-inline-kit__title) {
+    margin: 0 0 .75rem;
+    font-weight: 700;
+    color: var(--text-primary);
   }
 
   /* 資源中心入口句（rehype-article-enhance 在正文約 20% 處插入） */

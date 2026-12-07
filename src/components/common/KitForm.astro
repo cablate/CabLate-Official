@@ -11,11 +11,15 @@ import { siteConfig } from '../../config/siteConfig';
 
 interface Props {
   submitLabel?: string;
+  /** 同一頁有多個表單時用來區分 input id */
+  idSuffix?: string;
+  /** ck.5.js 一頁只載一次；同頁第二個以後的表單設 false */
+  loadScript?: boolean;
 }
 
-const { submitLabel = '免費訂閱' } = Astro.props;
+const { submitLabel = '免費訂閱', idSuffix = '', loadScript = true } = Astro.props;
 const { formId, uid } = siteConfig.convertKit;
-const inputId = `kit-email-${formId}`;
+const inputId = `kit-email-${formId}${idSuffix ? `-${idSuffix}` : ''}`;
 const options = JSON.stringify({
   settings: {
     after_subscribe: { action: 'message', success_message: siteConfig.newsletter.successMessage, redirect_url: '' },
@@ -32,7 +36,7 @@ const options = JSON.stringify({
 ---
 
 <div class="kit-form">
-  <script is:inline defer src="https://f.convertkit.com/ckjs/ck.5.js"></script>
+  {loadScript && <script is:inline defer src="https://f.convertkit.com/ckjs/ck.5.js"></script>}
   <form
     action={`https://app.kit.com/forms/${formId}/subscriptions`}
     class="seva-form formkit-form kit-form__form"

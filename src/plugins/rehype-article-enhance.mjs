@@ -185,9 +185,24 @@ function insertResourceHubNote(tree, file) {
   tree.children.splice(tree.children.indexOf(anchor) + 1, 0, resourceHubNote(match[1]));
 }
 
+/**
+ * 單獨一行、只連到資源中心的段落 -> 內嵌訂閱框的插槽。
+ * 插槽裡留原本的連結當沒有 JS 時的退路；ArticleLayout 會把同數量的 KitForm 搬進來。
+ */
+function toInlineKitSlots(tree) {
+  tree.children = tree.children.map((node) => {
+    if (node.type !== 'element' || node.tagName !== 'p') return node;
+    const content = node.children.filter((child) => !(child.type === 'text' && !child.value.trim()));
+    const only = content.length === 1 ? content[0] : null;
+    if (!only || only.type !== 'element' || only.tagName !== 'a' || only.properties?.href !== RESOURCE_HUB_HREF) return node;
+    return el('div', { className: ['article-inline-kit'], ['data-inline-kit']: '' }, [node]);
+  });
+}
+
 export function rehypeArticleEnhance() {
   return (tree, file) => {
     transform(tree);
+    toInlineKitSlots(tree);
     insertResourceHubNote(tree, file);
   };
 }
