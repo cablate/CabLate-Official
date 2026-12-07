@@ -63,7 +63,34 @@ const options = JSON.stringify({
     <p class="kit-form__note">{siteConfig.newsletter.formNote}</p>
     <ul class="kit-form__errors" data-element="errors" data-group="alert" aria-live="polite" aria-atomic="true"></ul>
   </form>
+  <!-- 送出成功後當場給下載（不必等確認信）。ck.5.js 成功時把 [data-element="fields"] 換成 [data-element="success"]。 -->
+  <div class="kit-form__reward" data-kit-reward hidden>
+    <a class="btn btn-primary kit-form__download" href={siteConfig.newsletter.reward.href} download data-analytics-placement="resource_hub_download_instant">{siteConfig.newsletter.reward.label}</a>
+  </div>
 </div>
+
+<script>
+  function watchKitForms() {
+    document.querySelectorAll<HTMLElement>('.kit-form').forEach((wrap) => {
+      if (wrap.dataset.rewardWatch) return;
+      wrap.dataset.rewardWatch = '1';
+      const form = wrap.querySelector('form');
+      const reward = wrap.querySelector<HTMLElement>('[data-kit-reward]');
+      if (!form || !reward) return;
+      const reveal = () => {
+        if (!form.querySelector('[data-element="success"]')) return false;
+        reward.hidden = false;
+        form.querySelector<HTMLElement>('.kit-form__note')?.setAttribute('hidden', '');
+        return true;
+      };
+      if (reveal()) return;
+      const observer = new MutationObserver(() => { if (reveal()) observer.disconnect(); });
+      observer.observe(form, { childList: true, subtree: true });
+    });
+  }
+  watchKitForms();
+  document.addEventListener('astro:page-load', watchKitForms);
+</script>
 
 <style>
   .kit-form {
@@ -132,6 +159,25 @@ const options = JSON.stringify({
     .kit-form__submit {
       width: auto;
     }
+  }
+
+  .kit-form__reward {
+    margin-top: .8rem;
+    text-align: left;
+  }
+
+  .kit-form__download {
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .kit-form :global(.formkit-alert-success) {
+    color: var(--text-primary);
+    line-height: 1.7;
+    text-align: left;
   }
 
   .kit-form__note {
