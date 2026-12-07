@@ -27,7 +27,7 @@ export const GET: APIRoute = async () => {
 
 - [免費 AI 工作流健檢](https://cablate.com/expertise/): 用五個問題找出 AI 卡在哪一層
 - [課程與手冊](https://cablate.com/courses/): AgentSkill 課程、Claude Code 深度工程手冊
-- [電子報](https://cablate.com/newsletter/): 每封拆一個 AI 卡點
+- [電子報](https://cablate.com/newsletter/): 分享 AI 實戰經驗、新的資源，以及課程和講座的消息。
 
 ## 關於
 

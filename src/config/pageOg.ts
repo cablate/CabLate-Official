@@ -138,13 +138,13 @@ export const pageOgEntries: PageOgEntry[] = [
     label: 'CabLate',
     badge: '電子報',
     eyebrow: '',
-    headline: ['每封信，拆一個 AI 卡點'],
+    headline: ['Cab 的 AI 實戰電子報'],
     description: '',
     footer: '免費訂閱',
     accent: '#6c4ccf',
     accentSoft: '#e6a56f',
     visual: { type: 'none' },
-    imageAlt: '訂閱 Cab 的電子報：每封拆一個 AI 卡點',
+    imageAlt: '訂閱 Cab 的電子報：AI 實戰經驗與資源分享',
   },
 ];
 
