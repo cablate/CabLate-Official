@@ -18,9 +18,11 @@ interface Props {
   loadScript?: boolean;
   /** 送出後當場給哪一份訂閱禮；省略時用 offers.ts 的預設 */
   offer?: Offer;
+  /** 拿訂閱禮用的框設 true，輸入框上方會說明同時訂閱電子報 */
+  disclose?: boolean;
 }
 
-const { submitLabel = '免費訂閱', idSuffix = '', loadScript = true, offer = getOffer() } = Astro.props;
+const { submitLabel = '免費訂閱', idSuffix = '', loadScript = true, offer = getOffer(), disclose = false } = Astro.props;
 const { formId, uid } = siteConfig.convertKit;
 const inputId = `kit-email-${formId}${idSuffix ? `-${idSuffix}` : ''}`;
 const options = JSON.stringify({
@@ -39,6 +41,7 @@ const options = JSON.stringify({
 ---
 
 <div class="kit-form">
+  {disclose && <p class="kit-form__disclosure">{siteConfig.newsletter.giftDisclosure}</p>}
   {loadScript && <script is:inline defer src="https://f.convertkit.com/ckjs/ck.5.js"></script>}
   <form
     action={`https://app.kit.com/forms/${formId}/subscriptions`}
@@ -184,6 +187,14 @@ const options = JSON.stringify({
   .kit-form :global(.formkit-alert-success) {
     color: var(--text-primary);
     line-height: 1.7;
+    text-align: left;
+  }
+
+  .kit-form__disclosure {
+    margin: 0 0 .6rem;
+    color: var(--text-secondary);
+    font-size: .9rem;
+    line-height: 1.6;
     text-align: left;
   }
 

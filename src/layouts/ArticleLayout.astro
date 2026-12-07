@@ -114,7 +114,7 @@ const breadcrumbJsonLd = {
                 {Array.from({ length: inlineKitCount }, (_, i) => (
                   <div data-inline-kit-form>
                     <p class="article-inline-kit__title">{inlineOffer.inlineTitle}</p>
-                    <KitForm idSuffix={`inline-${i + 1}`} loadScript={false} submitLabel={inlineOffer.submitLabel} offer={inlineOffer} />
+                    <KitForm idSuffix={`inline-${i + 1}`} loadScript={false} submitLabel={inlineOffer.submitLabel} offer={inlineOffer} disclose />
                   </div>
                 ))}
               </div>

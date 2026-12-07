@@ -46,7 +46,7 @@ const breadcrumbJsonLd = {
           {offer.points.map((point) => <li>{point}</li>)}
         </ul>
         <div class="offer-card__form">
-          <KitForm offer={offer} submitLabel={offer.submitLabel} />
+          <KitForm offer={offer} submitLabel={offer.submitLabel} disclose />
           <p class="offer-card__privacy"><a href="/privacy/">資料怎麼用</a></p>
         </div>
         {offer.source && <p class="offer-card__source">{offer.source}</p>}
