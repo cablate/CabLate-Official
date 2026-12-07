@@ -144,8 +144,50 @@ function transform(node) {
   node.children = node.children.flatMap(replaceNode);
 }
 
+// 資源中心入口句（正文前 20%）。文案正本：文章桌 出口/網站/資源中心/.回稿/資源中心文案.md 第 6 段 (a)。
+const RESOURCE_HUB_HREF = '/resources/';
+
+function linksTo(node, href) {
+  if (node.type === 'element' && node.tagName === 'a' && String(node.properties?.href ?? '').startsWith(href)) return true;
+  return (node.children ?? []).some((child) => linksTo(child, href));
+}
+
+function textLength(node) {
+  if (node.type === 'text') return node.value.trim().length;
+  return (node.children ?? []).reduce((sum, child) => sum + textLength(child), 0);
+}
+
+function resourceHubNote(slug) {
+  return el('aside', { className: ['article-resource-note'] }, [
+    el('p', {}, [
+      text('我也把這類 AI 實戰觀念與做法整理成 PDF，到'),
+      el('a', {
+        href: RESOURCE_HUB_HREF,
+        ['data-analytics-placement']: 'resource_hub_inline',
+        ['data-analytics-content']: slug,
+      }, [text('資源中心')]),
+      text('訂閱就能下載。'),
+    ]),
+  ]);
+}
+
+/** 在正文約 20% 處、第一個落在那之後的段落後面插入入口句；文章本身已連到資源中心就不插。 */
+function insertResourceHubNote(tree, file) {
+  const path = String(file?.path ?? '').replace(/\\/g, '/');
+  const match = path.match(/\/content\/articles\/([^/]+)\.md$/);
+  if (!match || linksTo(tree, RESOURCE_HUB_HREF)) return;
+  const blocks = tree.children.filter((child) => child.type === 'element');
+  const lengths = blocks.map(textLength);
+  const target = lengths.reduce((sum, n) => sum + n, 0) * 0.2;
+  let seen = 0;
+  const anchor = blocks.find((child, i) => (seen += lengths[i]) >= target && child.tagName === 'p');
+  if (!anchor) return;
+  tree.children.splice(tree.children.indexOf(anchor) + 1, 0, resourceHubNote(match[1]));
+}
+
 export function rehypeArticleEnhance() {
-  return (tree) => {
+  return (tree, file) => {
     transform(tree);
+    insertResourceHubNote(tree, file);
   };
 }

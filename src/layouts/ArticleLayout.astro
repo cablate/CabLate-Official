@@ -590,6 +590,24 @@ const breadcrumbJsonLd = {
     will-change: transform;
   }
 
+  /* 資源中心入口句（rehype-article-enhance 在正文約 20% 處插入） */
+  .article-content :global(.article-resource-note) {
+    margin: 1.2rem 0;
+    padding: 0.7rem 1rem;
+    border-left: 3px solid var(--accent-text);
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+  }
+
+  .article-content :global(.article-resource-note p) {
+    margin: 0;
+  }
+
+  .article-content :global(.article-resource-note a) {
+    color: var(--accent-text);
+    font-weight: 700;
+  }
+
   /* Semantic callouts ([!NOTE] / [!TIP] / [!WARNING]) */
   .article-content :global(.article-callout) {
     margin: 1.35rem 0;

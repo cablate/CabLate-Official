@@ -4,7 +4,6 @@
  */
 
 import KitForm from './common/KitForm.astro';
-import { siteConfig } from '../config/siteConfig';
 
 interface Props {
   category?: string;
@@ -27,9 +26,10 @@ const courseLabel = isClaudeOrHarness
   <div class="article-end__box">
     <div class="article-end__newsletter">
       <h2 id="article-end-title">下一個 AI 卡點，寫好先寄給你</h2>
-      <p>{siteConfig.newsletter.promise}{siteConfig.newsletter.cadence}</p>
+      <!-- 文末入口句。文案正本：文章桌 出口/網站/資源中心/.回稿/資源中心文案.md 第 6 段 (b) -->
+      <p>我會把值得反覆參考的 AI 觀念與實戰做法整理到<a href="/resources/" data-analytics-placement="resource_hub_end">資源中心</a>，訂閱電子報就能免費下載，之後有新資源也會寄給你。</p>
       <KitForm />
-      <p class="article-end__fine">隨時一鍵退訂・<a href="/privacy/">資料怎麼用</a></p>
+      <p class="article-end__fine"><a href="/privacy/">資料怎麼用</a></p>
     </div>
 
     <div class="article-end__routes" aria-label="這篇之後可以做的事">

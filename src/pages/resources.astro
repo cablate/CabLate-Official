@@ -1,0 +1,196 @@
+---
+/**
+ * Resources Page - 資源中心：訂閱電子報、確認後在 /confirm-subscription/ 拿下載連結。
+ * 文案正本：文章桌 出口/網站/資源中心/.回稿/資源中心文案.md（ChatGPT 網頁版回稿）。
+ */
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import KitForm from '../components/common/KitForm.astro';
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: '首頁', item: 'https://cablate.com/' },
+    { '@type': 'ListItem', position: 2, name: '資源中心', item: 'https://cablate.com/resources/' },
+  ],
+};
+
+const laurenPoints = [
+  '一個錯誤由強到弱的五種擋法',
+  '今天就能試的三件事，以及非程式工作的套用方式',
+  '13 條可照做的建議，附原文與影片時間點連結',
+];
+---
+
+<BaseLayout
+  title="AI 實戰資源中心｜免費中文 PDF 與實戰方法｜CabLate"
+  description="CabLate 整理的 AI 實戰資源，包含 Cursor 工程師 Lauren Tan 的 27 頁中文 PDF，從工作環境、錯誤防範到成果驗收，訂閱電子報並完成確認即可免費下載。"
+  image="/images/articles/lauren-tan-p04-onepage-v4-1.webp"
+  imageAlt="《讓 AI 值得放手：Lauren Tan 的方法》一頁摘要"
+>
+  <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbJsonLd)} />
+
+  <div class="resources-page paper-page">
+    <header class="resources-head">
+      <p class="section-label">資源中心</p>
+      <h1>AI 實戰資源中心</h1>
+      <p class="resources-lead">我把值得反覆參考的 AI 觀念與實戰做法整理成可以下載的資源。訂閱電子報並完成信箱確認，就能取得下載連結，之後有新的資源也會寄給你。</p>
+    </header>
+
+    <section class="resources-form page-paper paper-card paper-card--clip" aria-labelledby="resources-form-title">
+      <h2 id="resources-form-title">訂閱電子報，取得下載連結</h2>
+      <KitForm submitLabel="訂閱並取得資源" />
+      <p class="resources-form__privacy"><a href="/privacy/">資料怎麼用</a></p>
+    </section>
+
+    <div class="resources-grid">
+      <article class="resource-card page-paper paper-card paper-card--clip" aria-labelledby="resource-lauren">
+        <img class="resource-card__cover" src="/images/articles/lauren-tan-p04-onepage-v4-1.webp" alt="PDF 內頁：核心主張、五種擋法與先做的三件事" width="1054" height="1494" loading="eager" decoding="async" />
+        <div class="resource-card__body">
+          <p class="resource-card__meta">27 頁中文 PDF</p>
+          <h2 id="resource-lauren">《讓 AI 值得放手：Lauren Tan 的方法》</h2>
+          <p>從工作環境到成果驗收，搞懂怎麼讓 AI 很難做錯，以及怎麼判斷自己能不能放手。</p>
+          <ul class="resource-card__points">
+            {laurenPoints.map((point) => <li>{point}</li>)}
+          </ul>
+          <p class="resource-card__source">由 Cab 整理 Lauren Tan 的公開演講、長文與開源專案，觀念全部出自她的公開內容，她沒有參與整理，也沒有替內容背書。</p>
+        </div>
+      </article>
+
+      <article class="resource-card resource-card--soon page-paper paper-card paper-card--clip" aria-labelledby="resource-done">
+        <div class="resource-card__body">
+          <p class="resource-card__meta">製作中</p>
+          <h2 id="resource-done">《AI 說做完了》</h2>
+          <p>當 AI 告訴你它做完了，你該怎麼確認它真的做完，而不是只相信它的回覆。</p>
+        </div>
+      </article>
+    </div>
+
+  </div>
+</BaseLayout>
+
+<style>
+  .resources-page {
+    width: min(100% - 2rem, 62rem);
+    margin-inline: auto;
+    padding-block: clamp(1.5rem, 5vw, 3.5rem);
+    display: grid;
+    gap: clamp(1.25rem, 3vw, 2rem);
+  }
+
+  .resources-head h1 {
+    margin: .6rem 0 0;
+    font-family: var(--font-serif);
+    font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+    line-height: 1.25;
+    letter-spacing: -.02em;
+  }
+
+  .resources-lead {
+    max-width: 40rem;
+    margin: 1rem 0 0;
+    color: var(--text-secondary);
+    font-size: 1rem;
+    line-height: 1.8;
+  }
+
+  .resources-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+  }
+
+  .resource-card {
+    overflow: hidden;
+  }
+
+  .resource-card:has(.resource-card__cover) {
+    display: grid;
+    grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+  }
+
+  .resource-card__cover {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-right: 1px solid var(--border);
+  }
+
+  .resource-card__body {
+    padding: clamp(1.25rem, 3vw, 1.75rem);
+  }
+
+  .resource-card__meta {
+    margin: 0;
+    color: var(--accent-text);
+    font-family: var(--font-mono);
+    font-size: .78rem;
+    font-weight: 700;
+  }
+
+  .resource-card h2 {
+    margin: .4rem 0 .6rem;
+    font-size: clamp(1.15rem, 2vw, 1.35rem);
+    line-height: 1.4;
+  }
+
+  .resource-card p {
+    color: var(--text-secondary);
+    line-height: 1.75;
+  }
+
+  .resource-card__points {
+    margin: .8rem 0;
+    padding-left: 1.2rem;
+    color: var(--text-primary);
+    line-height: 1.8;
+  }
+
+  .resource-card__source {
+    margin: 0;
+    font-size: .82rem;
+    color: var(--text-muted) !important;
+  }
+
+  .resource-card--soon {
+    border-style: dashed;
+  }
+
+  .resources-form {
+    padding: clamp(1.25rem, 3vw, 2rem);
+  }
+
+  .resources-form h2 {
+    margin: 0 0 1rem;
+    font-size: 1.2rem;
+  }
+
+  .resources-form__privacy {
+    margin: .6rem 0 0;
+    font-size: .8rem;
+  }
+
+  .resources-form__privacy a {
+    color: var(--accent-text);
+  }
+
+  @media (max-width: 46rem) {
+    .resources-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .resource-card:has(.resource-card__cover) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .resource-card__cover {
+      max-height: 14rem;
+      object-fit: cover;
+      object-position: top;
+      border-right: 0;
+      border-bottom: 1px solid var(--border);
+    }
+  }
+</style>

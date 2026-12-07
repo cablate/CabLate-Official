@@ -1,8 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { siteConfig } from '../config/siteConfig';
 
-const description = '完成 Kit 訂閱確認後的 CabLate 返回頁，提供首頁與課程手冊入口。';
+// 文案正本：文章桌 出口/網站/資源中心/.回稿/資源中心文案.md 第 5 段（ChatGPT 網頁版回稿）
+const description = '完成 Kit 訂閱確認後的 CabLate 返回頁，提供資源中心的下載連結。';
 ---
 
 <BaseLayout title="訂閱確認完成" description={description} noSEO={true}>
@@ -13,15 +13,14 @@ const description = '完成 Kit 訂閱確認後的 CabLate 返回頁，提供首
 
   <div class="confirmation-page paper-page">
     <section class="confirmation-card page-paper paper-card paper-card--clip" aria-labelledby="confirmation-title">
-      <p class="section-label">電子報</p>
-      <h1 id="confirmation-title">訂閱好了，謝謝你</h1>
-      <p class="confirmation-copy">
-        如果你是從確認信點進來的，訂閱已經完成。{siteConfig.newsletter.promise}{siteConfig.newsletter.cadence}不想收了，每封信最下面都能一鍵退訂。
-      </p>
-      <nav class="confirmation-actions" aria-label="訂閱完成後的下一步">
-        <a class="confirmation-link confirmation-link--primary" href="/">回到首頁</a>
-        <a class="confirmation-link confirmation-link--secondary" href="/courses/">看課程與手冊</a>
+      <p class="section-label">資源中心</p>
+      <h1 id="confirmation-title">訂閱完成，資源在這裡</h1>
+      <p class="confirmation-copy">你已經完成電子報訂閱，可以直接下載下方的資源。</p>
+      <nav class="confirmation-actions" aria-label="下載資源">
+        <a class="confirmation-link confirmation-link--primary" href="/downloads/lauren-tan-let-ai-work.pdf" download data-analytics-placement="resource_hub_download">下載《讓 AI 值得放手：Lauren Tan 的方法》（27 頁 PDF）</a>
       </nav>
+      <p class="confirmation-copy">《AI 說做完了》目前還在製作中，完成後我會透過電子報寄給你。</p>
+      <p class="confirmation-copy confirmation-copy--fine">如果之後不想再收到電子報，每封信的底部都可以一鍵退訂。</p>
     </section>
   </div>
 </BaseLayout>
@@ -56,6 +55,12 @@ const description = '完成 Kit 訂閱確認後的 CabLate 返回頁，提供首
     color: var(--text-secondary);
     font-size: 0.98rem;
     line-height: 1.78;
+  }
+
+  .confirmation-copy--fine {
+    margin-top: .75rem;
+    color: var(--text-muted);
+    font-size: .85rem;
   }
 
   .confirmation-actions {

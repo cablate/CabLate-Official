@@ -1,22 +1,22 @@
 ---
 title: "AI 怎麼驗收才敢放手？Cursor 工程師 Lauren Tan 的做法整理"
 seoTitle: "AI agent 怎麼驗收才敢放手？Cursor 工程師 Lauren Tan 的做法中文整理（27 頁免費 PDF）"
-description: "Cursor 工程師 Lauren Tan 怎麼讓 AI agent 自己寫、自己驗、自己合併？她看的是環境有沒有讓它很難做錯，以及它做完能不能自己拿出證據。這篇整理一個錯誤由強到弱的五種擋法、先做的三件事，以及派工只交代五件事的寫法，附 27 頁中文 PDF 免費下載，免留 email。"
+description: "Cursor 工程師 Lauren Tan 怎麼讓 AI agent 自己寫、自己驗、自己合併？她看的是環境有沒有讓它很難做錯，以及它做完能不能自己拿出證據。這篇整理一個錯誤由強到弱的五種擋法、先做的三件事，以及派工只交代五件事的寫法，附 27 頁中文 PDF，到資源中心訂閱電子報即可免費下載。"
 publishDate: 2026-11-19T22:00:00+08:00
 category: AI工具實戰
 tags: [AI agent, Claude Code, Cursor, AI 驗收, Lauren Tan]
 readingTime: 4
 draft: false
-excerpt: "Cursor 工程師 Lauren Tan 認為，AI 能不能放手，不看模型多聰明，看環境有沒有讓它很難做錯，以及它做完能不能自己拿出證據。我把她公開的演講、長文和開源專案整理成 27 頁中文 PDF，免費下載，免留 email。"
+excerpt: "Cursor 工程師 Lauren Tan 認為，AI 能不能放手，不看模型多聰明，看環境有沒有讓它很難做錯，以及它做完能不能自己拿出證據。我把她公開的演講、長文和開源專案整理成 27 頁中文 PDF，到資源中心訂閱電子報即可免費下載。"
 problemTag: "規則越寫越多，AI 還是一直犯同樣的錯"
 ---
 用 Claude Code、Cursor 或 Codex 寫程式、跑工作流，最累的常常是 AI 做完以後，你還得一項一項檢查。規則越補越長，它還是一直踩同樣的坑，最後只好整個過程都盯著看。
 
 Cursor 工程師 Lauren Tan（@poteto）公開談過，她怎麼讓 AI agent 自己寫、自己驗，再自己把改動併進正式程式。她的看法很直接，敢不敢放手，不看模型多聰明，看環境有沒有讓它很難做錯，以及它做完能不能自己拿出證據。
 
-不管是寫程式還是日常的文書流程，這套做法都有可以借的地方。我把她公開的演講、長文和開源專案整理成一份 27 頁的中文 PDF，不用留資料就能直接下載。觀念全部出自她的公開內容，她沒有參與整理，也沒有替內容背書。
+不管是寫程式還是日常的文書流程，這套做法都有可以借的地方。我把她公開的演講、長文和開源專案整理成一份 27 頁的中文 PDF，到資源中心訂閱電子報就能免費下載。觀念全部出自她的公開內容，她沒有參與整理，也沒有替內容背書。
 
-[下載《讓 AI 值得放手：Lauren Tan 的方法》（27 頁 PDF）](/downloads/lauren-tan-let-ai-work.pdf)
+[到資源中心訂閱並下載《讓 AI 值得放手：Lauren Tan 的方法》（27 頁 PDF）](/resources/)
 
 ## 為什麼規則寫越多，AI 還是一直犯錯？
 
@@ -56,4 +56,4 @@ Cursor 工程師 Lauren Tan（@poteto）公開談過，她怎麼讓 AI agent 自
 
 完整的觀念整理、非程式工作怎麼套用、13 條可以照著做的建議，還有每一處原文和影片時間點的連結，都放在這份 PDF 裡。
 
-[下載《讓 AI 值得放手：Lauren Tan 的方法》（27 頁 PDF）](/downloads/lauren-tan-let-ai-work.pdf)
+[到資源中心訂閱並下載《讓 AI 值得放手：Lauren Tan 的方法》（27 頁 PDF）](/resources/)

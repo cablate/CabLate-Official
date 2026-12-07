@@ -60,6 +60,7 @@ const options = JSON.stringify({
         <span>{submitLabel}</span>
       </button>
     </div>
+    <p class="kit-form__note">{siteConfig.newsletter.formNote}</p>
     <ul class="kit-form__errors" data-element="errors" data-group="alert" aria-live="polite" aria-atomic="true"></ul>
   </form>
 </div>
@@ -131,6 +132,14 @@ const options = JSON.stringify({
     .kit-form__submit {
       width: auto;
     }
+  }
+
+  .kit-form__note {
+    margin: .55rem 0 0;
+    color: var(--text-muted);
+    font-size: .8rem;
+    line-height: 1.6;
+    text-align: left;
   }
 
   .kit-form__errors:empty {
