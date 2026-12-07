@@ -33,12 +33,6 @@ export const siteConfig = {
     privacyUse: '寄送電子報內容，以及新課程、手冊更新或公開活動的通知',
     successMessage: '只差最後一步。PDF 可以直接從下方下載，記得到信箱點擊確認信中的按鈕，才算完成電子報訂閱。如果沒看到信，記得到垃圾郵件或促銷分類找一下。',
     formNote: '送出後請到信箱確認，可隨時退訂',
-    // 送出後當場給的下載（資源中心）；文案正本：文章桌 出口/網站/資源中心/.回稿/資源中心文案.md 第 5 段
-    reward: {
-      href: '/downloads/lauren-tan-let-ai-work.pdf',
-      title: '免費下載《讓 AI 值得放手》（27 頁 PDF）',
-      label: '下載《讓 AI 值得放手：Lauren Tan 的方法》（27 頁 PDF）',
-    },
   },
 
   // External service IDs

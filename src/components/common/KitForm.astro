@@ -8,6 +8,7 @@
  */
 
 import { siteConfig } from '../../config/siteConfig';
+import { getOffer, type Offer } from '../../config/offers';
 
 interface Props {
   submitLabel?: string;
@@ -15,9 +16,11 @@ interface Props {
   idSuffix?: string;
   /** ck.5.js 一頁只載一次；同頁第二個以後的表單設 false */
   loadScript?: boolean;
+  /** 送出後當場給哪一份訂閱禮；省略時用 offers.ts 的預設 */
+  offer?: Offer;
 }
 
-const { submitLabel = '免費訂閱', idSuffix = '', loadScript = true } = Astro.props;
+const { submitLabel = '免費訂閱', idSuffix = '', loadScript = true, offer = getOffer() } = Astro.props;
 const { formId, uid } = siteConfig.convertKit;
 const inputId = `kit-email-${formId}${idSuffix ? `-${idSuffix}` : ''}`;
 const options = JSON.stringify({
@@ -69,7 +72,7 @@ const options = JSON.stringify({
   </form>
   <!-- 送出成功後當場給下載（不必等確認信）。ck.5.js 成功時把 [data-element="fields"] 換成 [data-element="success"]。 -->
   <div class="kit-form__reward" data-kit-reward hidden>
-    <a class="btn btn-primary kit-form__download" href={siteConfig.newsletter.reward.href} download data-analytics-placement="resource_hub_download_instant">{siteConfig.newsletter.reward.label}</a>
+    <a class="btn btn-primary kit-form__download" href={offer.file.href} download data-analytics-placement="resource_hub_download_instant" data-analytics-content={offer.slug}>{offer.file.label}</a>
   </div>
 </div>
 

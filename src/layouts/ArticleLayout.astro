@@ -11,7 +11,7 @@ import ArticleNav from '../components/ArticleNav.astro';
 import ArticleEnd from '../components/ArticleEnd.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 import KitForm from '../components/common/KitForm.astro';
-import { siteConfig } from '../config/siteConfig';
+import { getOffer } from '../config/offers';
 import { formatDate } from '../utils/format';
 
 interface Props {
@@ -23,6 +23,7 @@ const { entry, headings } = Astro.props;
 const { Content } = await render(entry);
 const h2Headings = headings.filter((h) => h.depth === 2);
 // 正文裡單獨一行連到 /resources/ 的段落，會被 rehype-article-enhance 換成內嵌訂閱框插槽
+const inlineOffer = getOffer();
 const inlineKitCount = (entry.body ?? '').match(/^\s*\[[^\]\n]+\]\(\/resources\/\)\s*$/gm)?.length ?? 0;
 
 const breadcrumbJsonLd = {
@@ -112,8 +113,8 @@ const breadcrumbJsonLd = {
               <div class="article-inline-kit-source" hidden>
                 {Array.from({ length: inlineKitCount }, (_, i) => (
                   <div data-inline-kit-form>
-                    <p class="article-inline-kit__title">{siteConfig.newsletter.reward.title}</p>
-                    <KitForm idSuffix={`inline-${i + 1}`} loadScript={false} submitLabel="取得 PDF" />
+                    <p class="article-inline-kit__title">{inlineOffer.inlineTitle}</p>
+                    <KitForm idSuffix={`inline-${i + 1}`} loadScript={false} submitLabel={inlineOffer.submitLabel} offer={inlineOffer} />
                   </div>
                 ))}
               </div>

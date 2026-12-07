@@ -14,3 +14,6 @@
 # 資源中心的訂閱禮不進搜尋結果，搜尋流量導回 /resources/ 與文章頁
 /downloads/lauren-tan-let-ai-work.pdf
   X-Robots-Tag: noindex, nofollow
+
+/downloads/gifts/*
+  X-Robots-Tag: noindex, nofollow

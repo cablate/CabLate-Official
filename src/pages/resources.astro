@@ -1,11 +1,12 @@
 ---
 /**
- * Resources Page - 資源中心：訂閱電子報、確認後在 /confirm-subscription/ 拿下載連結。
+ * Resources Page - 資源中心：上方訂閱框送出後當場給預設訂閱禮；卡片列出 offers.ts 的每一份，各連到 /get/<slug>/。
  * 文案正本：文章桌 出口/網站/資源中心/.回稿/資源中心文案.md（ChatGPT 網頁版回稿）。
  */
 
 import BaseLayout from '../layouts/BaseLayout.astro';
 import KitForm from '../components/common/KitForm.astro';
+import { offers } from '../config/offers';
 
 const breadcrumbJsonLd = {
   '@context': 'https://schema.org',
@@ -16,11 +17,6 @@ const breadcrumbJsonLd = {
   ],
 };
 
-const laurenPoints = [
-  '一個錯誤由強到弱的五種擋法',
-  '今天就能試的三件事，以及非程式工作的套用方式',
-  '13 條可照做的建議，附原文與影片時間點連結',
-];
 ---
 
 <BaseLayout
@@ -45,18 +41,20 @@ const laurenPoints = [
     </section>
 
     <div class="resources-grid">
-      <article class="resource-card page-paper paper-card paper-card--clip" aria-labelledby="resource-lauren">
-        <img class="resource-card__cover" src="/images/articles/lauren-tan-p04-onepage-v4-1.webp" alt="PDF 內頁：核心主張、五種擋法與先做的三件事" width="1054" height="1494" loading="eager" decoding="async" />
-        <div class="resource-card__body">
-          <p class="resource-card__meta">27 頁中文 PDF</p>
-          <h2 id="resource-lauren">《讓 AI 值得放手：Lauren Tan 的方法》</h2>
-          <p>從工作環境到成果驗收，搞懂怎麼讓 AI 很難做錯，以及怎麼判斷自己能不能放手。</p>
-          <ul class="resource-card__points">
-            {laurenPoints.map((point) => <li>{point}</li>)}
-          </ul>
-          <p class="resource-card__source">由 Cab 整理 Lauren Tan 的公開演講、長文與開源專案，觀念全部出自她的公開內容，她沒有參與整理，也沒有替內容背書。</p>
-        </div>
-      </article>
+      {offers.map((offer) => (
+        <article class="resource-card page-paper paper-card paper-card--clip" aria-labelledby={`resource-${offer.slug}`}>
+          {offer.cover && <img class="resource-card__cover" src={offer.cover.src} alt={offer.cover.alt} width={offer.cover.width} height={offer.cover.height} loading="lazy" decoding="async" />}
+          <div class="resource-card__body">
+            <p class="resource-card__meta">{offer.format}</p>
+            <h2 id={`resource-${offer.slug}`}><a href={`/get/${offer.slug}/`}>{offer.name}</a></h2>
+            <p>{offer.summary}</p>
+            <ul class="resource-card__points">
+              {offer.points.map((point) => <li>{point}</li>)}
+            </ul>
+            {offer.source && <p class="resource-card__source">{offer.source}</p>}
+          </div>
+        </article>
+      ))}
     </div>
 
   </div>
@@ -122,6 +120,12 @@ const laurenPoints = [
     font-weight: 700;
   }
 
+  .resource-card h2 a {
+    color: inherit;
+    text-decoration-color: var(--accent);
+    text-underline-offset: .2em;
+  }
+
   .resource-card h2 {
     margin: .4rem 0 .6rem;
     font-size: clamp(1.15rem, 2vw, 1.35rem);
@@ -143,7 +147,7 @@ const laurenPoints = [
   .resource-card__source {
     margin: 0;
     font-size: .82rem;
-    color: var(--text-muted) !important;
+    color: var(--text-secondary) !important;
   }
 
   .resources-form {
