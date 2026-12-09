@@ -28,8 +28,10 @@ const breadcrumbJsonLd = {
 <BaseLayout
   title={offer.seo.title}
   description={offer.seo.description}
-  image={offer.cover?.src}
-  imageAlt={offer.cover?.alt}
+  image={offer.og ? `/og/get/${offer.slug}.png` : offer.cover?.src}
+  imageAlt={offer.og ? offer.name : offer.cover?.alt}
+  imageWidth={offer.og ? 1200 : undefined}
+  imageHeight={offer.og ? 630 : undefined}
 >
   <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbJsonLd)} />
 

@@ -20,6 +20,8 @@ export interface Offer {
   /** 來源或授權說明，沒有就省略 */
   source?: string;
   cover?: { src: string; width: number; height: number; alt: string };
+  /** 連結預覽封面（/og/get/<slug>.png，1200×630）：膠囊字、一句解決什麼問題、底部行動句、檔案真封面（public/ 底下路徑） */
+  og?: { badge: string; audience: string; footer: string; cover: string };
   file: {
     href: string;
     /** 送出後出現的下載鈕文字 */
@@ -48,6 +50,12 @@ export const offers: Offer[] = [
       width: 1054,
       height: 1494,
       alt: 'PDF 內頁：核心主張、五種擋法與先做的三件事',
+    },
+    og: {
+      badge: '免費',
+      audience: '從工作環境到成果驗收，搞懂怎麼讓 AI 很難做錯，以及怎麼判斷自己能不能放手。',
+      footer: '填 email 免費下載',
+      cover: 'images/gifts/lauren-tan-let-ai-work-cover.png',
     },
     file: {
       href: '/downloads/lauren-tan-let-ai-work.pdf',
