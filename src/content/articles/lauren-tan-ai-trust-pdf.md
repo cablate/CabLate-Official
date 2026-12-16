@@ -22,7 +22,7 @@ Cursor 工程師 Lauren Tan（@poteto）公開談過，她怎麼讓 AI agent 自
 
 因為文字規則就算被 AI 跳過，也不會有任何檢查失敗來提醒你，所以她遇到錯誤時，會先找比文字更硬的地方擋。
 
-她談過糾正可以放在哪四個地方，演講裡也把人工審查排成成本最高的一層，下面這張表是我把兩者合在一起、由強到弱排成的五種擋法（來源：[AI Engineer 演講 08:43](https://www.youtube.com/watch?v=O_zcc6Xl12g&t=523s)、[pstack `/correct`](https://github.com/cursor/plugins/tree/main/pstack/skills/correct)）。文字規則排在倒數第二，前面三種都靠結構和程式擋下來：
+她在 [pstack 的 `/correct`](https://github.com/cursor/plugins/tree/main/pstack/skills/correct) 談過糾正可以放在哪四個地方，[AI Engineer 演講 08:43](https://www.youtube.com/watch?v=O_zcc6Xl12g&t=523s) 也把人工審查排成成本最高的一層，下面這張表是我把兩者合在一起、由強到弱排成的五種擋法。文字規則排在倒數第二，前面三種都靠結構和程式擋下來：
 
 | 由強到弱 | 擋法 | 怎麼做 |
 | --- | --- | --- |
