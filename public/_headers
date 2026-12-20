@@ -11,9 +11,10 @@
 /images/*
   Cache-Control: public, max-age=604800
 
-# 資源中心的訂閱禮不進搜尋結果，搜尋流量導回 /resources/ 與文章頁
+# Lauren PDF 已被 Google 收錄且排名靠前：用 canonical 把排名轉給文章頁（有留 Email 下載欄），不加 noindex（兩者並用會互相抵銷）
 /downloads/lauren-tan-let-ai-work.pdf
-  X-Robots-Tag: noindex, nofollow
+  Link: <https://cablate.com/articles/lauren-tan-ai-trust-pdf/>; rel="canonical"
 
+# 其他訂閱禮不進搜尋結果
 /downloads/gifts/*
   X-Robots-Tag: noindex, nofollow
