@@ -1,6 +1,6 @@
 ---
 title: "對話一換 AI 就失憶？別只靠 /compact，拆成「交接摘要＋專案筆記＋進度備忘」讓新對話直接接手"
-seoTitle: "Claude Code 換對話失憶怎麼辦？比 /compact 更穩的三層交接與快取保溫做法（ctx-handoff）"
+seoTitle: "Claude handoff 怎麼做？換對話不失憶、比 /compact 更穩的三層交接（ctx-handoff）"
 description: "用 Claude Code 長時間工作時，單靠內建 /compact 易漏掉規格與禁詞，離開一小時快取又過期。拆解開源外掛 ctx-handoff-mod 如何把記憶分成「交接摘要、專案筆記、進度備忘」讓有效資訊提升至 90% 以上，並附不裝外掛也可直接複製的五項交接提示詞。"
 publishDate: 2026-11-09T09:40:00+08:00
 category: AI工具實戰
