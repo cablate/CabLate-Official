@@ -68,6 +68,40 @@ export const offers: Offer[] = [
       description: '從工作環境到成果驗收，搞懂怎麼讓 AI 很難做錯，以及怎麼判斷自己能不能放手。填寫 email 即可免費下載。',
     },
   },
+  {
+    slug: 'beyond-prompts-ai-agent',
+    name: '《比提示詞更重要的事：AI Agent 的核心協作心法》',
+    format: '13 頁中文 PDF',
+    summary: '搞清楚哪些事該交給 AI、怎麼驗收，以及怎麼讓它下次不再犯同樣的錯。',
+    points: [
+      '我的每日開工單與復盤報告做法，讓每次使用 AI 的經驗都能累積到下一次。',
+      '透過大膽許願、程式碼減半、連結檢查與 Reels 剪輯案例，理解怎麼讓 AI 自己想做法。',
+      '透過規則、正反範例、檢查腳本與不同模型的測試，讓 AI 的工作流程更穩定。',
+    ],
+    source: '整理自 Cab 2026 年 12 月 20 日在台中 Claude 小聚的講座〈比提示詞更重要的事〉，含現場問答。',
+    cover: {
+      src: '/images/articles/beyond-prompts-ai-agent-p04.webp',
+      width: 1240,
+      height: 1754,
+      alt: 'PDF 內頁：AI 讀到什麼，甲方與心理諮商師的比喻',
+    },
+    og: {
+      badge: '免費',
+      audience: '搞清楚哪些事該交給 AI、怎麼驗收，以及怎麼讓它下次不再犯同樣的錯。',
+      footer: '填 email 免費下載',
+      cover: 'images/gifts/beyond-prompts-ai-agent-cover.png',
+    },
+    file: {
+      href: '/downloads/gifts/beyond-prompts-ai-agent.pdf',
+      label: '下載《比提示詞更重要的事》（13 頁 PDF）',
+    },
+    inlineTitle: '免費下載《比提示詞更重要的事》（13 頁 PDF）',
+    submitLabel: '免費領取',
+    seo: {
+      title: '比提示詞更重要的事：AI Agent 的核心協作心法',
+      description: 'Cab 台中小聚講座整理，從每日復盤、大膽許願、成果驗收到全自動的邊際效益，分享我實際使用 AI 的協作心法。13 頁 PDF，填 email 即可免費下載。',
+    },
+  },
 ];
 
 export const DEFAULT_OFFER_SLUG = 'lauren-tan-let-ai-work';

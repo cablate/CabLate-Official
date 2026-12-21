@@ -56,7 +56,8 @@ export const GET: APIRoute = async ({ props }) => {
             div({ marginLeft: '18px', color: accent, fontSize: '26px' }, offer.format),
           ]),
           div({ display: 'flex', flexDirection: 'column' }, [
-            div({ fontSize: '80px', lineHeight: 1.1, letterSpacing: '-2.4px' }, mainTitle),
+            // 面板內寬約 664px：書名超過 8 個字就縮字級，避免最後一個字自己掉到第二行
+            div({ fontSize: `${Math.min(80, Math.floor(630 / mainTitle.length))}px`, lineHeight: 1.1, letterSpacing: '-2.4px' }, mainTitle),
             ...(subTitle ? [div({ marginTop: '10px', color: accent, fontSize: '36px' }, subTitle)] : []),
             div({ marginTop: '26px', color: muted, fontSize: '27px', lineHeight: 1.45 }, offer.og.audience),
           ]),
