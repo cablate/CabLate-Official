@@ -135,6 +135,8 @@ export const teachingSessions = [
   { id: 'securities', time: '2026.08', title: '非工程職 Claude Agent 內訓', audience: '證券業 PM、QA、維運', format: '線上 4 小時', detail: '用他們自己的業務案例，現場做出自己業務用的 Agent。', tags: ['企業內訓', '非工程職'] },
   { id: 'association', time: '2026.09', title: 'AI Codex 兩日班', audience: '全國性協會的推廣人員', format: '實體 16 小時', detail: '從整理資料走到做出網站，兩天課堂上做出 23 個網站。', tags: ['16 小時', '23 個網站'] },
   { id: 'engineering', time: '2026.09', title: 'Claude Code 系統化開發', audience: '外商前端、後端、QA 工程師', format: '實體 6 小時', detail: '課前收 31 筆需求，現場以實作、講評和問答為主。', tags: ['工程團隊', '29 人出席'] },
+  { id: 'building-materials', time: '2026.12', title: '一天企業 AI 內訓', audience: '建材業的業務、工務、會計', format: '實體 6 小時', detail: '課前收 17 項部門需求，下午照部門用自己的工作實作，當天示範的流程整理成 4 個 Skill 帶回去用。', tags: ['企業內訓', '4 個 Skill'] },
+  { id: 'taichung-meetup', time: '2026.12', title: '〈比提示詞更重要的事〉', audience: 'Claude 台中小聚', format: '實體 50 分鐘', detail: '講怎麼分工給 AI、怎麼驗收、怎麼讓它不再犯同樣的錯；會後整理成 26 頁免費 PDF。', tags: ['社群講座', '26 頁 PDF'] },
 ] as const;
 
 /** Threads 原句；逐字引用，附日期與貼文 */
