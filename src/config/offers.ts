@@ -80,10 +80,10 @@ export const offers: Offer[] = [
     ],
     source: '整理自 Cab 2026 年 12 月 20 日在台中 Claude 小聚的講座〈比提示詞更重要的事〉，含現場問答。',
     cover: {
-      src: '/images/articles/beyond-prompts-ai-agent-p04.webp',
+      src: '/images/gifts/beyond-prompts-ai-agent-cover.png',
       width: 1167,
       height: 1654,
-      alt: 'PDF 內頁：AI 讀到什麼，甲方與心理諮商師的比喻',
+      alt: '《比提示詞更重要的事》封面：人把文件交給機械手，機械手交回打勾的文件',
     },
     og: {
       badge: '免費',
