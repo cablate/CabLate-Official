@@ -175,7 +175,7 @@ function resourceHubNote(slug) {
 function insertResourceHubNote(tree, file) {
   const path = String(file?.path ?? '').replace(/\\/g, '/');
   const match = path.match(/\/content\/articles\/([^/]+)\.md$/);
-  if (!match || linksTo(tree, RESOURCE_HUB_HREF)) return;
+  if (!match || linksTo(tree, RESOURCE_HUB_HREF) || linksTo(tree, '/get/')) return;
   const blocks = tree.children.filter((child) => child.type === 'element');
   const lengths = blocks.map(textLength);
   const target = lengths.reduce((sum, n) => sum + n, 0) * 0.2;
@@ -186,15 +186,17 @@ function insertResourceHubNote(tree, file) {
 }
 
 /**
- * 單獨一行、只連到資源中心的段落 -> 內嵌訂閱框的插槽。
- * 插槽裡留原本的連結當沒有 JS 時的退路；ArticleLayout 會把同數量的 KitForm 搬進來。
+ * 單獨一行、只連到資源中心（給預設那份）或 /get/<slug>/（給那一份）的段落 -> 內嵌訂閱框的插槽。
+ * 插槽裡留原本的連結當沒有 JS 時的退路；ArticleLayout 會照同樣的順序把對應的 KitForm 搬進來。
  */
+export const INLINE_KIT_HREF = /^(?:\/resources\/|\/get\/[a-z0-9-]+\/?)$/;
+
 function toInlineKitSlots(tree) {
   tree.children = tree.children.map((node) => {
     if (node.type !== 'element' || node.tagName !== 'p') return node;
     const content = node.children.filter((child) => !(child.type === 'text' && !child.value.trim()));
     const only = content.length === 1 ? content[0] : null;
-    if (!only || only.type !== 'element' || only.tagName !== 'a' || only.properties?.href !== RESOURCE_HUB_HREF) return node;
+    if (!only || only.type !== 'element' || only.tagName !== 'a' || !INLINE_KIT_HREF.test(String(only.properties?.href ?? ''))) return node;
     return el('div', { className: ['article-inline-kit'], ['data-inline-kit']: '' }, [node]);
   });
 }

@@ -22,9 +22,9 @@ interface Props {
 const { entry, headings } = Astro.props;
 const { Content } = await render(entry);
 const h2Headings = headings.filter((h) => h.depth === 2);
-// 正文裡單獨一行連到 /resources/ 的段落，會被 rehype-article-enhance 換成內嵌訂閱框插槽
-const inlineOffer = getOffer();
-const inlineKitCount = (entry.body ?? '').match(/^\s*\[[^\]\n]+\]\(\/resources\/\)\s*$/gm)?.length ?? 0;
+// 正文裡單獨一行連到 /resources/（預設那份）或 /get/<slug>/（那一份）的段落，會被 rehype-article-enhance 換成內嵌訂閱框插槽
+const inlineOffers = [...(entry.body ?? '').matchAll(/^\s*\[[^\]\n]+\]\((\/resources\/|\/get\/([a-z0-9-]+)\/?)\)\s*$/gm)]
+  .map((m) => getOffer(m[2]));
 
 const breadcrumbJsonLd = {
   '@context': 'https://schema.org',
@@ -109,9 +109,9 @@ const breadcrumbJsonLd = {
               <Content />
             </div>
 
-            {inlineKitCount > 0 && (
+            {inlineOffers.length > 0 && (
               <div class="article-inline-kit-source" hidden>
-                {Array.from({ length: inlineKitCount }, (_, i) => (
+                {inlineOffers.map((inlineOffer, i) => (
                   <div data-inline-kit-form>
                     <p class="article-inline-kit__title">{inlineOffer.inlineTitle}</p>
                     <KitForm idSuffix={`inline-${i + 1}`} loadScript={false} submitLabel={inlineOffer.submitLabel} offer={inlineOffer} disclose />
