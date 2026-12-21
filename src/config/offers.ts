@@ -71,7 +71,7 @@ export const offers: Offer[] = [
   {
     slug: 'beyond-prompts-ai-agent',
     name: '《比提示詞更重要的事：AI Agent 的核心協作心法》',
-    format: '24 頁中文 PDF',
+    format: '26 頁中文 PDF',
     summary: '搞清楚哪些事該交給 AI、怎麼驗收，以及怎麼讓它下次不再犯同樣的錯。',
     points: [
       '我的每日開工單與復盤報告做法，讓每次使用 AI 的經驗都能累積到下一次。',
@@ -93,13 +93,13 @@ export const offers: Offer[] = [
     },
     file: {
       href: '/downloads/gifts/beyond-prompts-ai-agent.pdf',
-      label: '下載《比提示詞更重要的事》（24 頁 PDF）',
+      label: '下載《比提示詞更重要的事》（26 頁 PDF）',
     },
-    inlineTitle: '免費下載《比提示詞更重要的事》（24 頁 PDF）',
+    inlineTitle: '免費下載《比提示詞更重要的事》（26 頁 PDF）',
     submitLabel: '免費領取',
     seo: {
       title: '比提示詞更重要的事：AI Agent 的核心協作心法',
-      description: 'Cab 台中小聚講座整理，從每日復盤、大膽許願、成果驗收到全自動的邊際效益，分享我實際使用 AI 的協作心法。24 頁 PDF，填 email 即可免費下載。',
+      description: 'Cab 台中小聚講座整理，從每日復盤、大膽許願、成果驗收到全自動的邊際效益，分享我實際使用 AI 的協作心法。26 頁 PDF，填 email 即可免費下載。',
     },
   },
 ];
