@@ -97,8 +97,7 @@
 }
 
 .application-form-card > header h2,
-.application-ready h2,
-.application-boundary h2 {
+.application-ready h2 {
   margin: 0.7rem 0 0;
   font-size: clamp(1.2rem, 1.8vw, 1.45rem);
   line-height: 1.35;
@@ -107,8 +106,7 @@
 }
 
 .application-form-card > header > [data-form-description],
-.application-ready > div > p,
-.application-boundary li {
+.application-ready > div > p {
   color: var(--text-secondary);
   font-size: 0.95rem;
   line-height: 1.72;
@@ -121,7 +119,7 @@
   margin: 1rem 0 0;
   padding: 0;
   color: var(--text-secondary);
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   list-style: none;
 }
 
@@ -169,7 +167,7 @@
 #service-application-form legend > span,
 .application-field label > span:not([data-situation-label]) {
   margin-inline-start: 0.35rem;
-  font-size: 0.72rem;
+  font-size: 0.9rem;
 }
 
 .application-required {
@@ -185,7 +183,7 @@
 .application-choice > p {
   margin: -0.75rem 0 1rem;
   color: var(--text-secondary);
-  font-size: 0.87rem;
+  font-size: 0.9rem;
   line-height: 1.65;
 }
 
@@ -246,7 +244,7 @@
 .application-choice__grid small,
 .application-focus__grid small {
   color: var(--text-secondary);
-  font-size: 0.82rem;
+  font-size: 0.9rem;
   line-height: 1.65;
 }
 
@@ -258,6 +256,7 @@
 
 .application-field {
   display: grid;
+  align-content: start;
   min-width: 0;
   margin-block-end: 1.5rem;
 }
@@ -309,7 +308,7 @@
 .application-field .application-help {
   margin: 0.45rem 0 0;
   color: var(--text-muted);
-  font-size: 0.78rem;
+  font-size: 0.9rem;
   line-height: 1.6;
 }
 
@@ -319,7 +318,7 @@
   align-items: center;
   margin: 0.45rem 0 0;
   color: var(--status-error);
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   font-weight: 700;
 }
 
@@ -367,7 +366,7 @@
 
 .application-selected-service label > span {
   color: var(--text-muted);
-  font-size: 0.74rem;
+  font-size: 0.9rem;
   font-weight: 700;
 }
 
@@ -435,7 +434,7 @@
   border-inline-start: 3px solid var(--accent-text);
   background: var(--surface-input);
   color: var(--text-secondary);
-  font-size: 0.84rem;
+  font-size: 0.9rem;
   line-height: 1.65;
 }
 
@@ -445,7 +444,7 @@
 
 .application-route-offer strong {
   color: var(--text-primary);
-  font-size: 0.76rem;
+  font-size: 0.9rem;
 }
 
 .application-optional {
@@ -499,7 +498,7 @@
 .application-verification > p {
   margin: 0;
   color: var(--text-muted);
-  font-size: 0.78rem;
+  font-size: 0.9rem;
   line-height: 1.6;
 }
 
@@ -543,7 +542,7 @@
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: 0.82rem;
+  font-size: 0.9rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -577,7 +576,7 @@
   max-width: 28rem;
   margin: 0;
   color: var(--text-muted);
-  font-size: 0.78rem;
+  font-size: 0.9rem;
   line-height: 1.6;
 }
 
@@ -616,14 +615,14 @@
 
 .application-ready__receipt > div > span {
   color: var(--text-muted);
-  font-size: 0.72rem;
+  font-size: 0.9rem;
   font-weight: 700;
 }
 
 .application-ready__receipt strong {
   overflow-wrap: anywhere;
   font-family: var(--font-mono);
-  font-size: 0.86rem;
+  font-size: 0.9rem;
   user-select: all;
 }
 
@@ -638,7 +637,7 @@
   background: var(--surface-input);
   color: var(--text-primary);
   font: inherit;
-  font-size: 0.82rem;
+  font-size: 0.9rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -665,44 +664,13 @@
   min-block-size: 1.25rem;
   margin: 0.35rem 0 0;
   color: var(--accent-text);
-  font-size: 0.76rem;
+  font-size: 0.9rem;
   font-weight: 700;
 }
 
-.application-boundary {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(20rem, 1.1fr);
-  gap: clamp(1.5rem, 5vw, 4.5rem);
-  align-items: start;
-  padding-block: clamp(1.5rem, 3vw, 2.5rem);
-  border-top: 1px solid var(--border);
-}
-
-.application-boundary[hidden] {
+/* 選好服務之前，標籤還沒有字 */
+.application-page .section-label:empty {
   display: none;
-}
-
-.application-boundary ul {
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--border-strong);
-  list-style: none;
-}
-
-.application-boundary li {
-  display: grid;
-  grid-template-columns: 1.25rem minmax(0, 1fr);
-  gap: 0.7rem;
-  padding-block: 1rem;
-  border-bottom: 1px solid var(--border);
-}
-
-.application-boundary li svg {
-  color: var(--accent-text);
-}
-
-.application-boundary li > span {
-  min-width: 0;
 }
 
 @media (max-width: 760px) {
@@ -718,7 +686,6 @@
     width: min(100% - 1rem, 72rem);
   }
 
-  .application-boundary,
   .application-ready,
   .application-field-grid,
   .application-choice__grid,
@@ -797,7 +764,7 @@
     gap: 0.35rem;
     align-items: baseline;
     padding: 0.55rem 0.65rem;
-    font-size: 0.78rem;
+    font-size: 0.9rem;
   }
 
   .application-route-offer strong {

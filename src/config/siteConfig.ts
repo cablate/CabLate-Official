@@ -28,14 +28,14 @@ export const siteConfig = {
 
   /** 電子報對外說法；訂閱頁、確認頁、隱私權政策都引用這裡 */
   newsletter: {
-    promise: '我會把 AI 實戰經驗與新的資源透過電子報分享給你。',
-    cadence: '課程和講座的消息也會寄給你，隨時都可以一鍵退訂。',
+    promise: '我會把自己用 AI 遇到的問題、後來的做法寫進電子報。',
+    cadence: '有新的 PDF、課程或講座也會寄給你，隨時都可以一鍵退訂。',
     privacyUse: '寄送電子報內容，以及新課程、手冊更新或公開活動的通知',
     // Kit 的確認信 2026-12-09 已關，送出就完成訂閱；重新打開確認信時，這兩句要一起改回來
     successMessage: '訂閱完成。PDF 可以直接從下方下載，之後有新的資源也會寄給你。',
-    formNote: '送出就完成訂閱，可隨時退訂',
+    formNote: '送出即完成訂閱，可隨時退訂。',
     // 拿訂閱禮的框上方說明：送出前講清楚會訂閱電子報（文案：文章桌 .回稿/資源中心文案-修3.md 版本一）
-    giftDisclosure: '填寫 email 即可下載資源，並訂閱 Cab 的 AI 實戰電子報。',
+    giftDisclosure: '填寫 email 即可當場下載，並訂閱 Cab 的 AI 實戰電子報。',
   },
 
   // External service IDs

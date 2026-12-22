@@ -109,9 +109,7 @@ const expectJsonLdTypes = (route, expected) => {
 
 expectJsonLdTypes('services/consulting/index.html', ['Service', 'FAQPage', 'BreadcrumbList']);
 expectJsonLdTypes('services/enterprise/index.html', ['Service', 'FAQPage', 'BreadcrumbList']);
-expectJsonLdTypes('services/partnerships/index.html', ['Service', 'FAQPage', 'BreadcrumbList']);
 expectJsonLdTypes('courses/index.html', ['BreadcrumbList', 'ItemList']);
-expectJsonLdTypes('services/index.html', ['BreadcrumbList', 'ItemList']);
 expectJsonLdTypes('about/index.html', ['ProfilePage', 'BreadcrumbList', 'VideoObject']);
 expectJsonLdTypes('newsletter/index.html', ['BreadcrumbList']);
 
@@ -126,10 +124,8 @@ const expectTitleKeywords = (route, keywords) => {
 expectTitleKeywords('articles/index.html', ['AI Agent', 'Claude Code']);
 expectTitleKeywords('courses/index.html', ['Claude Code', 'AgentSkill']);
 expectTitleKeywords('expertise/index.html', ['AI 工作流']);
-expectTitleKeywords('services/index.html', ['AI', '企業內訓']);
 expectTitleKeywords('services/consulting/index.html', ['AI', '諮詢']);
-expectTitleKeywords('services/enterprise/index.html', ['企業 AI 內訓', '工作坊']);
-expectTitleKeywords('services/partnerships/index.html', ['AI', '工作坊']);
+expectTitleKeywords('services/enterprise/index.html', ['企業 AI 內訓', '講座', '工作坊']);
 expectTitleKeywords('about/index.html', ['Cab', 'Claude Code']);
 expectTitleKeywords('newsletter/index.html', ['AI 電子報', 'Claude Code']);
 expectTitleKeywords('subscribe/index.html', ['AI 電子報', 'CabLate']);
@@ -144,9 +140,20 @@ for (const file of walk(dist).filter((path) => /\.(html|js|css|txt|xml|json)$/.t
 }
 const redirectRules = readFileSync(join(dist, '_redirects'), 'utf8').split(/\r?\n/).filter((line) => line.trim() && !line.startsWith('#'));
 const firstWildcard = redirectRules.findIndex((line) => line.includes('*'));
-for (const from of ['/services/coaching/', '/services/coaching']) {
-  const index = redirectRules.indexOf(`${from} /services/consulting/ 301`);
-  assert(index !== -1 && (firstWildcard === -1 || index < firstWildcard), `_redirects: ${from} must 301 to /services/consulting/ before any wildcard rule`);
+// 2026-12-22: the services overview and the speaking page were merged into /services/enterprise/.
+const mergedPages = { '/services/coaching': '/services/consulting/', '/services/partnerships': '/services/enterprise/', '/services': '/services/enterprise/' };
+for (const [from, to] of Object.entries(mergedPages)) {
+  for (const path of [`${from}/`, from]) {
+    const index = redirectRules.indexOf(`${path} ${to} 301`);
+    assert(index !== -1 && (firstWildcard === -1 || index < firstWildcard), `_redirects: ${path} must 301 to ${to} before any wildcard rule`);
+  }
+  assert(!existsSync(join(dist, from, 'index.html')), `${from}/: the merged page must not be built`);
+}
+for (const file of walk(dist).filter((path) => /\.(html|txt|xml)$/.test(path))) {
+  const text = readFileSync(file, 'utf8');
+  for (const link of ['services/partnerships', 'href="/services/"', 'cablate.com/services/"', 'cablate.com/services/<', 'cablate.com/services/)']) {
+    assert(!text.includes(link), `${relative(dist, file).replaceAll('\\', '/')}: still links to a merged page (${link})`);
+  }
 }
 
 const llmsPath = join(dist, 'llms.txt');

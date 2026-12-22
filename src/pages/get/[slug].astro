@@ -55,12 +55,12 @@ const breadcrumbJsonLd = {
       </div>
       <div class="offer-maker">
         <img src="/images/photos/cablate-portrait-real-v1.webp" alt="Cab 在講座上拿著麥克風講解" width="1400" height="1400" decoding="async" />
-        <p>整理這份的是 Cab，在第一線教 AI 落地，從農會推廣人員教到外商工程團隊。<a href="/about/">我的經歷</a></p>
+        <p>整理這份的是 Cab，工程師出身的 AI 講師，從農會推廣人員教到外商工程團隊。<a href="/about/">我的經歷</a></p>
       </div>
     </div>
 
     <section class="offer-details" aria-labelledby="offer-details-title">
-      <h2 id="offer-details-title">裡面有什麼</h2>
+      <h2 id="offer-details-title">{offer.insideTitle}</h2>
       <ul>
         {offer.points.map((point) => <li>{point}</li>)}
       </ul>

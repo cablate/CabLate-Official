@@ -1,23 +1,23 @@
 ---
 /**
- * Resources Page - 資源中心：offers.ts 的每一份各一列，「領取」連到 /get/<slug>/，在那一頁填 email 當場下載。
+ * Resources Page - 免費資源：offers.ts 的每一份各一塊，按鈕連到 /get/<slug>/，在那一頁填 email 當場下載。
  * 這頁不放訂閱框：訂閱框一次只能給一份檔案，放在清單上方會讓想要另一份的人拿錯。只想訂閱的人走最下面的電子報連結。
  * 新增資源只要在 offers.ts 加一筆，這頁不用改。
  */
 
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { ArrowRight } from '@lucide/astro';
 import { offers } from '../config/offers';
-import { siteConfig } from '../config/siteConfig';
+import '../styles/page.css';
 
 const breadcrumbJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: '首頁', item: 'https://cablate.com/' },
-    { '@type': 'ListItem', position: 2, name: '資源中心', item: 'https://cablate.com/resources/' },
+    { '@type': 'ListItem', position: 2, name: '免費資源', item: 'https://cablate.com/resources/' },
   ],
 };
-
 ---
 
 <BaseLayout
@@ -28,165 +28,52 @@ const breadcrumbJsonLd = {
 >
   <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbJsonLd)} />
 
-  <div class="resources-page">
-    <header class="resources-head">
-      <p class="section-label">資源中心</p>
-      <h1>AI 實戰資源中心</h1>
-      <p class="resources-lead">我把值得反覆參考的 AI 觀念與實戰做法整理成免費資源。挑一份你要的，填 email 就能直接下載。</p>
+  <div class="page">
+    <header class="page-hero page-hero--plain">
+      <div>
+        <h1><span>免費 PDF，</span><span>拿回去就能試</span></h1>
+        <p>我把實用的 AI 做法整理成中文 PDF。挑一份你想看的，填 email 就能當場下載。</p>
+      </div>
     </header>
 
-    <ul class="resources-list" aria-label="可以領取的資源">
+    <ul class="gifts" aria-label="可以下載的 PDF">
       {offers.map((offer) => (
-        <li class:list={['resource', { 'resource--plain': !offer.cover }]}>
-          {offer.cover && <img class="resource__cover" src={offer.cover.src} alt="" width={offer.cover.width} height={offer.cover.height} decoding="async" />}
-          <div class="resource__text">
-            <h2><a href={`/get/${offer.slug}/`}>{offer.name}</a></h2>
-            <p class="resource__fit">{offer.fit}</p>
-            <p class="resource__format">{offer.format}</p>
+        <li>
+          {offer.cover && <img src={offer.cover.src} alt={offer.cover.alt} width={offer.cover.width} height={offer.cover.height} decoding="async" />}
+          <div>
+            <h2>{offer.name}</h2>
+            <p>{offer.fit}</p>
+            <ul>{offer.points.map((point) => <li>{point}</li>)}</ul>
+            <div class="page-hero__go">
+              <a class="btn btn-primary" href={`/get/${offer.slug}/`}>免費下載 <ArrowRight size={17} aria-hidden="true" /></a>
+              <span>{offer.format}</span>
+            </div>
           </div>
-          <a class="btn btn-primary resource__get" href={`/get/${offer.slug}/`} aria-label={`領取${offer.name}`}>領取</a>
         </li>
       ))}
     </ul>
 
-    <section class="resources-subscribe" aria-labelledby="resources-subscribe-title">
-      <div>
-        <h2 id="resources-subscribe-title">只想訂閱電子報？</h2>
-        <p>{siteConfig.newsletter.promise}</p>
-      </div>
-      <a class="btn btn-ghost" href="/newsletter/">訂閱電子報</a>
-    </section>
+    <ul class="rows rows--link">
+      <li><a href="/expertise/"><strong>AI 工作流健檢</strong><p>拿一件最近 AI 做壞的事，照五個問題找出先改哪裡。填的內容只留在你的瀏覽器。</p><span>約 3 分鐘</span></a></li>
+      <li><a href="/newsletter/"><strong>AI 實戰電子報</strong><p>我用 AI 遇到的問題、後來的做法，還有新的 PDF，都會寄給你。</p><span>可隨時退訂</span></a></li>
+    </ul>
   </div>
 </BaseLayout>
 
 <style>
-  .resources-page {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: clamp(1.5rem, 3vw, 2.25rem);
-    width: min(100% - 2rem, 58rem);
-    margin-inline: auto;
-    padding-block: clamp(1.25rem, 5vw, 3.5rem);
-  }
+  .gifts { display: grid; gap: 1.2rem; }
+  .gifts > li { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: clamp(1.4rem, 3.4vw, 3rem); align-items: center; padding: clamp(1.3rem, 2.8vw, 2.4rem); border-radius: var(--radius-md); background: var(--surface-elevated); }
+  .gifts img { width: 100%; height: auto; border-radius: .35rem; box-shadow: var(--shadow-md); }
+  .gifts h2 { font-size: clamp(1.4rem, 2.2vw, 1.9rem); text-indent: -.5em; }
+  .gifts p { margin-top: .7rem; color: var(--text-secondary); }
+  .gifts li ul { display: grid; gap: .4rem; margin-top: .9rem; }
+  .gifts li li { position: relative; padding-left: 1.1rem; line-height: 1.65; }
+  .gifts li li::before { content: ''; position: absolute; left: .1rem; top: .68em; width: .4rem; height: .4rem; border-radius: 50%; background: var(--accent); }
+  .gifts .page-hero__go span { color: var(--text-muted); }
 
-  .resources-head h1 {
-    margin: .4rem 0 0;
-    font-family: var(--font-serif);
-    font-size: 1.75rem;
-    line-height: 1.25;
-    letter-spacing: -.02em;
-  }
-
-  .resources-lead {
-    max-width: 40rem;
-    margin: .75rem 0 0;
-    color: var(--text-secondary);
-    font-size: 1rem;
-    line-height: 1.75;
-  }
-
-  .resources-list {
-    margin: 0;
-    padding: 0;
-    border-bottom: 1px solid var(--border);
-    list-style: none;
-  }
-
-  .resource {
-    display: grid;
-    grid-template-columns: 5.5rem minmax(0, 1fr);
-    gap: 1rem;
-    align-items: center;
-    padding-block: 1.25rem;
-    border-top: 1px solid var(--border);
-  }
-
-  .resource--plain {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .resource__cover {
-    display: block;
-    width: 100%;
-    height: auto;
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    box-shadow: var(--shadow-sm);
-  }
-
-  .resource h2 {
-    margin: 0;
-    font-size: 1.125rem;
-    line-height: 1.45;
-    overflow-wrap: break-word;
-    text-wrap: balance;
-  }
-
-  .resource h2 a {
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .resource h2 a:hover {
-    color: var(--accent-text);
-  }
-
-  .resource__fit {
-    margin: .4rem 0 0;
-    line-height: 1.65;
-  }
-
-  .resource__format {
-    margin: .3rem 0 0;
-    color: var(--text-secondary);
-    font-size: .875rem;
-    line-height: 1.5;
-  }
-
-  .resource__get {
-    grid-column: 1 / -1;
-  }
-
-  .resources-subscribe {
-    display: grid;
-    gap: 1rem;
-  }
-
-  .resources-subscribe h2 {
-    margin: 0;
-    font-size: 1.125rem;
-    line-height: 1.4;
-  }
-
-  .resources-subscribe p {
-    margin: .35rem 0 0;
-    color: var(--text-secondary);
-    line-height: 1.7;
-  }
-
-  @media (min-width: 46rem) {
-    .resource {
-      grid-template-columns: 7.5rem minmax(0, 1fr) auto;
-      gap: 1.75rem;
-      padding-block: 1.5rem;
-    }
-
-    .resource--plain {
-      grid-template-columns: minmax(0, 1fr) auto;
-    }
-
-    .resource h2 {
-      font-size: 1.3rem;
-    }
-
-    .resource__get {
-      grid-column: auto;
-      min-width: 8rem;
-    }
-
-    .resources-subscribe {
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: center;
-    }
+  @media (max-width: 40rem) {
+    .gifts > li { grid-template-columns: minmax(0, 1fr); }
+    .gifts img { max-width: 11rem; }
+    .gifts h2 { text-indent: 0; }
   }
 </style>

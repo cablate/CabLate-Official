@@ -28,18 +28,18 @@ const walk = (dir) => readdirSync(dir).flatMap((name) => {
 assert(count(homeSource, /<h1\b/g) === 1, 'home source must contain exactly one H1');
 assert(count(expertiseSource, /<h1\b/g) === 1, 'expertise source must contain exactly one H1');
 assert(homeSource.includes("href: '/expertise/'"), 'home self-check route to /expertise/ is missing');
-assert(expertiseSource.includes('aria-label="開始檢查一件 AI 做壞的事"') && expertiseSource.includes('href="#workflow-check"'), 'expertise Hero CTA contract is missing');
+assert(expertiseSource.includes('aria-label="開始免費健檢，檢查一件 AI 做壞的事"') && expertiseSource.includes('href="#workflow-check"'), 'expertise Hero CTA contract is missing');
 assert(!homeSource.includes('給還在觀望的你'), 'retired anxiety section is still present');
 assert(!homeSource.includes('代表案例') && !homeSource.includes('stars／') && !homeSource.includes('位學員'), 'unapproved proof is rendered on home');
 
 const navBlock = navigationSource.match(/export const primaryNavigationGroups = \[([\s\S]*?)\] as const;/)?.[1] ?? '';
-assert(count(navBlock.replace(/^\s*\/\/.*$/gm, ''), /href:/g) === 7, 'primary navigation must contain exactly seven active destination links');
+assert(count(navBlock.replace(/^\s*\/\/.*$/gm, ''), /href:/g) === 6, 'primary navigation must contain exactly six active destination links');
 assert(!navBlock.includes('陪跑') && !navBlock.includes('/services/coaching/'), 'navigation still links to the retired coaching service');
-for (const label of ['企業內訓', '講座與共創', '專案諮詢', '課程與手冊', '免費資源', '文章', '關於 Cab']) {
+for (const label of ['企業內訓與講座', '專案諮詢', '課程與手冊', '免費資源', '文章', '關於 Cab']) {
   assert(navBlock.includes(`label: '${label}'`), `navigation label missing: ${label}`);
 }
 assert(!headerSource.includes('site-rail__social'), 'header still renders external/social links');
-for (const label of ['免費健檢', '課程與手冊', '合作方式', '關於', 'CabAI 學習平台', 'Email', 'Threads', 'GitHub', '隱私權政策']) assert(layoutSource.includes(label), `footer label missing: ${label}`);
+for (const label of ['免費健檢', '課程與手冊', '企業內訓與講座', '專案諮詢', '關於 Cab', 'CabAI 學習平台', 'Email', 'Threads', 'GitHub', '隱私權政策']) assert(layoutSource.includes(label), `footer label missing: ${label}`);
 assert(layoutSource.includes('href="/articles/"') && layoutSource.includes('href="/rss.xml"'), 'footer must link to articles and RSS (decision D1)');
 
 assert(count(worksheetSource, /<fieldset class="layer-check"/g) === 1 && worksheetSource.includes('diagnosticLayers.map'), 'worksheet must render the five data-driven fieldsets');
@@ -64,7 +64,7 @@ if (existsSync(join(root, 'dist'))) {
   assert(count(expertiseHtml, /<fieldset class="layer-check"/g) === 5, 'built expertise must contain five check fieldsets');
   assert(!/<script[^>]+src=["']https:\/\/www\.googletagmanager\.com/i.test(expertiseHtml), 'built expertise eagerly loads an outbound analytics script');
   assert(notFoundHtml.includes('noindex, follow'), 'built 404 robots contract is missing');
-  for (const route of ['', 'expertise', 'courses', 'services', 'about', 'privacy', 'newsletter']) {
+  for (const route of ['', 'expertise', 'courses', 'services/enterprise', 'services/consulting', 'about', 'privacy', 'newsletter']) {
     const path = route ? join(root, 'dist', route, 'index.html') : join(root, 'dist', 'index.html');
     assert(existsSync(path), `built internal route is missing: /${route}`);
   }

@@ -2,9 +2,10 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 import Newsletter from '../components/sections/Newsletter.astro';
+import Facts from '../components/common/Facts.astro';
 import { ArrowRight } from '@lucide/astro';
 import { siteConfig } from '../config/siteConfig';
-import { proofPoints, teachingSessions, threadsQuotes } from '../config/authority';
+import { companySessions, threadsQuotes } from '../config/authority';
 import { offers } from '../config/offers';
 
 const publishedArticles = (await getCollection('articles'))
@@ -12,43 +13,39 @@ const publishedArticles = (await getCollection('articles'))
   .sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf());
 const recentArticles = publishedArticles.slice(0, 4);
 
-const [people, sessions, rating, followers] = proofPoints;
-
 // 首頁只有這一段講「怎麼找我」：團隊一邊、個人一邊，名稱、一句話、長度或價格各一格。
 const teamPlans = [
-  { name: '講座', fit: '先讓全員或主管有共同的說法。', terms: '1–2 小時', href: '/services/partnerships/' },
-  { name: '實作工作坊', fit: '一個部門拿自己的工作來練，每人帶電腦做。', terms: '半日或全日', href: '/services/enterprise/' },
-  { name: '兩日班或分週導入', fit: '從零做到能用的成果，或挑一段流程試做。', terms: '16 小時或分週', href: '/services/enterprise/' },
+  { name: '講座', fit: '讓主管和同仁知道，手上的工作有哪些可以交給 AI。', terms: '1–2 小時', href: '/services/enterprise/' },
+  { name: '實作工作坊', fit: '每人帶電腦，直接拿自己平常的工作來練。', terms: '半日或全日', href: '/services/enterprise/' },
+  { name: '兩日班或分週導入', fit: '從零做出能用的成果，或挑一段工作流程試做。', terms: '16 小時或分週', href: '/services/enterprise/' },
 ];
 const selfPlans = [
-  { name: '先檢查一個任務', fit: '拿一件最近做壞的事，照五個問題看先修哪裡。', terms: '免費', href: '/expertise/' },
+  { name: 'AI 工作流健檢', fit: '拿一件最近 AI 做壞的事，照五個問題找出先改哪裡。', terms: '免費', href: '/expertise/' },
   { name: '課程與手冊', fit: 'AgentSkill 課程和 Claude Code 手冊，都有免費試看。', terms: 'NT$1,500 起', href: '/courses/' },
-  { name: '找我一起看', fit: '專案卡住了，用 60 分鐘找出問題和下一步。', terms: 'NT$5,000', href: '/services/consulting/' },
+  { name: '專案諮詢', fit: '專案卡住了，用 60 分鐘一起找出問題，決定下一步。', terms: 'NT$5,000', href: '/services/consulting/' },
 ];
 
 // 左邊是常見的情況，右邊是我怎麼處理。成績數字只在下一段「教過這些人」出現，這裡不重複。
 const fixes = [
-  { problem: '練的不是自己的工作', title: '用你們自己的工作當練習題', body: '課前先收需求，示範和練習照你們的工作設計。' },
-  { problem: '程度差很多，卻上同一堂', title: '每個人都動手', body: '課堂用我自己開發的互動系統 Synora，每個人現場交作業，我現場講評。' },
-  { problem: '下課就沒人可以問', title: '下課前要做出東西', body: '目標是帶得走的成果。課後回收作品和心得，給你們下一步的建議。' },
+  { problem: '課堂上會做，回去卻用不上', title: '直接拿自己的工作來練', body: '開課前先收需求，拿你們平常遇到的問題設計課程。' },
+  { problem: '每個人程度不同，光聽看不出來', title: '讓每個人都動手', body: '我用自己開發的互動系統 Synora 收作業，當場就看得到大家做到哪裡、哪裡要再講一次。' },
+  { problem: '下課後又得從頭摸索', title: '把課堂成果帶回去用', body: '課堂上就開始做自己的工作，課後回收作品和心得，給你們下一步的建議。' },
 ];
 
-const featuredIds = ['association', 'engineering', 'building-materials', 'securities', 'logistics'];
-const featuredSessions = featuredIds.flatMap((id) => teachingSessions.filter((session) => session.id === id));
-const otherSessions = teachingSessions.filter((session) => !featuredIds.includes(session.id));
+const featuredSessions = companySessions.slice(0, 6);
 
 // 只在標點後換行，不讓詞從中間斷開。
-const phrases = (text: string) => text.split(/(?<=[，？。])/).filter(Boolean);
+const phrases = (text: string) => text.split(/(?<=[，？。』])/).filter(Boolean);
 const quote = threadsQuotes.find((item) => item.postId === 'DX60sO6FOfY') ?? threadsQuotes[0];
 ---
 
-<BaseLayout title="CabLate｜AI 企業內訓、講座與 Claude Code" description="Cab 在第一線教 AI 落地：從農會推廣人員教到外商工程團隊，自己每天用 Claude Code 工作。提供企業內訓、講座、工作坊，也接 AI 諮詢。" image="/og/pages/home.png" imageAlt="CabLate：我在第一線教 AI 落地，自己也每天用它工作。" imageWidth={1200} imageHeight={630}>
+<BaseLayout title="CabLate｜AI 企業內訓、講座與 Claude Code" description="Cab 是工程師出身的 AI 講師，從農會推廣人員教到外商工程團隊，每天自己用 Claude Code 工作。企業內訓、講座、工作坊都拿學員自己的工作來練，也接專案諮詢。" image="/og/pages/home.png" imageAlt="CabLate：AI 課上完，大家真的有用在工作上嗎？" imageWidth={1200} imageHeight={630}>
   <div class="home">
     <section class="hero" aria-labelledby="home-title">
       <div class="hero__text">
-        <h1 id="home-title"><span>AI 課上完，</span><span>大家有真的</span><span>用進工作嗎？</span></h1>
-        <p class="hero__who"><span>我是 Cab，在第一線教 AI 落地，</span><span>從農會推廣人員教到外商工程團隊。</span></p>
-        <p>我教的是怎麼判斷 AI 該不該用、怎麼用才划算。我自己也每天用 Claude Code 工作。</p>
+        <h1 id="home-title"><span>AI 課上完，</span><span>大家真的有</span><span>用在工作上嗎？</span></h1>
+        <p class="hero__who"><span>我是 Cab，工程師出身的 AI 講師，</span><span>從農會推廣人員教到外商工程團隊。</span></p>
+        <p>我每天用 Claude Code 工作，也教大家怎麼把手上的工作交給 AI，讓這次做對的方法，下次還能用。</p>
         <div class="hero__go">
           <a class="btn btn-primary" href="/services/enterprise/">邀請我上課或內訓 <ArrowRight size={18} aria-hidden="true" /></a>
           <a class="more" href="#free">先拿免費 PDF</a>
@@ -58,13 +55,7 @@ const quote = threadsQuotes.find((item) => item.postId === 'DX60sO6FOfY') ?? thr
         <img src="/images/photos/cablate-speaking-ai-meetup-april-refined-v1.webp" alt="Cab 在 AI 小聚現場分享 AI 協作與工作流程" width="1122" height="1402" fetchpriority="high" />
         <img src="/images/photos/cablate-speaking-workshop-0627-refined-v1.webp" alt="Cab 在工作坊現場與學員拆解實作問題" width="1122" height="1402" fetchpriority="low" />
       </figure>
-      <p class="hero__facts">
-        <span><b>{people.value}</b> {people.unit}上過課</span>
-        <span><b>{sessions.value}</b> {sessions.unit}講座、工作坊與內訓</span>
-        <span>AgentSkill 課程評價 <b>{rating.value}</b> {rating.unit}</span>
-        <span>Threads <b>{followers.value}</b> {followers.unit}追蹤</span>
-        <small>前兩項截至 {people.asOf}，後兩項截至 {rating.asOf}</small>
-      </p>
+      <Facts />
     </section>
 
     <section class="doors" aria-labelledby="doors-title">
@@ -90,34 +81,27 @@ const quote = threadsQuotes.find((item) => item.postId === 'DX60sO6FOfY') ?? thr
     <section class="fixes" aria-labelledby="fixes-title">
       <img src="/images/photos/taichung-room-bright.webp" width="1500" height="1130" loading="lazy" decoding="async" alt="教室後方看過去，聽眾對著投影幕，Cab 站在前面講解" />
       <div>
-        <h2 id="fixes-title"><span>很多 AI 課上完，</span><span>隔週就沒人在用了</span></h2>
+        <h2 id="fixes-title"><span>想讓大家回去用得上，</span><span>我會這樣教</span></h2>
         <ul>
           {fixes.map((item) => (
             <li><span>常見：{item.problem}</span><strong>{item.title}</strong><p>{item.body}</p></li>
           ))}
         </ul>
-        <p class="fixes__note">每一場都是我本人設計、本人上課，不轉包、不換人。</p>
+        <p class="fixes__note">每一場都由我親自設計、親自上課。</p>
       </div>
     </section>
 
     <section class="taught" aria-labelledby="taught-title">
       <header>
         <h2 id="taught-title"><span>這一年，</span><span>我教過這些人</span></h2>
-        <p>有沒寫過程式的推廣人員，也有天天寫程式的工程師。</p>
+        <p>從沒寫過程式的人，到每天都在開發系統的工程師。</p>
       </header>
       <ul>
         {featuredSessions.map((session) => (
           <li><strong>{session.audience}</strong><p>{session.detail}</p><span>{session.format}</span></li>
         ))}
       </ul>
-      <details>
-        <summary>再看 {otherSessions.length} 場公開講座</summary>
-        <ul>
-          {otherSessions.map((session) => (
-            <li><strong>{session.title}</strong><p>{session.detail}</p><span>{session.time}・{session.format}</span></li>
-          ))}
-        </ul>
-      </details>
+      <a class="more" href="/services/enterprise/#taught-title">看更多授課案例</a>
     </section>
 
     <section class="said" aria-label="我在 Threads 寫過的一句">
@@ -131,7 +115,7 @@ const quote = threadsQuotes.find((item) => item.postId === 'DX60sO6FOfY') ?? thr
     <div class="take">
       <section class="free" id="free" aria-labelledby="free-title">
         <h2 id="free-title">先拿一份回去看</h2>
-        <p>我把常教的做法整理成 PDF，填 email 就能當場免費下載。</p>
+        <p>我把實用的 AI 做法整理成 PDF，填 email 就能當場免費下載。</p>
         <ul>
           {offers.map((offer) => (
             <li>
@@ -155,8 +139,8 @@ const quote = threadsQuotes.find((item) => item.postId === 'DX60sO6FOfY') ?? thr
 
     <section class="last" aria-labelledby="last-title">
       <div>
-        <h2 id="last-title"><span>還沒決定要上什麼，</span><span>也可以先聊</span></h2>
-        <p>跟我說你們的工作和想做到哪裡。需求先聊，不收費，填表後我會親自回覆。</p>
+        <h2 id="last-title"><span>還沒決定課程內容？</span><span>先聊聊</span></h2>
+        <p>跟我說你們平常在做什麼、希望上完課有什麼改變。先聊需求，不收費，我會親自回覆。</p>
         <a class="btn btn-primary" href="/services/enterprise/">談企業內訓或工作坊 <ArrowRight size={17} aria-hidden="true" /></a>
       </div>
     </section>
@@ -186,9 +170,9 @@ const quote = threadsQuotes.find((item) => item.postId === 'DX60sO6FOfY') ?? thr
   .hero__photos { display: grid; grid-template-columns: 1.22fr 1fr; gap: .75rem; margin: 0; align-items: end; }
   .hero__photos img { width: 100%; height: clamp(17rem, 34vw, 28rem); object-fit: cover; border-radius: var(--radius-md); }
   .hero__photos img:last-child { height: clamp(14rem, 28vw, 23rem); object-position: 62% 30%; }
-  .hero .hero__facts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1.9rem; margin: 0; color: var(--text-primary); font-size: 1rem; }
-  .hero__facts b { font-family: var(--font-serif); font-size: 1.35rem; color: var(--accent-text); }
-  .hero__facts small { color: var(--text-muted); font-size: .82rem; }
+  .hero :global(.facts) { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1.9rem; margin: 0; color: var(--text-primary); font-size: 1rem; }
+  .hero :global(.facts b) { font-family: var(--font-serif); font-size: 1.35rem; color: var(--accent-text); }
+  .hero :global(.facts small) { color: var(--text-muted); font-size: .82rem; }
 
   .doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem clamp(1rem, 1.8vw, 1.6rem); }
   .doors > h2 { grid-column: 1 / -1; }
@@ -218,8 +202,7 @@ const quote = threadsQuotes.find((item) => item.postId === 'DX60sO6FOfY') ?? thr
   .taught strong { font-size: 1.05rem; line-height: 1.5; }
   .taught li p { color: var(--text-secondary); line-height: 1.65; }
   .taught li span { color: var(--text-muted); font-size: .92rem; text-align: right; }
-  .taught summary { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: .4rem; padding-inline: 1.1rem; color: var(--accent-text); font-weight: 700; cursor: pointer; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .4em; list-style: none; }
-  .taught summary::-webkit-details-marker { display: none; }
+  .taught .more { margin-top: .4rem; padding-inline: 1.1rem; }
 
   .said { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); border-radius: var(--radius-md); overflow: hidden; background: var(--bg-muted); }
   .said blockquote { align-self: center; margin: 0; padding: clamp(1.5rem, 3.4vw, 3rem); }
@@ -251,7 +234,7 @@ const quote = threadsQuotes.find((item) => item.postId === 'DX60sO6FOfY') ?? thr
     .hero, .doors, .fixes, .said, .take { grid-template-columns: minmax(0, 1fr); }
     .hero__photos img { height: 58vw; }
     .hero__photos img:last-child { height: 48vw; }
-    .hero .hero__facts { gap: .1rem 1.4rem; }
+    .hero :global(.facts) { gap: .1rem 1.4rem; }
     .fixes > img { min-height: 0; aspect-ratio: 1.45; }
     .taught li { grid-template-columns: minmax(0, 1fr); padding: .8rem 1rem; }
     .taught li span { text-align: left; }

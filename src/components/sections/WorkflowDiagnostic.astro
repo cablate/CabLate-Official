@@ -6,14 +6,14 @@ import { diagnosticChoices, diagnosticLayers } from '../../config/workflowDiagno
 <section class="workflow-check" id="workflow-check" aria-labelledby="workflow-check-title" data-workflow-diagnostic>
   <header class="worksheet-heading">
     <p class="section-label">第 1 步・挑一件事</p>
-    <h2 id="workflow-check-title" tabindex="-1">挑一件最近 AI 做壞的事就好</h2>
-    <p>你填的內容只留在這個分頁。重新整理或離開就會清掉，不會送到任何伺服器。</p>
+    <h2 id="workflow-check-title" tabindex="-1">最近哪件事被 AI 做壞了？</h2>
+    <p>填的內容只留在這個分頁，重新整理或離開就會清除，不會傳到任何伺服器。</p>
   </header>
 
   <div class="task-sheet" aria-label="任務現況">
     <label>任務：我希望 AI 幫我完成＿＿＿＿。<textarea rows="2" data-field="task" autocomplete="off"></textarea></label>
-    <label>實際結果：它最後＿＿＿＿。<textarea rows="2" data-field="actual" autocomplete="off"></textarea></label>
-    <label>我為什麼不能直接使用：＿＿＿＿。<textarea rows="2" data-field="unusable" autocomplete="off"></textarea></label>
+    <label>實際結果：AI 最後做出來的是＿＿＿＿。<textarea rows="2" data-field="actual" autocomplete="off"></textarea></label>
+    <label>哪裡不能直接用：＿＿＿＿。<textarea rows="2" data-field="unusable" autocomplete="off"></textarea></label>
   </div>
 
   <div class="layer-stack" aria-label="五層檢查">
@@ -21,13 +21,8 @@ import { diagnosticChoices, diagnosticLayers } from '../../config/workflowDiagno
       <fieldset class="layer-check" data-layer-check={layer.code}>
         <legend><span>{layer.title}</span>{layer.question}</legend>
         <div class="layer-check__layout">
-          <div class="layer-check__number" aria-hidden="true">{layer.number}</div>
+          <div class="layer-check__number" aria-hidden="true">{Number(layer.number)}</div>
           <div class="layer-check__body">
-            <dl>
-              <div><dt>檢查</dt><dd>{layer.check}</dd></div>
-              <div><dt>常見症狀</dt><dd>{layer.symptom}</dd></div>
-              <div><dt>最小修正</dt><dd>{layer.correction}</dd></div>
-            </dl>
             <div class="choice-row" aria-label={`${layer.title}目前狀態`}>
               {diagnosticChoices.map((choice) => (
                 <label>
@@ -36,6 +31,14 @@ import { diagnosticChoices, diagnosticLayers } from '../../config/workflowDiagno
                 </label>
               ))}
             </div>
+            <details>
+              <summary>不知道怎麼判斷？</summary>
+              <dl>
+                <div><dt>檢查什麼</dt><dd>{layer.check}</dd></div>
+                <div><dt>常見狀況</dt><dd>{layer.symptom}</dd></div>
+                <div><dt>先試著這樣改</dt><dd>{layer.correction}</dd></div>
+              </dl>
+            </details>
           </div>
         </div>
       </fieldset>
@@ -44,16 +47,16 @@ import { diagnosticChoices, diagnosticLayers } from '../../config/workflowDiagno
 
   <section class="first-layer" aria-labelledby="first-layer-title">
     <div>
-      <p class="section-label">第 2 步・選先修哪一層</p>
-      <h2 id="first-layer-title">哪一層最值得先修？</h2>
-      <p>這裡不會自動算分。回頭看你選「不確定」或「沒有」的地方，挑一個你最有把握、也最影響交件的。一次只修一層。</p>
+      <p class="section-label">第 2 步・挑一個問題先改</p>
+      <h2 id="first-layer-title">哪個問題最值得先改？</h2>
+      <p>回頭看剛才選了「不確定」或「沒有」的地方，挑一個最影響成果、現在也有辦法改的問題。一次只改一層，才看得出改完有沒有用。</p>
     </div>
     <fieldset class="layer-selector">
       <legend class="visually-hidden">選擇最值得先修的層次</legend>
       {diagnosticLayers.map((layer) => (
         <label>
           <input type="radio" name="result-layer" value={layer.code} />
-          <span><small>{layer.number}</small>{layer.title}</span>
+          <span><small>{Number(layer.number)}</small>{layer.title}</span>
         </label>
       ))}
     </fieldset>
@@ -61,24 +64,24 @@ import { diagnosticChoices, diagnosticLayers } from '../../config/workflowDiagno
 
   <section class="result-builder" aria-labelledby="result-builder-title">
     <header>
-      <p class="section-label">第 3 步・寫下要怎麼修</p>
-      <h2 id="result-builder-title">把這次查到的寫下來，下次不用重猜</h2>
+      <p class="section-label">第 3 步・決定怎麼改</p>
+      <h2 id="result-builder-title">這次打算怎麼改？</h2>
     </header>
     <div class="result-fields">
-      <label>我看到的問題<textarea rows="3" data-field="evidence" autocomplete="off"></textarea></label>
-      <label>我先做的一個修正<textarea rows="3" data-field="correction" autocomplete="off"></textarea></label>
-      <label>修好之後應該看到什麼<textarea rows="3" data-field="expected" autocomplete="off"></textarea></label>
-      <label>如果沒變好，下一個要查的是<textarea rows="3" data-field="next" autocomplete="off"></textarea></label>
+      <label>我發現了什麼問題<textarea rows="3" data-field="evidence" autocomplete="off"></textarea></label>
+      <label>我打算先改哪個地方<textarea rows="3" data-field="correction" autocomplete="off"></textarea></label>
+      <label>改完之後，怎麼確認有沒有效<textarea rows="3" data-field="expected" autocomplete="off"></textarea></label>
+      <label>如果還是一樣，接下來要查什麼<textarea rows="3" data-field="next" autocomplete="off"></textarea></label>
     </div>
     <p class="validation-message" data-validation-message role="alert" hidden></p>
     <button class="btn btn-primary generate-result" type="button" data-generate-result>
-      產生健檢結果 <ArrowRight size={18} aria-hidden="true" />
+      整理我的健檢結果 <ArrowRight size={18} aria-hidden="true" />
     </button>
   </section>
 
   <section class="result-panel" aria-labelledby="result-title" data-result-panel hidden>
     <div class="result-panel__paper">
-      <p class="section-label">你的結果（只存在這個分頁）</p>
+      <p class="section-label">你的健檢紀錄（只留在這個分頁）</p>
       <h2 id="result-title">我的 AI 工作流健檢結果</h2>
       <pre tabindex="0" data-result-text></pre>
       <div class="result-actions">
@@ -93,7 +96,7 @@ import { diagnosticChoices, diagnosticLayers } from '../../config/workflowDiagno
         <h3 id="result-next-title" data-result-layer-title></h3>
         <p data-result-explanation></p>
         <a class="btn btn-primary" data-result-cta target="_blank" rel="noopener"></a>
-        <a class="result-service-link" href="/services/consulting/">查出問題但不知道怎麼修？帶著這份結果來找我。</a>
+        <a class="result-service-link" href="/services/consulting/">帶著健檢結果預約專案諮詢</a>
       </div>
     </aside>
   </section>
@@ -103,11 +106,11 @@ import { diagnosticChoices, diagnosticLayers } from '../../config/workflowDiagno
       <p>瀏覽器未執行 JavaScript，請依序填寫並手動複製下方結果格式。</p>
       <h2 id="noscript-result-title">我的 AI 工作流健檢結果</h2>
       <pre>任務：＿＿＿＿
-最主要失效層：題目／Context 與資料／工具與權限／Memory 與狀態／驗收與復原
-我看到的問題：＿＿＿＿
-我先做的一個修正：＿＿＿＿
-修好之後應該看到：＿＿＿＿
-如果沒變好，下一個要查：＿＿＿＿</pre>
+最值得先改的一層：任務／資料／工具與權限／記憶與進度／成果檢查
+我發現的問題：＿＿＿＿
+我打算先改：＿＿＿＿
+怎麼確認有改善：＿＿＿＿
+如果沒變好，接下來要查：＿＿＿＿</pre>
     </section>
   </noscript>
 </section>
@@ -175,10 +178,10 @@ import { diagnosticChoices, diagnosticLayers } from '../../config/workflowDiagno
         const defaults: Record<string, string> = {
           evidence: layer.symptom,
           correction: layer.correction,
-          expected: `確認「${layer.check}」已落實，且不再重複發生同類問題。`,
+          expected: `同一件事再做一次，不會再發生：${layer.symptom}`,
           next: nextLayer
-            ? `接著查「${nextLayer.title}」：${nextLayer.check}`
-            : '觀察下一次實際交付是否還需要人工重工。',
+            ? `接著查「${nextLayer.title}」：${nextLayer.question}`
+            : '看下一次交出來的成果，還需不需要自己重做。',
         };
 
         for (const [key, text] of Object.entries(defaults)) {
@@ -256,7 +259,7 @@ import { diagnosticChoices, diagnosticLayers } from '../../config/workflowDiagno
           }
         }
         if (!layerCode) {
-          showValidation('目前還沒有足夠證據選出一層。回到五項檢查，各補一個實際例子後再選。', root.querySelector<HTMLElement>('input[name="result-layer"]'));
+          showValidation('還沒選出要先改哪一層。回到上面五個問題選一下，或直接在這裡挑一個。', root.querySelector<HTMLElement>('input[name="result-layer"]'));
           return;
         }
 
@@ -276,11 +279,11 @@ import { diagnosticChoices, diagnosticLayers } from '../../config/workflowDiagno
           `任務：${taskText}`,
           ...(actualText ? [`實際結果：${actualText}`] : []),
           ...(unusableText ? [`哪裡不能直接用：${unusableText}`] : []),
-          `最主要失效層：${layer.title}`,
-          `我看到的問題：${value('evidence')}`,
-          `我先做的一個修正：${value('correction')}`,
-          `修好之後應該看到：${value('expected')}`,
-          `如果沒變好，下一個要查：${value('next')}`,
+          `最值得先改的一層：${layer.title}`,
+          `我發現的問題：${value('evidence')}`,
+          `我打算先改：${value('correction')}`,
+          `怎麼確認有改善：${value('expected')}`,
+          `如果沒變好，接下來要查：${value('next')}`,
         ].join('\n');
         resultLayerTitle.textContent = layer.title;
         resultExplanation.textContent = layer.result;
@@ -351,76 +354,85 @@ import { diagnosticChoices, diagnosticLayers } from '../../config/workflowDiagno
 </script>
 
 <style>
-  .workflow-check { display: grid; gap: 1.5rem; scroll-margin-top: 6rem; }
-  .worksheet-heading, .task-sheet, .first-layer, .result-builder, .result-panel, .noscript-result { padding: clamp(1.5rem, 3vw, 2.25rem); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-elevated); box-shadow: var(--shadow-sm); }
-  .worksheet-heading { display: grid; grid-template-columns: minmax(0, .85fr) minmax(18rem, .55fr); gap: 1rem 3rem; align-items: end; }
+  .workflow-check { scroll-margin-top: 1.5rem; }
+  .workflow-check .section-label { display: block; margin: 0 0 0.35rem; color: var(--accent-text); font-family: inherit; font-size: 1rem; letter-spacing: 0; text-transform: none; }
+  .workflow-check .section-label::before { content: none; }
+
+  /* 第 1 步 */
+  .worksheet-heading { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 0 clamp(2rem, 6vw, 6rem); align-items: end; }
   .worksheet-heading .section-label { grid-column: 1 / -1; }
-  .worksheet-heading h2, .first-layer h2, .result-builder h2, .result-panel h2 { margin: 0; font-family: var(--font-serif); font-size: clamp(1.35rem, 2vw, 1.65rem); letter-spacing: -0.02em; line-height: 1.32; }
-  .worksheet-heading > p:last-child, .first-layer > div > p:last-child { margin: 0; color: var(--text-secondary); font-size: 0.94rem; line-height: 1.72; }
-  .task-sheet, .result-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.15rem; }
-  .task-sheet label, .result-fields label { color: var(--text-primary); font-size: 0.9rem; font-weight: 700; }
-  textarea { width: 100%; min-height: 5.5rem; margin-top: .5rem; padding: .85rem 1rem; resize: vertical; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-soft); color: var(--text-primary); font-size: 1rem; font-weight: 400; line-height: 1.6; transition: border-color var(--transition-fast), box-shadow var(--transition-fast); }
-  textarea:focus-visible { border-color: var(--accent); outline: 3px solid rgb(128 100 234 / .24); outline-offset: 1px; background: var(--surface-elevated); }
-  .layer-stack { display: grid; gap: 1rem; }
-  .layer-check { margin: 0; padding: 1.35rem 0 0; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-elevated); box-shadow: var(--shadow-sm); overflow: hidden; }
-  .layer-check__layout { display: grid; grid-template-columns: 4rem minmax(0, 1fr); }
-  .layer-check__number { display: grid; place-items: start center; padding-top: 1.55rem; border-right: 1px solid var(--border); color: var(--accent-text); font-family: var(--font-mono); font-weight: 700; }
-  .layer-check__body { min-width: 0; padding: 0 1.4rem 1.4rem; }
-  .layer-check legend { width: calc(100% - 4rem); margin-left: 4rem; padding: 0 1.4rem; color: var(--text-primary); font-size: clamp(1rem, 1.45vw, 1.14rem); font-weight: 700; }
-  .layer-check legend span { display: block; margin-bottom: .25rem; color: var(--accent-text); font-size: .76rem; letter-spacing: .04em; }
-  .layer-check dl { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 1.15rem; margin: 1rem 0 1.2rem; padding-top: 1rem; border-top: 1px solid var(--border); }
-  .layer-check dt { color: var(--accent-text); font-size: .76rem; font-weight: 700; }
-  .layer-check dd { margin: .35rem 0 0; color: var(--text-secondary); font-size: .88rem; line-height: 1.7; }
-  .choice-row { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .worksheet-heading h2:focus { outline: none; }
+  .worksheet-heading > p:last-child, .first-layer > div > p:last-child { color: var(--text-secondary); }
+  .task-sheet { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; margin-top: 1.4rem; }
+  .task-sheet label, .result-fields label { display: flex; flex-direction: column; justify-content: space-between; font-weight: 700; line-height: 1.6; }
+  textarea { width: 100%; min-height: 7rem; margin-top: 0.625rem; padding: 0.875rem 1rem; resize: vertical; border: 1px solid var(--text-muted); border-radius: var(--radius-sm); background: var(--surface-elevated); color: var(--text-primary); font: inherit; font-size: 1rem; font-weight: 400; line-height: 1.7; }
+  textarea:focus-visible { border-color: var(--accent); outline: 3px solid var(--accent); outline-offset: 1px; }
+
+  /* 五個問題 */
+  .layer-stack { display: grid; gap: .8rem; margin-top: clamp(2rem, 3.5vw, 3rem); }
+  .layer-check { position: relative; min-width: 0; margin: 0; padding: 1.4rem 1.4rem 1rem 4.2rem; border: 0; border-radius: var(--radius-md); background: var(--surface-elevated); }
+  .layer-check legend { float: left; width: 100%; padding: 0; font-size: 1.22rem; font-weight: 700; line-height: 1.5; }
+  .layer-check legend span { display: block; color: var(--accent-text); font-size: 0.95rem; }
+  .layer-check__layout { clear: both; padding-top: 0.8rem; }
+  .layer-check__number { position: absolute; top: 1.5rem; left: 1.5rem; color: var(--accent-text); font-family: var(--font-serif); font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+  .layer-check dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem 2rem; padding-block: 0.4rem 0.8rem; }
+  .layer-check summary { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--accent-text); cursor: pointer; text-decoration: underline; text-underline-offset: 0.3em; list-style: none; }
+  .layer-check summary::-webkit-details-marker { display: none; }
+  .layer-check dt { font-size: 1rem; font-weight: 700; }
+  .layer-check dd { margin-top: 0.25rem; color: var(--text-secondary); font-size: 1rem; line-height: 1.75; }
+  .choice-row { display: flex; flex-wrap: wrap; gap: 0.75rem; }
   .choice-row label, .layer-selector label { position: relative; cursor: pointer; }
   .choice-row input, .layer-selector input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; }
-  .choice-row span, .layer-selector span { min-height: 2.75rem; display: inline-flex; align-items: center; gap: .5rem; padding: .55rem .95rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-soft); color: var(--text-secondary); font-size: .84rem; font-weight: 700; transition: border-color var(--transition-fast), background-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast); }
-  .choice-row input:hover + span, .layer-selector input:hover + span { border-color: var(--accent); }
+  .choice-row span, .layer-selector label > span { display: inline-flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; padding: 0.4rem 1.3rem; border: 1px solid var(--text-muted); border-radius: var(--radius-sm); background: var(--surface-input); font-weight: 700; transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease; }
+  .choice-row input:hover + span, .layer-selector input:hover + span { border-color: var(--accent); color: var(--accent-text); }
   .choice-row input:focus-visible + span, .layer-selector input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
-  .choice-row input:checked + span, .layer-selector input:checked + span { border-color: var(--accent); background: var(--accent-subtle); color: var(--accent-text); box-shadow: 0 0 0 1px var(--accent); }
-  .first-layer { display: grid; grid-template-columns: minmax(0, .8fr) minmax(22rem, 1.2fr); gap: 2rem; }
-  .layer-selector { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin: 0; padding: 0; border: 0; }
-  .layer-selector span { width: 100%; }
-  .layer-selector small { color: var(--accent-text); font-family: var(--font-mono); }
-  .result-builder header { max-width: 46rem; margin-bottom: 1.35rem; }
-  .result-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .validation-message { margin: 1rem 0 0; padding: .85rem 1.1rem; border-left: 3px solid var(--status-error); border-radius: var(--radius-sm); background: var(--status-error-bg); color: var(--status-error); font-size: .92rem; }
-  .generate-result { margin-top: 1.35rem; }
-  .result-panel { grid-template-columns: minmax(0, 1.2fr) minmax(18rem, .8fr); gap: 1.5rem; scroll-margin-top: 5rem; }
-  .result-panel:not([hidden]) { display: grid; }
+  .choice-row input:checked + span, .layer-selector input:checked + span { border-color: var(--accent); background: var(--accent); color: #fff; }
+
+  /* 第 2 步 */
+  .first-layer { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); gap: clamp(2rem, 6vw, 6rem); align-items: start; margin-top: var(--gap); }
+  .first-layer h2 + p { margin-top: 1rem; }
+  .layer-selector { display: grid; gap: 0.75rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+  .layer-selector label > span { width: 100%; min-height: 3.5rem; }
+  .layer-selector small { color: var(--accent-text); font-size: 1rem; font-variant-numeric: tabular-nums; }
+  .layer-selector input:checked + span small { color: inherit; }
+
+  /* 第 3 步 */
+  .result-builder { margin-top: var(--gap); }
+  .result-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; margin-top: 1.4rem; }
+  .validation-message { margin-top: 1.25rem; padding: 0.875rem 1.125rem; border: 1px solid var(--status-error-border); border-radius: var(--radius-sm); background: var(--status-error-bg); color: var(--status-error); }
+  .generate-result { margin-top: 2rem; }
+
+  .result-panel { gap: clamp(1.5rem, 4vw, 3rem); margin-top: var(--gap); padding: clamp(1.4rem, 3vw, 2.4rem); border-radius: var(--radius-md); background: var(--bg-muted); scroll-margin-top: 1.5rem; }
+  .result-panel:not([hidden]) { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
   .result-panel__paper { min-width: 0; }
-  .result-panel pre, .noscript-result pre { overflow: auto; margin: 1.1rem 0 0; padding: 1.25rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-soft); color: var(--text-primary); font-family: var(--font-sans); font-size: .92rem; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .result-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1rem; }
-  .copy-status { min-height: 1.5rem; margin: .6rem 0 0; color: var(--accent-text); font-size: .82rem; }
-  .result-next { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; align-content: start; padding: 1.35rem; border-left: 4px solid var(--accent); border-radius: var(--radius-sm); background: var(--accent-subtle); }
-  .result-next > svg { color: var(--accent-text); }
-  .result-next h3 { margin: 0; font-size: 1.1rem; }
-  .result-next p { color: var(--text-secondary); font-size: .92rem; line-height: 1.7; }
-  .result-next .btn { width: 100%; }
-  .result-service-link { display: inline-block; margin-top: 1rem; color: var(--accent-text); font-size: .82rem; text-decoration: underline; text-underline-offset: .2em; }
-  .noscript-result p { margin-top: 0; color: var(--status-warning); font-weight: 700; }
-  @media (max-width: 1100px) {
-    .layer-check dl { grid-template-columns: 1fr 1fr; }
+  .result-panel h2 { font-size: clamp(1.5rem, 2.6vw, 2.25rem); }
+  .result-panel pre, .noscript-result pre { overflow: auto; margin: 1.5rem 0 0; padding: 1.5rem; border: 1px solid var(--border-strong); background: var(--surface-elevated); color: var(--text-primary); font-family: inherit; font-size: 1rem; line-height: 1.8; white-space: pre-wrap; overflow-wrap: break-word; }
+  .result-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
+  .copy-status { min-height: 1.75rem; margin-top: 0.5rem; color: var(--accent-text); font-size: 1rem; }
+  .result-next { align-self: center; }
+  .result-next > svg { display: none; }
+  .result-next p { margin-block: 0.75rem 1.5rem; color: var(--text-secondary); }
+  .result-next .btn { width: 100%; height: auto; white-space: normal; }
+  .result-service-link { display: inline-block; margin-top: 1.25rem; color: var(--accent-text); text-decoration: underline; text-underline-offset: 0.25em; }
+
+  .noscript-result { margin-top: var(--gap); }
+  .noscript-result p { margin-bottom: 1rem; color: var(--status-warning); font-weight: 700; }
+
+  @media (max-width: 51.25rem) {
+    .worksheet-heading, .task-sheet, .first-layer, .result-fields, .result-panel:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
+    .worksheet-heading h2 + p { margin-top: 1rem; }
+    .task-sheet, .result-fields { gap: 1.25rem; }
+    .layer-check { padding: 1.2rem 1.1rem 0.6rem; }
+    .layer-check__number { display: none; }
+    .layer-check legend { padding-top: 0; }
+    .layer-check__layout { display: flow-root; }
+    .layer-check dl { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .choice-row { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 0.5rem; }
+    .choice-row span { justify-content: center; width: 100%; padding-inline: 0.5rem; }
+    .generate-result, .result-actions .btn { width: 100%; }
   }
-  @media (max-width: 800px) {
-    .worksheet-heading, .first-layer, .result-panel { grid-template-columns: 1fr; }
-    .task-sheet, .layer-check dl { grid-template-columns: 1fr; }
-    .task-sheet label { min-width: 0; }
-  }
-  @media (max-width: 600px) {
-    .workflow-check { gap: 1rem; }
-    .worksheet-heading, .task-sheet, .first-layer, .result-builder, .result-panel, .noscript-result { padding: 1.25rem; }
-    .layer-check { padding-top: 1.2rem; }
-    .layer-check__layout { grid-template-columns: 2.6rem minmax(0, 1fr); }
-    .layer-check legend { width: calc(100% - 2.6rem); margin-left: 2.6rem; padding-inline: .9rem; }
-    .layer-check__number { padding-top: 1.4rem; font-size: .72rem; }
-    .layer-check__body { padding: 1.2rem .9rem; }
-    .choice-row { display: grid; }
-    .choice-row label, .choice-row span, .layer-selector label, .layer-selector span { width: 100%; }
-    .layer-selector, .result-fields { grid-template-columns: 1fr; }
-    .generate-result, .result-actions, .result-actions .btn { width: 100%; }
-  }
+
   @media (prefers-reduced-motion: reduce) {
-    .choice-row span, .layer-selector span { transition: none; }
+    .choice-row span, .layer-selector label > span { transition: none; }
   }
 </style>

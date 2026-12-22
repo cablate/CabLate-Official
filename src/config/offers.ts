@@ -18,6 +18,8 @@ export interface Offer {
   summary: string;
   /** 資源中心那一列用的一句話：適合誰 */
   fit: string;
+  /** 領取頁「裡面有什麼」那一段的標題 */
+  insideTitle: string;
   points: string[];
   /** 來源或授權說明，沒有就省略 */
   source?: string;
@@ -41,12 +43,13 @@ export const offers: Offer[] = [
     slug: 'lauren-tan-let-ai-work',
     name: '《讓 AI 值得放手：Lauren Tan 的方法》',
     format: '27 頁中文 PDF',
-    summary: '從工作環境到成果驗收，搞懂怎麼讓 AI 很難做錯，以及怎麼判斷自己能不能放手。',
-    fit: '適合已經讓 AI 動手做事，卻還不敢放手的人。',
+    summary: '讓 AI 更難犯錯，學會判斷哪些工作可以交給它，不用自己從頭盯到尾。',
+    fit: '事情交給 AI 之後，自己卻還得從頭到尾盯著？這份教你怎麼降低出錯的機會，判斷哪些工作可以放心交給它。',
+    insideTitle: '怎麼減少 AI 出錯的機會？',
     points: [
-      '一個錯誤由強到弱的五種擋法',
-      '今天就能試的三件事，以及非程式工作的套用方式',
-      '13 條可照做的建議，附原文與影片時間點連結',
+      '同一個錯誤的五種擋法，看哪一種更有效。',
+      '今天就能試的三件事，平常不寫程式的人也用得上。',
+      '13 條可以照做的建議，附上原文和影片時間點。',
     ],
     source: '由 Cab 整理 Lauren Tan 的公開演講、長文與開源專案，觀念全部出自她的公開內容，她沒有參與整理，也沒有替內容背書。',
     cover: {
@@ -57,7 +60,7 @@ export const offers: Offer[] = [
     },
     og: {
       badge: '免費',
-      audience: '從工作環境到成果驗收，搞懂怎麼讓 AI 很難做錯，以及怎麼判斷自己能不能放手。',
+      audience: '讓 AI 更難犯錯，學會判斷哪些工作可以交給它，不用自己從頭盯到尾。',
       footer: '填 email 免費下載',
       cover: 'images/gifts/lauren-tan-let-ai-work-cover.png',
     },
@@ -66,22 +69,23 @@ export const offers: Offer[] = [
       label: '下載《讓 AI 值得放手：Lauren Tan 的方法》（27 頁 PDF）',
     },
     inlineTitle: '免費下載《讓 AI 值得放手》（27 頁 PDF）',
-    submitLabel: '取得 PDF',
+    submitLabel: '免費下載 PDF',
     seo: {
       title: '免費下載《讓 AI 值得放手》（27 頁 PDF）',
-      description: '從工作環境到成果驗收，搞懂怎麼讓 AI 很難做錯，以及怎麼判斷自己能不能放手。填寫 email 即可免費下載。',
+      description: '免費 AI 實戰中文 PDF，整理 Cursor 工程師 Lauren Tan 的 AI 防錯方法。從工作環境、執行限制到成果驗收，學會怎麼減少 AI 出錯，判斷哪些工作可以放心交給它。',
     },
   },
   {
     slug: 'beyond-prompts-ai-agent',
     name: '《比提示詞更重要的事：AI Agent 的核心協作心法》',
     format: '26 頁中文 PDF',
-    summary: '搞清楚哪些事該交給 AI、怎麼驗收，以及怎麼讓它下次不再犯同樣的錯。',
-    fit: '適合每天在用 AI，同樣的錯卻一直重來的人。',
+    summary: '學會怎麼把工作交給 AI、檢查成果，並把做對的方法留下來，下次不用重新教。',
+    fit: '昨天才教過 AI 的事，今天又要教一遍？這份教你怎麼把做對過的方法留下來，讓它下次照著做。',
+    insideTitle: '這份 PDF 可以幫你改善哪些事？',
     points: [
-      '我的每日開工單與復盤報告做法，讓每次使用 AI 的經驗都能累積到下一次。',
-      '透過大膽許願、程式碼減半、連結檢查與 Reels 剪輯案例，理解怎麼讓 AI 自己想做法。',
-      '透過規則、正反範例、檢查腳本與不同模型的測試，讓 AI 的工作流程更穩定。',
+      '用每日開工單和復盤報告，讓 AI 下次開工用得上今天的經驗。',
+      '從大膽許願、程式碼減半、連結檢查與 Reels 剪輯案例，看怎麼讓 AI 自己找做法。',
+      '用規則、正反範例、檢查腳本和不同模型的測試，減少同樣的錯一直發生。',
     ],
     source: '整理自 Cab 2026 年 12 月 20 日在台中 Claude 小聚的講座〈比提示詞更重要的事〉，含現場問答。',
     cover: {
@@ -92,7 +96,7 @@ export const offers: Offer[] = [
     },
     og: {
       badge: '免費',
-      audience: '搞清楚哪些事該交給 AI、怎麼驗收，以及怎麼讓它下次不再犯同樣的錯。',
+      audience: '學會怎麼把工作交給 AI、檢查成果，並把做對的方法留下來，下次不用重新教。',
       footer: '填 email 免費下載',
       cover: 'images/gifts/beyond-prompts-ai-agent-cover.png',
     },
@@ -101,10 +105,10 @@ export const offers: Offer[] = [
       label: '下載《比提示詞更重要的事》（26 頁 PDF）',
     },
     inlineTitle: '免費下載《比提示詞更重要的事》（26 頁 PDF）',
-    submitLabel: '免費領取',
+    submitLabel: '免費下載 PDF',
     seo: {
       title: '比提示詞更重要的事：AI Agent 的核心協作心法',
-      description: 'Cab 台中小聚講座整理，從每日復盤、大膽許願、成果驗收到全自動的邊際效益，分享我實際使用 AI 的協作心法。26 頁 PDF，填 email 即可免費下載。',
+      description: 'Cab 台中小聚講座整理，分享如何透過每日復盤、大膽許願、成果驗收改善 AI 協作，以及判斷哪些工作值得全自動化。26 頁中文 PDF，填寫 email 即可免費下載。',
     },
   },
 ];

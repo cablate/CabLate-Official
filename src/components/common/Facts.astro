@@ -1,0 +1,13 @@
+---
+import { proofPoints } from '../../config/authority';
+
+const [people, sessions, rating, followers] = proofPoints;
+---
+
+<p class="facts">
+  <span><b>{people.value}</b> {people.unit}{people.label}</span>
+  <span><b>{sessions.value}</b> {sessions.unit}{sessions.label}</span>
+  <span>{rating.label} <b>{rating.value}</b> {rating.unit}</span>
+  <span>Threads <b>{followers.value}</b> {followers.unit}追蹤</span>
+  <small>截至 {people.asOf}</small>
+</p>

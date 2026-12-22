@@ -471,7 +471,7 @@ body.site-shell-bare #main-content {
 .footer {
   width: calc(100% - 12rem);
   margin: 0 0 0 12rem;
-  padding: 3.5rem 1.5rem 2.75rem;
+  padding: 2.25rem 1.5rem 2rem;
   border-top: 1px solid var(--border);
   background-color: transparent;
   color: var(--text-primary);
@@ -481,8 +481,8 @@ body.site-shell-bare #main-content {
   width: min(100%, 68rem);
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 1.2fr 0.8fr;
-  gap: 3rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+  gap: 1.5rem 2.5rem;
 }
 
 .footer-statement {
@@ -508,28 +508,23 @@ body.site-shell-bare #main-content {
 
 .footer-links {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2.25rem;
+  align-content: start;
+  gap: 0.35rem;
 }
 
 .footer-links nav {
   display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-}
-
-.footer-links strong {
-  margin-bottom: 0.35rem;
-  color: var(--text-primary);
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1.1rem;
 }
 
 .footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
   color: var(--text-secondary);
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   transition: color var(--transition-fast);
 }
 
@@ -543,10 +538,10 @@ body.site-shell-bare #main-content {
   flex-wrap: wrap;
   gap: 0.5rem 1.5rem;
   justify-content: space-between;
-  padding-top: 1.5rem;
+  padding-top: 1rem;
   border-top: 1px solid var(--border);
   color: var(--text-muted);
-  font-size: 0.8rem;
+  font-size: 0.85rem;
 }
 
 .footer-meta p {
@@ -920,8 +915,8 @@ main .articles-title {
 }
 
 @media (max-width: 420px) {
-  .footer-links {
-    grid-template-columns: 1fr 1fr;
+  .footer-links a {
+    min-height: 2.75rem;
   }
 }
 

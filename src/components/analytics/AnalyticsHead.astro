@@ -14,7 +14,7 @@ const { ga4Id } = Astro.props;
     const STORAGE_KEY = 'cablate_analytics_consent_v1';
     const PRODUCTION_HOSTS = new Set(['cablate.com', 'www.cablate.com']);
     const SERVICES = new Set(['consulting', 'enterprise', 'partnerships']);
-    const SOURCES = new Set(['direct', 'consulting_page', 'enterprise_page', 'partnerships_page', 'services_page', 'courses_team', 'expertise_next']);
+    const SOURCES = new Set(['direct', 'home_page', 'consulting_page', 'enterprise_page', 'partnerships_page', 'services_page', 'courses_team', 'expertise_next', 'about_page']);
     const EVENT_KEYS = {
       service_hub_view: [],
       service_page_view: ['service'],
@@ -143,9 +143,7 @@ const { ga4Id } = Astro.props;
         page_location: safePath(window.location.href),
       });
 
-      if (window.location.pathname === '/services/' || window.location.pathname === '/services') {
-        track('service_hub_view');
-      } else if (/^\/services\/(consulting|enterprise|partnerships)\/?$/.test(window.location.pathname)) {
+      if (/^\/services\/(consulting|enterprise)\/?$/.test(window.location.pathname)) {
         track('service_page_view', { service: currentService() });
       } else if (/^\/services\/apply\/?$/.test(window.location.pathname)) {
         track('application_view', { service: currentService(), source: currentSource() });

@@ -1,22 +1,23 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { ArrowRight } from '@lucide/astro';
-import { formatDate } from '../../utils/format';
 import { personEntity } from '../../config/authority';
+import '../../styles/page.css';
 
 const allArticles = await getCollection('articles');
 const publishedArticles = allArticles
   .filter((entry) => !entry.data.draft)
   .sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf());
 
-const featuredArticle = publishedArticles[0];
-const restArticles = publishedArticles.filter((entry) => entry.id !== featuredArticle?.id);
+// 最新三篇附一句說明，其餘只列標題和日期。
+const newest = publishedArticles.slice(0, 3);
+const older = publishedArticles.slice(3);
 const categoryCounts = publishedArticles.reduce<Record<string, number>>((acc, entry) => {
   acc[entry.data.category] = (acc[entry.data.category] ?? 0) + 1;
   return acc;
 }, {});
 const categories = Object.keys(categoryCounts);
+const day = (date: Date) => date.toISOString().slice(0, 10).replaceAll('-', '.');
 
 const breadcrumbJsonLd = {
   '@context': 'https://schema.org',
@@ -50,85 +51,45 @@ const pageDescription = `CabLate 關於 Harness Engineering、Context Engineerin
   <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbJsonLd)} />
   <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(collectionJsonLd)} />
 
-  <div class="articles-page paper-page">
-    <section class="articles-section page-paper">
-      <div class="articles-container">
-        <header class="articles-hero">
-          <p class="articles-hero__eyebrow">文章 · 共 {publishedArticles.length} 篇</p>
-          <h1>AI 工具實作與逆向筆記</h1>
-          <p>記錄我用 Claude Code、Agent SDK 做事時實際卡住的地方，以及後來的拆解與做法。</p>
-          {categories.length > 1 && (
-            <div class="articles-filters" role="group" aria-label="依主題篩選文章">
-              <button type="button" class="filter-pill is-active" data-category-filter="all" aria-pressed="true">
-                全部 <span>{publishedArticles.length}</span>
-              </button>
-              {categories.map((category) => (
-                <button type="button" class="filter-pill" data-category-filter={category} aria-pressed="false">
-                  {category} <span>{categoryCounts[category]}</span>
-                </button>
-              ))}
-            </div>
-          )}
-        </header>
-
-        {featuredArticle && (
-          <a href={`/articles/${featuredArticle.id}/`} class="featured-card" data-article-category={featuredArticle.data.category}>
-            <div class="featured-card__meta">
-              <span class="meta-category">{featuredArticle.data.category}</span>
-              <time datetime={featuredArticle.data.publishDate.toISOString()}>{formatDate(featuredArticle.data.publishDate)}</time>
-              {featuredArticle.data.readingTime && <span>{featuredArticle.data.readingTime} 分鐘閱讀</span>}
-            </div>
-            <h2>{featuredArticle.data.title}</h2>
-            <p>{featuredArticle.data.description}</p>
-            {featuredArticle.data.ogHighlight && (
-              <div class="article-highlight">
-                <span class="article-highlight__label">{featuredArticle.data.ogHighlight.label}</span>
-                <s class="article-highlight__before">{featuredArticle.data.ogHighlight.before}</s>
-                <span class="article-highlight__arrow" aria-hidden="true">→</span>
-                <strong class="article-highlight__after">{featuredArticle.data.ogHighlight.after}</strong>
-              </div>
-            )}
-            <span class="featured-card__cta">閱讀完整拆解 <ArrowRight size={16} aria-hidden="true" /></span>
-          </a>
-        )}
-
-        <div class="article-feed">
-          {restArticles.map((entry) => (
-            <a href={`/articles/${entry.id}/`} class="article-item" data-article-category={entry.data.category}>
-              <div class="article-item__main">
-                <div class="article-item__meta">
-                  <span class="meta-category">{entry.data.category}</span>
-                  <time datetime={entry.data.publishDate.toISOString()}>{formatDate(entry.data.publishDate)}</time>
-                  {entry.data.readingTime && <span>{entry.data.readingTime} 分鐘閱讀</span>}
-                </div>
-                <h2>{entry.data.title}</h2>
-                <p>{entry.data.description}</p>
-                {entry.data.ogHighlight && (
-                  <div class="article-highlight">
-                    <span class="article-highlight__label">{entry.data.ogHighlight.label}</span>
-                    <s class="article-highlight__before">{entry.data.ogHighlight.before}</s>
-                    <span class="article-highlight__arrow" aria-hidden="true">→</span>
-                    <strong class="article-highlight__after">{entry.data.ogHighlight.after}</strong>
-                  </div>
-                )}
-              </div>
-              <span class="article-item__arrow" aria-hidden="true">
-                <ArrowRight size={18} />
-              </span>
-            </a>
-          ))}
-        </div>
-
-        {publishedArticles.length === 0 && <p class="empty-state">這裡還沒有公開文章。</p>}
-
-        <footer class="articles-footer">
-          <div>
-            <strong>新文章寫好時，先寄到你信箱</strong>
-            <p>分享 AI 實戰經驗、新的資源，以及課程和講座的消息。</p>
-          </div>
-          <a class="articles-footer__btn" href="/newsletter/">免費訂閱電子報 <ArrowRight size={15} aria-hidden="true" /></a>
-        </footer>
+  <div class="page">
+    <header class="page-hero page-hero--plain">
+      <div>
+        <h1><span>我用 AI 卡過的問題，</span><span>和後來的做法</span></h1>
+        <p>用 Claude Code 和 Agent SDK 做事時遇到的問題，還有後來找到的原因和做法，目前 {publishedArticles.length} 篇。</p>
       </div>
+    </header>
+
+    <div>
+      {categories.length > 1 && (
+        <div class="articles-filters" role="group" aria-label="依主題篩選文章">
+          <button type="button" class="is-active" data-category-filter="all" aria-pressed="true">全部 {publishedArticles.length}</button>
+          {categories.map((category) => <button type="button" data-category-filter={category} aria-pressed="false">{category} {categoryCounts[category]}</button>)}
+        </div>
+      )}
+
+      <ul class="newest">
+        {newest.map((entry) => (
+          <li data-article-category={entry.data.category}>
+            <a href={`/articles/${entry.id}/`}><h2>{entry.data.title}</h2><p>{entry.data.description}</p><time datetime={entry.data.publishDate.toISOString()}>{day(entry.data.publishDate)}</time></a>
+          </li>
+        ))}
+      </ul>
+
+      <ul class="older">
+        {older.map((entry) => (
+          <li data-article-category={entry.data.category}>
+            <a href={`/articles/${entry.id}/`}><h2>{entry.data.title}</h2><time datetime={entry.data.publishDate.toISOString()}>{day(entry.data.publishDate)}</time></a>
+          </li>
+        ))}
+      </ul>
+
+      {publishedArticles.length === 0 && <p>這裡還沒有公開文章。</p>}
+    </div>
+
+    <section class="page-last" aria-labelledby="last-title">
+      <h2 id="last-title">有新文章就寄給你</h2>
+      <p>我用 AI 遇到的問題、後來的做法，有新的 PDF、課程或講座也會寄給你。</p>
+      <a class="btn btn-primary" href="/newsletter/">免費訂閱電子報</a>
     </section>
   </div>
 
@@ -165,342 +126,29 @@ const pageDescription = `CabLate 關於 Harness Engineering、Context Engineerin
 </BaseLayout>
 
 <style>
-  .articles-page > .articles-section {
-    background-color: transparent !important;
-    background-image: none !important;
-    border: 0 !important;
-    box-shadow: none !important;
-    padding: 0 !important;
-  }
+  .articles-filters { display: flex; flex-wrap: wrap; gap: .3rem 1.6rem; margin-bottom: 1.2rem; }
+  .articles-filters button { min-height: 2.75rem; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--text-secondary); font: inherit; font-size: 1rem; cursor: pointer; }
+  .articles-filters button:hover { color: var(--accent-text); }
+  .articles-filters button.is-active { border-color: var(--accent); color: var(--accent-text); font-weight: 700; }
+  [data-article-category][hidden] { display: none; }
 
-  .articles-container {
-    max-width: 46rem;
-    margin-inline: auto;
-  }
+  .newest a, .older a { color: inherit; text-decoration: none; }
+  .newest { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
+  .newest li { border-radius: var(--radius-md); background: var(--surface-elevated); }
+  .newest a { display: flex; flex-direction: column; height: 100%; padding: clamp(1.2rem, 2vw, 1.7rem); }
+  .newest h2 { font-size: 1.32rem; line-height: 1.5; }
+  .newest p { display: -webkit-box; margin-block: .7rem 1rem; overflow: hidden; color: var(--text-secondary); line-height: 1.7; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
+  .newest time { margin-top: auto; }
+  time { color: var(--text-muted); font-size: .92rem; font-variant-numeric: tabular-nums; }
 
-  .articles-hero {
-    padding-bottom: 1.75rem;
-    border-bottom: 1px solid var(--border);
-  }
+  .older { margin-top: 1.6rem; }
+  .older a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem 1.5rem; align-items: baseline; padding: .8rem 1.1rem; }
+  .older li:nth-child(odd) { border-radius: var(--radius-sm); background: var(--surface-elevated); }
+  .older h2 { font-family: var(--font-sans); font-size: 1.08rem; letter-spacing: 0; line-height: 1.6; }
+  .newest a:hover h2, .older a:hover h2 { color: var(--accent-text); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .25em; }
 
-  .articles-hero__eyebrow {
-    margin: 0 0 0.55rem;
-    color: var(--accent-text);
-    font-size: 0.85rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-  }
-
-  .articles-hero h1 {
-    margin: 0;
-    font-family: var(--font-serif);
-    font-size: clamp(2rem, 3.4vw, 2.75rem);
-    font-weight: 700;
-    line-height: 1.28;
-    letter-spacing: -0.02em;
-    color: var(--text-primary);
-  }
-
-  .articles-hero > p:last-child {
-    max-width: 40rem;
-    margin: 0.65rem 0 0;
-    color: var(--text-secondary);
-    font-size: 0.98rem;
-    line-height: 1.72;
-  }
-
-  .articles-filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 1.25rem;
-  }
-
-  .filter-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.38rem 0.85rem;
-    border-radius: var(--radius-full);
-    border: 1px solid var(--border-strong);
-    background: var(--surface-elevated);
-    color: var(--text-secondary);
-    font-size: 0.84rem;
-    font-weight: 600;
-    transition: all var(--transition-fast);
-  }
-
-  .filter-pill span {
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    opacity: 0.78;
-  }
-
-  .filter-pill:hover {
-    border-color: var(--accent-border);
-    color: var(--text-primary);
-  }
-
-  .filter-pill.is-active {
-    border-color: var(--accent);
-    background: var(--accent-subtle);
-    color: var(--accent-text);
-    font-weight: 700;
-  }
-
-  .article-highlight {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.4rem 0.55rem;
-    width: fit-content;
-    margin-top: 0.75rem;
-    padding: 0.35rem 0.75rem;
-    border-radius: var(--radius-sm);
-    background: var(--surface-subtle);
-    border: 1px solid var(--border);
-    font-size: 0.82rem;
-    color: var(--text-secondary);
-  }
-
-  .article-highlight__label {
-    color: var(--text-muted);
-    font-weight: 600;
-  }
-
-  .article-highlight__before {
-    color: var(--text-muted);
-    text-decoration-color: rgb(184 50 44 / 0.55);
-  }
-
-  .article-highlight__arrow {
-    color: var(--accent-text);
-    font-family: var(--font-mono);
-    font-weight: 700;
-  }
-
-  .article-highlight__after {
-    color: var(--status-success);
-    font-weight: 700;
-  }
-
-  [data-article-category][hidden] {
-    display: none !important;
-  }
-
-  .featured-card {
-    display: block;
-    margin-top: 2rem;
-    padding: clamp(1.6rem, 3vw, 2.25rem);
-    border: 1px solid var(--border-strong);
-    border-left: 4px solid var(--accent);
-    border-radius: var(--radius-md);
-    background: var(--surface-elevated);
-    box-shadow: var(--shadow-md);
-    text-decoration: none;
-    transition: border-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
-  }
-
-  .featured-card:hover {
-    border-color: var(--accent);
-    box-shadow: var(--shadow-lg);
-    transform: translateY(-2px);
-  }
-
-  .article-item__meta,
-  .featured-card__meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.35rem 0.75rem;
-    font-size: 0.84rem;
-    color: var(--text-muted);
-  }
-
-  .meta-category {
-    color: var(--accent-text);
-    font-weight: 700;
-  }
-
-  .featured-card h2 {
-    margin: 0.65rem 0 0.55rem;
-    font-family: var(--font-serif);
-    font-size: clamp(1.25rem, 2.1vw, 1.5rem);
-    font-weight: 700;
-    line-height: 1.38;
-    color: var(--text-primary);
-    transition: color var(--transition-fast);
-  }
-
-  .featured-card:hover h2 {
-    color: var(--accent-text);
-  }
-
-  .featured-card p {
-    margin: 0;
-    color: var(--text-secondary);
-    font-size: 0.96rem;
-    line-height: 1.72;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    overflow: hidden;
-  }
-
-  .featured-card__cta {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    margin-top: 1.1rem;
-    color: var(--accent-text);
-    font-size: 0.9rem;
-    font-weight: 700;
-  }
-
-  .article-feed {
-    margin-top: 1.25rem;
-    border-top: 1px solid var(--border);
-  }
-
-  .article-item {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 1.25rem;
-    align-items: center;
-    padding-block: 1.5rem;
-    padding-inline: 0.25rem;
-    border-bottom: 1px solid var(--border);
-    text-decoration: none;
-    transition: border-color var(--transition-fast);
-  }
-
-  .article-item__main {
-    min-width: 0;
-  }
-
-  .article-item h2 {
-    margin: 0.42rem 0 0.45rem;
-    font-family: var(--font-sans);
-    font-size: clamp(1.1rem, 1.7vw, 1.25rem);
-    font-weight: 700;
-    line-height: 1.42;
-    color: var(--text-primary);
-    transition: color var(--transition-fast);
-  }
-
-  .article-item p {
-    margin: 0;
-    color: var(--text-secondary);
-    font-size: 0.94rem;
-    line-height: 1.68;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    overflow: hidden;
-  }
-
-  .article-item__arrow {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: 50%;
-    color: var(--text-muted);
-    transition: color var(--transition-fast), transform var(--transition-fast), background-color var(--transition-fast);
-  }
-
-  .article-item:hover h2 {
-    color: var(--accent-text);
-  }
-
-  .article-item:hover .article-item__arrow {
-    color: var(--accent-text);
-    background: var(--accent-subtle);
-    transform: translateX(3px);
-  }
-
-  .empty-state {
-    padding: 3rem 1.5rem;
-    color: var(--text-muted);
-    text-align: center;
-  }
-
-  .articles-footer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem 1.5rem;
-    margin-top: 2.5rem;
-    padding: 1.5rem 1.75rem;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border);
-    background: var(--surface-elevated);
-    box-shadow: var(--shadow-sm);
-  }
-
-  .articles-footer strong {
-    display: block;
-    font-size: 1.02rem;
-    color: var(--text-primary);
-  }
-
-  .articles-footer p {
-    margin: 0.25rem 0 0;
-    font-size: 0.92rem;
-    color: var(--text-secondary);
-  }
-
-  .articles-footer__btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.65rem 1.2rem;
-    border-radius: var(--radius-sm);
-    background: var(--btn-primary-bg);
-    color: #fff;
-    font-size: 0.88rem;
-    font-weight: 700;
-    white-space: nowrap;
-    box-shadow: var(--shadow-sm);
-    transition: transform var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
-  }
-
-  .articles-footer__btn:hover {
-    background: var(--btn-primary-hover-bg);
-    transform: translateY(-1px);
-  }
-
-  @media (max-width: 640px) {
-    .articles-page > .articles-section {
-      padding: 0 !important;
-    }
-
-    .featured-card {
-      padding: 1.35rem 1.25rem;
-    }
-
-    .article-item {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 0.5rem;
-      padding-block: 1.25rem;
-      padding-inline: 0;
-    }
-
-    .article-item__arrow {
-      display: none;
-    }
-
-    .articles-footer {
-      padding: 1.25rem;
-    }
-
-    .articles-footer__btn {
-      width: 100%;
-      justify-content: center;
-    }
+  @media (max-width: 56rem) {
+    .newest { grid-template-columns: minmax(0, 1fr); }
+    .older a { grid-template-columns: minmax(0, 1fr); padding-inline: 1rem; }
   }
 </style>

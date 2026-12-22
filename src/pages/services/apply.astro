@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { ArrowLeft, Check, Copy, Send, ShieldCheck } from '@lucide/astro';
+import { Copy, Send, ShieldCheck } from '@lucide/astro';
 import { siteConfig } from '../../config/siteConfig';
 import { serviceApplicationOptions, serviceApplicationVersion } from '../../config/serviceApplication';
 import '../../styles/service-application.css';
@@ -21,19 +21,15 @@ const publishedArticleSlugs = (await getCollection('articles')).filter((entry) =
 
 <BaseLayout
   noindex
-  title="提出服務申請"
-  description="簡短告訴我你正在做什麼、目前卡在哪裡。我會依照你的需求，回覆 60 分鐘付費諮詢、企業內訓或其他合作的下一步。"
+  title="AI 內訓、專案諮詢與合作邀約"
+  description="想安排 AI 企業內訓、邀請 Cab 擔任講師，或找人一起看看卡住的專案？簡單填寫你的需求，我會親自閱讀，回覆適合的合作方式或 60 分鐘付費諮詢安排。"
 >
   <article class="application-page paper-page">
-    <nav class="application-shell application-back" aria-label="服務導覽">
-      <a href="/services/"><ArrowLeft size={16} aria-hidden="true" />回到合作方式</a>
-    </nav>
-
     <div class="application-shell application-stage">
-      <header class="application-hero page-paper paper-card">
+      <header class="application-hero">
         <div class="application-selected-service" data-selected-service hidden>
           <label for="selected-service-control">
-            <span>選擇你想申請的服務</span>
+            <span>選擇合作方式</span>
             <select id="selected-service-control" data-service-select>
               {serviceApplicationOptions.map((option) => (
                 <option value={option.id}>{option.label}</option>
@@ -47,25 +43,21 @@ const publishedArticleSlugs = (await getCollection('articles')).filter((entry) =
         </div>
 
         <div>
-          <p class="section-label" data-hero-label>先確認怎麼聊</p>
-          <h1 class="display-heading" data-hero-title>先讓我看懂，你現在要處理什麼。</h1>
-          <p data-hero-description>告訴我你正在做的事、目前卡住的地方，以及這次最需要什麼。我會依照你選的方式準備下一步。</p>
+          <p class="section-label" data-hero-label></p>
+          <h1 class="display-heading" data-hero-title><span class="heading-phrase">告訴我你想做什麼，</span><span class="heading-phrase">我來看看怎麼幫忙</span></h1>
+          <p data-hero-description>想替團隊安排課程、找我一起看專案，或有其他合作想法，都可以從這裡開始。細節還沒想好，就先說說目前的情況。</p>
         </div>
         <aside aria-labelledby="application-next-title">
-          <h2 id="application-next-title" data-next-title>我收到後會怎麼做</h2>
-          <p><span data-next-first-step>Cab 會親自看問題與服務是否適合。</span><span data-application-response>適合的話，我會回覆下一步與可選時間。</span><span>不適合或還缺資料，我也會直接說。</span></p>
+          <h2 id="application-next-title" data-next-title>每份申請，我都會親自看</h2>
+          <p><span data-next-first-step>看完之後，我會用 Email 跟你說接下來可以怎麼做。</span><span data-application-response></span><span>需要補充的地方，我會再問你。</span></p>
         </aside>
       </header>
 
-      <section class="application-form-card page-paper paper-card" aria-labelledby="application-form-title">
+      <section class="application-form-card" aria-labelledby="application-form-title">
       <header>
-        <p class="section-label" data-form-label>簡短申請</p>
-        <h2 id="application-form-title" data-form-title>留幾項資料就好。</h2>
-        <p data-form-description>留下名字或常用帳號名稱、Email，再回答兩個問題就好；其他資料有需要再補。</p>
-        <ul class="application-trust-strip" aria-label="申請資料處理原則">
-          <li><Check size={16} aria-hidden="true" />Cab 親自閱讀</li>
-          <li><Check size={16} aria-hidden="true" />不適合也會直接說</li>
-        </ul>
+        <p class="section-label" data-form-label></p>
+        <h2 id="application-form-title" data-form-title>先留幾項基本資料</h2>
+        <p data-form-description>留下名字和 Email，再回答兩個問題就好。其他細節可以之後慢慢談。</p>
       </header>
 
       <form
@@ -93,8 +85,8 @@ const publishedArticleSlugs = (await getCollection('articles')).filter((entry) =
         </div>
 
         <fieldset class="application-choice" data-service-choice>
-          <legend>這次比較接近哪一種需求？ <span class="application-required">必填</span></legend>
-          <p id="service-choice-help">不知道也沒關係，選最接近的就好；我看完後仍會幫你判斷。</p>
+          <legend>你想找我做什麼？ <span class="application-required">必填</span></legend>
+          <p id="service-choice-help">選最接近的就好，我看完會再幫你判斷。</p>
           <div class="application-choice__grid">
             {serviceApplicationOptions.map((option) => (
               <label>
@@ -108,23 +100,23 @@ const publishedArticleSlugs = (await getCollection('articles')).filter((entry) =
             <p data-route-summary></p>
             <p class="application-route-offer" data-route-offer hidden><strong>優惠說明</strong><span data-route-offer-text></span></p>
           </div>
-          <p id="service-choice-error" class="application-error"><span aria-hidden="true">!</span>請先選一個最接近的方式。</p>
+          <p id="service-choice-error" class="application-error"><span aria-hidden="true">!</span>請選擇你想申請的服務。</p>
         </fieldset>
 
         <fieldset>
-          <legend>先留一個能回覆你的方式</legend>
+          <legend>怎麼稱呼你、怎麼聯絡你？</legend>
           <div class="application-field-grid">
             <div class="application-field">
               <label for="applicant-name">你的名字或常用帳號名稱 <span class="application-required">必填</span></label>
               <input id="applicant-name" name="name" type="text" autocomplete="name" maxlength="80" enterkeyhint="next" placeholder="例如：小明、@yourname" required aria-describedby="applicant-name-help applicant-name-error" />
-              <p id="applicant-name-help" class="application-help">如果你曾在 IG 或 Threads 私訊我，請填當時使用的名稱，方便我認出你。</p>
-              <p id="applicant-name-error" class="application-error"><span aria-hidden="true">!</span>請填寫名字或常用帳號名稱。</p>
+              <p id="applicant-name-help" class="application-help">如果你曾在 IG 或 Threads 私訊我，可以填當時使用的名稱，方便我認出你。</p>
+              <p id="applicant-name-error" class="application-error"><span aria-hidden="true">!</span>請填上你的名字或常用帳號名稱。</p>
             </div>
             <div class="application-field">
               <label for="applicant-email">聯絡 Email <span class="application-required">必填</span></label>
               <input id="applicant-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="160" enterkeyhint="next" required aria-describedby="applicant-email-help applicant-email-error" />
               <p id="applicant-email-help" class="application-help">只用於回覆這次申請。</p>
-              <p id="applicant-email-error" class="application-error"><span aria-hidden="true">!</span>請填寫可正常收信的 Email。</p>
+              <p id="applicant-email-error" class="application-error"><span aria-hidden="true">!</span>請確認 Email 格式及拼字是否正確。</p>
             </div>
           </div>
         </fieldset>
@@ -132,9 +124,9 @@ const publishedArticleSlugs = (await getCollection('articles')).filter((entry) =
         <div class="application-single-field">
           <div class="application-field">
             <label for="applicant-situation"><span data-situation-label>你想做的是什麼？做到哪裡卡住了？</span> <span class="application-required">必填</span></label>
-            <textarea id="applicant-situation" name="situation" rows="5" minlength="20" maxlength="1600" required aria-describedby="situation-help situation-error" placeholder="簡單寫你正在做什麼、目前做到哪裡，以及接下來最難決定的事。"></textarea>
-            <p id="situation-help" class="application-help" data-situation-help>簡單交代情境和卡點即可，不需要先整理成完整企劃書。</p>
-            <p id="situation-error" class="application-error"><span aria-hidden="true">!</span>請再多說一點，至少 20 個字，讓我看得懂你正在做什麼、卡在哪裡。</p>
+            <textarea id="applicant-situation" name="situation" rows="5" minlength="20" maxlength="1600" required aria-describedby="situation-help situation-error" placeholder="例如：想替部門安排 AI 內訓，或手上的專案一直重做，希望有人一起看看問題出在哪。"></textarea>
+            <p id="situation-help" class="application-help" data-situation-help>簡單描述需求就好，不用寫完整企劃書。</p>
+            <p id="situation-error" class="application-error"><span aria-hidden="true">!</span>請至少填寫 20 個字，補充你想完成的事，或目前遇到的問題。</p>
           </div>
         </div>
 
@@ -149,25 +141,25 @@ const publishedArticleSlugs = (await getCollection('articles')).filter((entry) =
                 </label>
               ))}
             </div>
-            <p id={`focus-${option.id}-error`} class="application-error"><span aria-hidden="true">!</span>請選擇一個最接近的狀況。</p>
+            <p id={`focus-${option.id}-error`} class="application-error"><span aria-hidden="true">!</span>{option.focusError}</p>
           </fieldset>
         ))}
 
         <details class="application-optional">
-          <summary>有時間限制或參考連結，再補充</summary>
+          <summary>補充公司、時間或參考資料（選填）</summary>
           <div class="application-optional__body">
             <div class="application-field">
               <label for="applicant-organization">公司或團隊名稱 <span class="application-optional-marker">選填</span></label>
               <input id="applicant-organization" name="organization" type="text" autocomplete="organization" maxlength="120" />
             </div>
             <div class="application-field">
-              <label for="preferred-timing">希望什麼時候開始或進行？ <span class="application-optional-marker">選填</span></label>
+              <label for="preferred-timing">預計合作日期 <span class="application-optional-marker">選填</span></label>
               <input id="preferred-timing" name="preferred_timing" type="text" maxlength="120" placeholder="例如：九月、活動前兩週、時間都可以討論" />
             </div>
             <div class="application-field">
-              <label for="reference-links">有沒有我可以先看的公開連結？ <span class="application-optional-marker">選填</span></label>
+              <label for="reference-links">可以先提供給我看的公開連結 <span class="application-optional-marker">選填</span></label>
               <textarea id="reference-links" name="reference_links" rows="3" maxlength="1000" aria-describedby="reference-links-help"></textarea>
-              <p id="reference-links-help" class="application-help">一行一個。不要貼內網網址或任何敏感資料。</p>
+              <p id="reference-links-help" class="application-help">每行放一個連結即可，請勿提供內網網址或敏感資料。</p>
             </div>
           </div>
         </details>
@@ -179,8 +171,8 @@ const publishedArticleSlugs = (await getCollection('articles')).filter((entry) =
         </div>
 
         <div id="application-error-summary" class="application-error-summary" role="alert" tabindex="-1" hidden>
-          <strong>還有幾個地方需要確認。</strong>
-          <p data-error-summary-message>請回到第一個標示錯誤的欄位修改。</p>
+          <strong>還有資料需要補充</strong>
+          <p data-error-summary-message>請回到標示錯誤的欄位，依照提示修改。</p>
           <ul data-error-list></ul>
         </div>
 
@@ -190,16 +182,16 @@ const publishedArticleSlugs = (await getCollection('articles')).filter((entry) =
 
         <div class="application-submit">
           <button class="btn btn-primary" type="submit"><span data-submit-label>送出申請</span> <Send size={18} aria-hidden="true" /></button>
-          <p data-submit-note>送出不會自動扣款或保留時段。我確認適合後，才會回覆付款或訪談安排。</p>
+          <p data-submit-note>送出不會自動扣款，也不會保留時段。我會先看過你的需求，確認適合後，再回覆付款或討論安排。</p>
         </div>
       </form>
 
       <section id="application-ready" class="application-ready" aria-labelledby="application-ready-title" aria-live="polite" hidden>
         <div tabindex="-1" data-ready-focus>
           <p class="section-label" data-ready-label>申請已送出</p>
-          <h2 id="application-ready-title" data-ready-title>接下來我會先看你寫的內容。</h2>
-          <p data-ready-message>我會用你留下的 Email 回覆是否適合，以及接下來怎麼進行。</p>
-          <p class="application-ready__email">回覆會寄到：<strong data-ready-email></strong></p>
+          <h2 id="application-ready-title" data-ready-title>收到了，我會親自看你的需求</h2>
+          <p data-ready-message>接下來我會透過 Email 聯絡你，告訴你適合的合作方式，以及怎麼繼續。</p>
+          <p class="application-ready__email">我會回覆到這個 Email：<strong data-ready-email></strong></p>
           <div class="application-ready__receipt">
             <div>
               <span>申請編號</span>
@@ -212,22 +204,10 @@ const publishedArticleSlugs = (await getCollection('articles')).filter((entry) =
           </div>
           <p id="application-copy-status" class="application-ready__copy-status" data-copy-lead-id-status role="status" aria-live="polite"></p>
         </div>
-        <a class="btn btn-ghost" href="/services/">回到合作方式</a>
+        <a class="btn btn-ghost" href="/articles/">先看看我的 AI 實戰文章</a>
       </section>
       </section>
     </div>
-
-    <aside class="application-shell application-boundary page-paper paper-card" aria-labelledby="application-boundary-title">
-      <div>
-        <p class="section-label">兩條路的差別</p>
-        <h2 id="application-boundary-title">不確定選哪個，可以這樣分</h2>
-      </div>
-      <ul>
-        <li><Check size={17} aria-hidden="true" /><span><strong>你有一個具體問題，想用 60 分鐘直接拆開處理：</strong>選付費諮詢。</span></li>
-        <li><Check size={17} aria-hidden="true" /><span><strong>你想讓整個團隊一起學、一起用：</strong>選企業合作，我會先確認需求再回你。</span></li>
-        <li><Check size={17} aria-hidden="true" /><span>選錯沒關係，我看完會直接告訴你哪一個比較適合。</span></li>
-      </ul>
-    </aside>
   </article>
 </BaseLayout>
 
@@ -367,7 +347,7 @@ const publishedArticleSlugs = (await getCollection('articles')).filter((entry) =
     }
     const safeAttribution = (value: string | null, fallback = '') => value && /^[A-Za-z0-9._~-]{1,100}$/.test(value) ? value : fallback;
     const analyticsServices = new Set<ServiceId>(['consulting', 'enterprise', 'partnerships']);
-    const analyticsSources = new Set(['direct', 'consulting_page', 'enterprise_page', 'partnerships_page', 'services_page', 'courses_team', 'expertise_next']);
+    const analyticsSources = new Set(['direct', 'home_page', 'consulting_page', 'enterprise_page', 'partnerships_page', 'services_page', 'courses_team', 'expertise_next', 'about_page']);
     const analyticsService = (): ServiceId | 'unknown' => {
       const value = form.querySelector<HTMLInputElement>('input[name="service"]:checked')?.value;
       return value && analyticsServices.has(value as ServiceId) ? value as ServiceId : 'unknown';

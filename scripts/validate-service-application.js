@@ -52,7 +52,7 @@ for (const [source, label] of [[application, 'application page'], [endpoint, 'en
 if (application.indexOf('data-selected-service') > application.indexOf('data-hero-title')) {
   failures.push('mobile service selector: preselected service control must appear before dynamic hero copy');
 }
-expectText(application, '你想讓整個團隊一起學、一起用', 'consulting and enterprise boundary');
+expectText(config, '想讓團隊開始用 AI，安排內訓、工作坊，或挑一段工作流程試做。', 'consulting and enterprise boundary');
 expectText(application, '^[A-Za-z0-9._~-]{1,100}$', 'attribution allowlist');
 rejectText(application, 'current_work', 'removed duplicate question');
 rejectText(application, 'main_blocker', 'removed duplicate question');
@@ -87,16 +87,18 @@ expectText(styles, 'min-block-size: 3.25rem;', 'form control target size');
 expectText(styles, 'font-size: 1rem;', 'mobile form font size');
 
 for (const service of ['consulting', 'enterprise', 'partnerships']) {
-  const page = read(`src/pages/services/${service}.astro`);
+  // The speaking and content page was merged into the enterprise page on 2026-12-22.
+  const pageName = service === 'partnerships' ? 'enterprise' : service;
+  const page = read(`src/pages/services/${pageName}.astro`);
   expectText(config, `id: '${service}'`, `${service} config`);
   expectText(config, 'focusOptions:', `${service} focus options`);
-  expectText(page, `getServiceApplicationHref('${service}', '${service}_page')`, `${service} source route`);
+  expectText(page, `getServiceApplicationHref('${service}', '${pageName}_page')`, `${service} source route`);
   rejectText(page, `const ${service === 'partnerships' ? 'partnership' : service}Mailto`, `${service} legacy mailto`);
 }
 
 expectText(config, 'service-application-v4', 'application schema version');
-expectText(config, "label: '專案卡關諮詢'", 'broad consulting route');
-expectText(consultingPage, '工作、事業、產品、內容或流程都可以', 'consulting scope');
+expectText(config, "label: '專案諮詢'", 'broad consulting route');
+expectText(consultingPage, '工作流程、事業經營、產品規劃或內容經營都可以談', 'consulting scope');
 rejectText(config, 'AI 專案卡關諮詢', 'consulting is not AI-only');
 rejectText(consultingPage, 'AI 專案卡關諮詢', 'consulting page is not AI-only');
 expectText(contract, '陪跑已於 2026-12-22 下架', 'retired coaching record');
