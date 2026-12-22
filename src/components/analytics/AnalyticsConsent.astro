@@ -8,6 +8,29 @@
 </aside>
 
 <script>
+  import { ARTICLE_PARAM, safeArticleSlug } from '../../lib/analytics-client';
+
+  /** 從文章點到企業頁或申請頁時，把文章 slug 帶進連結；離開這條路就拿掉，不留舊來源。 */
+  const carryArticleSource = (event: Event) => {
+    const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
+    if (!link) return;
+    const url = new URL(link.href, window.location.origin);
+    if (url.origin !== window.location.origin || !/^\/services\/(enterprise|apply)\/?$/.test(url.pathname)) return;
+    const slug = safeArticleSlug(
+      window.location.pathname.match(/^\/articles\/([^/]+)\/?$/)?.[1]
+        ?? new URLSearchParams(window.location.search).get(ARTICLE_PARAM),
+    );
+    if (slug) url.searchParams.set(ARTICLE_PARAM, slug);
+    else if (url.searchParams.has(ARTICLE_PARAM)) url.searchParams.delete(ARTICLE_PARAM);
+    else return;
+    link.href = `${url.pathname}${url.search}${url.hash}`;
+  };
+
+  const trackResource = (name: 'resource_claim_success' | 'resource_download_click', link: HTMLElement | null) => {
+    const resource = link?.dataset.analyticsContent;
+    if (resource) window.cablateAnalytics?.track(name, { resource, page: window.location.pathname });
+  };
+
   const initializeAnalyticsConsent = () => {
     const panel = document.querySelector<HTMLElement>('[data-analytics-consent]');
     if (!panel || panel.dataset.ready === 'true') return;
@@ -36,6 +59,10 @@
       }
       const link = target.closest<HTMLAnchorElement>('a[data-analytics-placement]');
       if (!link) return;
+      if (link.hasAttribute('download')) {
+        trackResource('resource_download_click', link);
+        return;
+      }
       const url = new URL(link.href, window.location.origin);
       const placement = link.dataset.analyticsPlacement ?? 'unknown';
       const applicationService = url.searchParams.get('service');
@@ -46,6 +73,17 @@
         window.cablateAnalytics?.track('service_route_click', { service: routeService, placement });
       }
     });
+    // capture：要趕在 ClientRouter 讀 href 之前改好；auxclick 是中鍵開新分頁。
+    document.addEventListener('click', carryArticleSource, true);
+    document.addEventListener('auxclick', carryArticleSource, true);
+    // 訂閱框只有在 Kit 回報成功後才露出下載鈕，所以「露出」就是領取成功。
+    new MutationObserver((records) => {
+      for (const { target } of records) {
+        if (target instanceof HTMLElement && target.matches('[data-kit-reward]') && !target.hidden) {
+          trackResource('resource_claim_success', target.querySelector<HTMLElement>('[data-analytics-content]'));
+        }
+      }
+    }).observe(document, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
     window.addEventListener('cablate:analytics-open', show);
   };
 

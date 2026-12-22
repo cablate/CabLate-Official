@@ -1,4 +1,5 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { ArrowLeft, Check, Copy, Send, ShieldCheck } from '@lucide/astro';
 import { siteConfig } from '../../config/siteConfig';
@@ -15,6 +16,7 @@ const serviceCopy = Object.fromEntries(serviceApplicationOptions.map((option) =>
   responseNote: option.responseNote,
   applicationCopy: 'applicationCopy' in option ? option.applicationCopy : null,
 }]));
+const publishedArticleSlugs = (await getCollection('articles')).filter((entry) => !entry.data.draft).map((entry) => entry.id);
 ---
 
 <BaseLayout
@@ -74,11 +76,13 @@ const serviceCopy = Object.fromEntries(serviceApplicationOptions.map((option) =>
         data-application-version={serviceApplicationVersion}
         data-contact-email={siteConfig.contactEmail}
         data-service-copy={JSON.stringify(serviceCopy)}
+        data-article-slugs={publishedArticleSlugs.join(' ')}
       >
         <input type="hidden" name="application_version" value={serviceApplicationVersion} />
         <input type="hidden" name="submission_id" value="" />
         <input type="hidden" name="source_path" value="/services/apply/" />
         <input type="hidden" name="source_key" value="direct" />
+        <input type="hidden" name="source_article" value="" />
         <input type="hidden" name="utm_source" value="" />
         <input type="hidden" name="utm_medium" value="" />
         <input type="hidden" name="utm_campaign" value="" />
@@ -249,7 +253,7 @@ const serviceCopy = Object.fromEntries(serviceApplicationOptions.map((option) =>
 </script>
 
 <script>
-  import { trackAnalyticsEvent, type ServiceId } from '../../lib/analytics-client';
+  import { ARTICLE_PARAM, safeArticleSlug, trackAnalyticsEvent, type ServiceId } from '../../lib/analytics-client';
 
   declare global {
     interface Window {
@@ -364,7 +368,7 @@ const serviceCopy = Object.fromEntries(serviceApplicationOptions.map((option) =>
     }
     const safeAttribution = (value: string | null, fallback = '') => value && /^[A-Za-z0-9._~-]{1,100}$/.test(value) ? value : fallback;
     const analyticsServices = new Set<ServiceId>(['consulting', 'coaching', 'enterprise', 'partnerships']);
-    const analyticsSources = new Set(['direct', 'coaching_page', 'consulting_page', 'enterprise_page', 'partnerships_page', 'services_page']);
+    const analyticsSources = new Set(['direct', 'coaching_page', 'consulting_page', 'enterprise_page', 'partnerships_page', 'services_page', 'courses_team', 'expertise_next']);
     const analyticsService = (): ServiceId | 'unknown' => {
       const value = form.querySelector<HTMLInputElement>('input[name="service"]:checked')?.value;
       return value && analyticsServices.has(value as ServiceId) ? value as ServiceId : 'unknown';
@@ -402,6 +406,9 @@ const serviceCopy = Object.fromEntries(serviceApplicationOptions.map((option) =>
     setHiddenValue('submission_id', crypto.randomUUID());
     setHiddenValue('source_path', window.location.pathname);
     setHiddenValue('source_key', safeAttribution(params.get('source'), 'direct'));
+    const articleSlug = safeArticleSlug(params.get(ARTICLE_PARAM));
+    const publishedArticles = new Set((form.dataset.articleSlugs ?? '').split(' '));
+    setHiddenValue('source_article', articleSlug && publishedArticles.has(articleSlug) ? articleSlug : '');
     for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content']) {
       setHiddenValue(key, safeAttribution(params.get(key)));
     }

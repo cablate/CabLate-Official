@@ -33,6 +33,18 @@ assert.equal(makeLeadId(validPayload.submission_id, new Date('2026-08-13T16:01:0
 const invalid = validatePayload({ ...validPayload, email: 'bad', situation: '太短', focus: 'unknown' });
 assert.deepEqual(Object.keys(invalid.errors).sort(), ['email', 'focus', 'situation']);
 
+const articleSlug = 'claude-code-multi-model-routing-and-subagent-relay';
+const withArticle = validatePayload({ ...validPayload, source_article: articleSlug });
+assert.deepEqual(withArticle.errors, {});
+assert.match(buildEmailText(withArticle.data, 'CAB-1'), new RegExp(`source_article：/articles/${articleSlug}/`));
+assert.match(buildEmailHtml(withArticle.data, 'CAB-1'), new RegExp(`來源文章：/articles/${articleSlug}/`));
+assert.match(buildEmailText(valid.data, 'CAB-1'), /source_article：none/);
+for (const bad of ['https://evil.example/a', 'evil.example', 'learner@example.com', '../admin', 'Upper-Case', '假文章', 'a--b', '-a', 'a b', 'a\n', 'a'.repeat(81), 42, null]) {
+  const result = validatePayload({ ...validPayload, source_article: bad });
+  assert.deepEqual(result.errors, {}, `bad article source must not block the application: ${bad}`);
+  assert.equal(result.data.sourceArticle, '', `bad article source must be dropped: ${bad}`);
+}
+
 const env = {
   ENVIRONMENT: 'preview',
   SERVICE_APPLICATION_DRY_RUN: 'true',

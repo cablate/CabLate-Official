@@ -17,7 +17,17 @@ export type AnalyticsEvent =
   | { name: 'diagnostic_result_layer'; properties: { layer: string } }
   | { name: 'primary_cta_click'; properties: { layer: string; placement: 'diagnostic_result'; destination: 'agentskill' | 'handbook' } }
   | { name: 'article_scroll'; properties: { percent: 25 | 50 | 75 | 100 } }
-  | { name: 'newsletter_confirm'; properties?: Record<string, never> };
+  | { name: 'newsletter_confirm'; properties?: Record<string, never> }
+  | { name: 'resource_claim_success'; properties: { resource: string; page: string } }
+  | { name: 'resource_download_click'; properties: { resource: string; page: string } };
+
+/** 站內文章帶到企業頁、申請頁的連結參數；只放文章 slug，不放任何個資。 */
+export const ARTICLE_PARAM = 'from_article';
+
+/** 只收小寫英數與單一連字號、最長 80 字；其他（網址、email、過長字串）一律當成沒有。 */
+export function safeArticleSlug(value: string | null | undefined): string {
+  return value && value.length <= 80 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value) ? value : '';
+}
 
 declare global {
   interface Window {

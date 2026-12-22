@@ -33,6 +33,8 @@ const { ga4Id } = Astro.props;
       primary_cta_click: ['layer', 'placement', 'destination'],
       article_scroll: ['percent'],
       newsletter_confirm: [],
+      resource_claim_success: ['resource', 'page'],
+      resource_download_click: ['resource', 'page'],
     } as const;
     type RuntimeEventName = keyof typeof EVENT_KEYS;
     const VALUE_PATTERN = /^[A-Za-z0-9._~/-]{1,80}$/;

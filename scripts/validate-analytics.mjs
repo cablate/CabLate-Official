@@ -1,5 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import vm from 'node:vm';
+import ts from 'typescript';
 
 const root = process.cwd();
 const read = (path) => readFileSync(join(root, path), 'utf8');
@@ -31,7 +33,7 @@ assert(consent.includes('允許網站分析') && consent.includes('只使用必�
 assert(layout.includes('data-analytics-settings'), 'footer has no persistent analytics preference entry');
 assert(privacy.includes('姓名、Email、表單自由文字、申請編號與你貼上的連結不會送進 GA4'), 'privacy page does not state the analytics data boundary');
 
-for (const eventName of ['service_cta_click', 'form_start', 'form_submit_attempt', 'form_submit_invalid', 'form_submit_error', 'generate_lead']) {
+for (const eventName of ['service_cta_click', 'form_start', 'form_submit_attempt', 'form_submit_invalid', 'form_submit_error', 'generate_lead', 'resource_claim_success', 'resource_download_click']) {
   assert(client.includes(`name: '${eventName}'`), `typed analytics contract is missing ${eventName}`);
   assert(head.includes(`${eventName}:`), `runtime analytics allowlist is missing ${eventName}`);
 }
@@ -60,6 +62,48 @@ for (const path of listSourceFiles('src')) {
     assert(sourceAllowlist.includes(`'${source}'`), `${path} sends application source '${source}' that the runtime SOURCES allowlist drops`);
   }
 }
+
+const applicationSources = application.match(/const analyticsSources = new Set\(\[([^\]]*)\]\)/)?.[1];
+assert(Boolean(sourceAllowlist) && applicationSources === sourceAllowlist, 'apply.astro analyticsSources and AnalyticsHead SOURCES differ');
+
+// 實際執行 AnalyticsHead 的程式：沒同意不送、同意後只送允許的欄位。
+const runHead = (stored) => {
+  const sent = [];
+  const location = { origin: 'https://test.local', hostname: 'test.local', pathname: '/get/demo/', search: '', href: 'https://test.local/get/demo/' };
+  const window = { location, dataLayer: [], gtag: (...args) => sent.push(args), dispatchEvent() {}, localStorage: { getItem: () => stored, setItem() {} } };
+  const document = { title: '', referrer: '', cookie: '', documentElement: { dataset: {} }, querySelector: () => null, addEventListener() {} };
+  const source = head.match(/<script>([\s\S]*?)<\/script>/)[1];
+  vm.runInNewContext(ts.transpile(source, { target: ts.ScriptTarget.ES2022 }), { window, document, URL, URLSearchParams, CustomEvent, Event });
+  return { api: window.cablateAnalytics, events: () => sent.filter(([type]) => type === 'event') };
+};
+for (const stored of [null, 'denied']) {
+  const run = runHead(stored);
+  run.api.track('resource_claim_success', { resource: 'demo', page: '/get/demo/' });
+  run.api.track('resource_download_click', { resource: 'demo', page: '/get/demo/' });
+  assert(run.events().length === 0, `resource events are sent while consent is ${stored}`);
+}
+for (const eventName of ['resource_claim_success', 'resource_download_click']) {
+  const run = runHead('granted');
+  run.api.track(eventName, { resource: 'demo', page: '/get/demo/', email: 'a@example.com' });
+  run.api.track(eventName, { resource: 'a@example.com', page: '/get/demo/' });
+  assert(JSON.stringify(run.events()) === JSON.stringify([
+    ['event', eventName, { resource: 'demo', page: '/get/demo/' }],
+    ['event', eventName, { page: '/get/demo/' }],
+  ]), `${eventName} payload is wrong: ${JSON.stringify(run.events())}`);
+}
+
+// 來源文章：假的、帶網址或 email 的 slug 要被丟掉。
+const clientModule = { exports: {} };
+vm.runInNewContext(ts.transpile(client, { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 }), { module: clientModule, exports: clientModule.exports });
+const { safeArticleSlug } = clientModule.exports;
+for (const entry of readdirSync(join(root, 'src/content/articles')).filter((name) => name.endsWith('.md'))) {
+  const slug = entry.slice(0, -3);
+  assert(safeArticleSlug(slug) === slug, `article slug is dropped by safeArticleSlug: ${slug}`);
+}
+for (const bad of ['https://evil.example/a', 'evil.example', 'a@example.com', '../admin', 'Upper-Case', '假文章', 'a--b', 'a b', 'a'.repeat(81), '', null]) {
+  assert(safeArticleSlug(bad) === '', `safeArticleSlug admits ${bad}`);
+}
+assert(application.includes('publishedArticles.has(') && application.includes('name="source_article"'), 'application does not check the article source against published articles');
 
 if (process.argv.includes('--built')) {
   const pages = [

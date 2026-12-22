@@ -48,6 +48,7 @@ const services = {
 };
 
 const attributionPattern = /^[A-Za-z0-9._~-]{0,100}$/;
+const articleSlugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const submissionPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -129,6 +130,11 @@ export const validatePayload = (payload) => {
     attribution[key] = value;
   }
 
+  // 來源文章只收站內 slug；格式不對就當沒有，不擋申請。先量原始長度，不截斷後放行。
+  const sourceArticle = typeof payload.source_article === 'string'
+    && payload.source_article.length <= 80
+    && articleSlugPattern.test(payload.source_article) ? payload.source_article : '';
+
   return {
     errors,
     data: {
@@ -144,6 +150,7 @@ export const validatePayload = (payload) => {
       submissionId,
       turnstileToken,
       sourcePath: trimText(payload.source_path, 200),
+      sourceArticle,
       applicationVersion: trimText(payload.application_version, 80),
       attribution,
     },
@@ -200,6 +207,7 @@ export const buildEmailText = (data, leadId) => {
     `application_version：${data.applicationVersion || 'unknown'}`,
     `source_path：${data.sourcePath || 'unknown'}`,
     `source_key：${data.attribution.source_key || 'direct'}`,
+    `source_article：${data.sourceArticle ? `/articles/${data.sourceArticle}/` : 'none'}`,
     `utm_source：${data.attribution.utm_source || 'none'}`,
     `utm_medium：${data.attribution.utm_medium || 'none'}`,
     `utm_campaign：${data.attribution.utm_campaign || 'none'}`,
@@ -269,6 +277,7 @@ export const buildEmailHtml = (data, leadId) => {
             <tr>
               <td style="padding:20px 32px;background:#eee8dd;color:#737985;font-size:12px;line-height:1.75;">
                 來源：${escapeHtml(source)} ／ ${escapeHtml(data.sourcePath || 'unknown')}<br>
+                來源文章：${escapeHtml(data.sourceArticle ? `/articles/${data.sourceArticle}/` : 'none')}<br>
                 UTM：${escapeHtml(data.attribution.utm_source || 'none')} ／ ${escapeHtml(data.attribution.utm_medium || 'none')} ／ ${escapeHtml(data.attribution.utm_campaign || 'none')} ／ ${escapeHtml(data.attribution.utm_content || 'none')}<br>
                 表單版本：${escapeHtml(data.applicationVersion || 'unknown')}
               </td>
