@@ -267,6 +267,7 @@ export const primaryNavigationGroups = [
   {
     label: '自己來',
     items: [
+      { label: '免費資源', railLabel: 'PDF，填 email 當場下載', href: '/resources/' },
       { label: '免費健檢', railLabel: '五個問題找出 AI 卡在哪', href: '/expertise/' },
       { label: '課程與手冊', railLabel: 'AgentSkill、Claude Code 手冊', href: '/courses/' },
       { label: '文章', railLabel: '實際卡過的問題和判斷', href: '/articles/' },

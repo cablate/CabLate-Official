@@ -357,6 +357,23 @@ body {
   transform: translateY(1px);
 }
 
+/* 矮螢幕（1280×800 筆電）：選單收緊，最後一項才不會被「切換深色」蓋住 */
+@media (max-height: 840px) {
+  .site-rail .site-rail__nav {
+    gap: 0.6rem;
+    margin-top: 0.7rem;
+  }
+
+  .site-rail .site-nav-list {
+    gap: 0;
+  }
+
+  .site-rail .site-nav-list a {
+    min-height: 2.3rem;
+    padding-block: 0.26rem;
+  }
+}
+
 .site-theme-toggle {
   margin-top: auto;
   display: inline-flex;

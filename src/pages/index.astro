@@ -8,7 +8,15 @@ import WhyDifferent from '../components/common/WhyDifferent.astro';
 import { ArrowRight, Braces, Database, GitBranch } from '@lucide/astro';
 import { siteConfig, withCabAiAttribution } from '../config/siteConfig';
 import { audienceTypes, proofPoints, teachingSessions } from '../config/authority';
+import { offers } from '../config/offers';
 import { formatDate } from '../utils/format';
+import { existsSync } from 'node:fs';
+
+// 首頁用的小封面：public/images/gifts/<slug>-thumb.webp（寬 360）；還沒做小圖的資源先用原封面
+const freeOffers = offers.map((offer) => {
+  const thumb = `/images/gifts/${offer.slug}-thumb.webp`;
+  return { ...offer, thumb: existsSync(`public${thumb}`) ? thumb : offer.cover?.src };
+});
 
 const publishedArticles = (await getCollection('articles'))
   .filter((entry) => !entry.data.draft)
@@ -123,10 +131,31 @@ const threadsProof = proofPoints.find((point) => point.label.includes('Threads')
         <p class="home-hero__result" id="home-hero-result">{heroMessages[0].result}</p>
         <div class="home-hero__actions">
           <a class="btn btn-primary hero-action" href="/services/enterprise/">邀請我上課或內訓 <ArrowRight size={18} aria-hidden="true" /></a>
-          <a class="home-hero__secondary-action" href="#identity-title">看我教過誰 <ArrowRight size={16} aria-hidden="true" /></a>
+          <a class="home-hero__secondary-action" href="#free-title">先拿免費 PDF <ArrowRight size={16} aria-hidden="true" /></a>
         </div>
-        <p class="home-hero__free-note">需求先聊，不收費。</p>
+        <p class="home-hero__free-note">合作需求先聊，不收費。</p>
       </div>
+    </section>
+
+    <section class="free-band" aria-labelledby="free-title">
+      <header class="free-band__header">
+        <h2 id="free-title">先拿一份回去看</h2>
+        <p>我把常教的做法整理成 PDF，填 email 就能當場下載。</p>
+      </header>
+      <ul class="free-band__list">
+        {freeOffers.map((offer) => (
+          <li>
+            <a class="free-item" href={`/get/${offer.slug}/`}>
+              {offer.thumb && <img class="free-item__cover" src={offer.thumb} alt="" width="360" height="510" loading="lazy" decoding="async" />}
+              <span class="free-item__body">
+                <strong>{offer.name}</strong>
+                <span class="free-item__summary">{offer.summary}</span>
+                <span class="free-item__foot"><span class="free-item__format">{offer.format}</span><span class="free-item__cta">免費領取 <ArrowRight size={15} aria-hidden="true" /></span></span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </section>
 
     <ProofStrip label="目前的數字" />
@@ -672,6 +701,23 @@ const threadsProof = proofPoints.find((point) => point.label.includes('Threads')
     .diagnostic-workbench:has(#home-diagnostic-harness:checked) [data-trace='harness'] { display: grid; }
   }
 
+  /* 免費資源：真封面＋一句用途，直接連到領取頁 */
+  .free-band { display: grid; grid-template-columns: minmax(12rem, .42fr) minmax(0, 1fr); gap: 1.5rem clamp(1.75rem, 4vw, 3.25rem); padding: clamp(1.75rem, 3vw, 2.5rem) 0 0; border-top: 1px solid var(--border); }
+  .free-band__header h2 { margin: 0; font-family: var(--font-serif); font-size: clamp(1.6rem, 2.5vw, 2.15rem); letter-spacing: -.025em; line-height: 1.28; scroll-margin-top: 6rem; }
+  .free-band__header p { max-width: 18rem; margin: .6rem 0 0; color: var(--text-secondary); font-size: 1rem; line-height: 1.7; }
+  .free-band__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); gap: 1.5rem 2rem; margin: 0; padding: 0; list-style: none; }
+  .free-item { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 1.15rem; height: 100%; align-items: start; color: var(--text-primary); text-decoration: none; }
+  .free-item__cover { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 3px; box-shadow: var(--shadow-md); transition: transform var(--transition-fast); }
+  .free-item:hover .free-item__cover { transform: translateY(-3px); }
+  .free-item:focus-visible { outline: 2px solid var(--accent); outline-offset: .4rem; border-radius: 3px; }
+  .free-item__body { display: grid; grid-template-rows: auto 1fr auto; gap: .5rem; min-width: 0; height: 100%; }
+  .free-item__body strong { font-size: 1.05rem; line-height: 1.5; text-wrap: pretty; }
+  .free-item__summary { color: var(--text-secondary); font-size: .92rem; line-height: 1.7; }
+  .free-item__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem 1rem; margin-top: .15rem; }
+  .free-item__format { color: var(--text-muted); font-size: .85rem; }
+  .free-item__cta { display: inline-flex; align-items: center; gap: .35rem; min-height: 1.75rem; color: var(--accent-text); font-size: .95rem; font-weight: 700; }
+  .free-item:hover .free-item__cta { text-decoration: underline; text-underline-offset: .25em; }
+
   /* 3. ROUTE DECISION BLUEPRINT CARDS — Unboxed Section + Floating Cards */
   .route-section {
     display: grid;
@@ -1138,6 +1184,12 @@ const threadsProof = proofPoints.find((point) => point.label.includes('Threads')
     }
     .hero-action { width: 100%; justify-content: center; text-align: center; }
     .home-hero__secondary-action { width: 100%; justify-content: center; text-align: center; }
+
+    .free-band { grid-template-columns: 1fr; gap: 1.25rem; padding-top: 1.75rem; }
+    .free-band__header h2 { font-size: clamp(1.4rem, 5.6vw, 1.75rem); }
+    .free-band__header p { max-width: none; margin-top: .4rem; }
+    .free-band__list { grid-template-columns: 1fr; gap: 1.5rem; }
+    .free-item { grid-template-columns: 6rem minmax(0, 1fr); gap: 1rem; }
 
     /* 2. DIAGNOSTIC WORKBENCH MOBILE */
     .diagnostic-chassis-bar {
