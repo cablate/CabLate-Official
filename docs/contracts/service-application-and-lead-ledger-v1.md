@@ -44,6 +44,7 @@ change_context:
 - `focus`：依服務路線變化的單選題；陪跑路線用來辨識申請人手上已有的成果與準備程度，不重複分類卡點
 - `source_path`
 - `source_key`
+- `source_article`（選填，只收站內文章 slug；格式不對就當沒有，不擋申請）
 - `cf_turnstile_response`
 
 選填欄位：`organization`、`preferred_timing`、`reference_links`、四個 UTM 欄位。
