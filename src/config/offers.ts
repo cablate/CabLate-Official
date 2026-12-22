@@ -56,7 +56,7 @@ export const offers: Offer[] = [
       src: '/images/gifts/lauren-tan-let-ai-work-thumb.webp',
       width: 360,
       height: 510,
-      alt: '《讓 AI 值得放手》封面：一個錯誤的五種擋法，由強到弱排成五條',
+      alt: '《讓 AI 值得放手》封面：保齡球道兩側立著護欄，紅球左右彈了兩次，仍朝球瓶前進',
     },
     og: {
       badge: '免費',
@@ -92,7 +92,7 @@ export const offers: Offer[] = [
       src: '/images/gifts/beyond-prompts-ai-agent-thumb.webp',
       width: 360,
       height: 510,
-      alt: '《比提示詞更重要的事》封面：人把文件交給機械手，機械手交回打勾的文件',
+      alt: '《比提示詞更重要的事》封面：「比提示詞」寫在輸入框裡，框外的「事」字佔滿下半張',
     },
     og: {
       badge: '免費',
