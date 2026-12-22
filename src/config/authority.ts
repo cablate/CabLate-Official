@@ -259,7 +259,6 @@ export const primaryNavigationGroups = [
     overviewHref: '/services/',
     items: [
       { label: '專案諮詢', railLabel: '60 分鐘，看清楚卡在哪', href: '/services/consulting/' },
-      { label: 'AI 應用陪跑', railLabel: '五週一對一，一起做下去', href: '/services/coaching/' },
       { label: '企業合作', railLabel: '內訓、工作坊、導入', href: '/services/enterprise/' },
       { label: '講師與內容', railLabel: '演講、共創、產品合作', href: '/services/partnerships/' },
     ],

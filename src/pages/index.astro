@@ -46,7 +46,7 @@ const diagnosticCases = [
     description: '結果留下了，做對的方法沒留下。',
     diagnosis: ['你存了成品，沒存做法', '做對的判斷下次還是要重講'],
     next: ['找一個每次都要重講的判斷', '寫成下次能直接照做的步驟'],
-    cta: { label: '五週陪跑：把做對的那一次變成固定做法', href: '/services/coaching/' },
+    cta: { label: '課程與手冊：把做對的那一次變成固定做法', href: '/courses/' },
   },
   {
     code: 'harness',
@@ -65,7 +65,7 @@ const diagnosticCases = [
 const routes = [
   { title: '先自己檢查一個任務', description: '拿一件最近做壞的事，照五個問題檢查，看先修哪一層。', price: '免費', label: '開始健檢', href: '/expertise/' },
   { title: '自己學', description: 'AgentSkill 課程和 Claude Code 手冊，每一門都有免費試看。', price: 'NT$1,500 起', label: '看課程與手冊', href: '/courses/' },
-  { title: '找我一起看', description: '60 分鐘諮詢或五週陪跑。先填表，我會親自看過再回你。', price: 'NT$5,000 起', label: '看合作方式', href: '/services/' },
+  { title: '找我一起看', description: '60 分鐘諮詢。先填表，我會親自看過再回你。', price: 'NT$5,000 起', label: '看合作方式', href: '/services/' },
 ];
 
 const speakerRecords = teachingSessions.map((session, index) => ({
@@ -82,13 +82,13 @@ const speakerRecords = teachingSessions.map((session, index) => ({
 const planEntries = [
   { name: '講座', length: '1–2 小時', fit: '先讓全員或主管有共同的說法。', href: '/services/partnerships/', featured: false },
   { name: '實作工作坊', length: '半日或全日', fit: '一個部門拿自己的工作來練，每人帶電腦做。', href: '/services/enterprise/#enterprise-options-title', featured: true },
-  { name: '兩日班或導入陪跑', length: '16 小時或分週', fit: '從零做到能用的成果，或挑一段流程試做。', href: '/services/enterprise/#enterprise-options-title', featured: false },
+  { name: '兩日班或分週導入', length: '16 小時或分週', fit: '從零做到能用的成果，或挑一段流程試做。', href: '/services/enterprise/#enterprise-options-title', featured: false },
 ];
 
 const threadsProof = proofPoints.find((point) => point.label.includes('Threads')) ?? proofPoints[0];
 ---
 
-<BaseLayout title="CabLate｜AI 企業內訓、講座與 Claude Code" description="Cab 在第一線教 AI 落地：從農會推廣人員教到外商工程團隊，自己每天用 Claude Code 工作。提供企業內訓、講座、工作坊，也接 AI 諮詢與陪跑。" image="/og/pages/home.png" imageAlt="CabLate：我在第一線教 AI 落地，自己也每天用它工作。" imageWidth={1200} imageHeight={630}>
+<BaseLayout title="CabLate｜AI 企業內訓、講座與 Claude Code" description="Cab 在第一線教 AI 落地：從農會推廣人員教到外商工程團隊，自己每天用 Claude Code 工作。提供企業內訓、講座、工作坊，也接 AI 諮詢。" image="/og/pages/home.png" imageAlt="CabLate：我在第一線教 AI 落地，自己也每天用它工作。" imageWidth={1200} imageHeight={630}>
   <div class="home-page">
     <section class="home-hero" aria-labelledby="home-title">
       <header class="home-hero__lede">

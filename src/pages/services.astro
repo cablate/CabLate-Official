@@ -17,17 +17,6 @@ const paths = [
     primary: true,
   },
   {
-    kind: '手上有件事，想真的做出來',
-    title: 'AI 應用陪跑',
-    price: 'NT$39,800',
-    format: '五週，每週一次一對一',
-    description: '拿你正在做的工作、內容或產品來，我陪你一起拆、一起做、一起檢查。AI 用得上就用，用不上就不硬塞。',
-    outcomes: ['第一次見面就找出最值得處理的卡點', '確認 AI 能幫哪一段', '直接用你的東西一起做、一起測', '五週後知道要繼續、縮小，還是換方法'],
-    href: '/services/coaching/',
-    action: '看五週陪跑怎麼進行',
-    primary: false,
-  },
-  {
     kind: '一整個團隊要用 AI',
     title: '企業內訓與導入',
     price: '依範圍報價',
@@ -70,7 +59,7 @@ const servicesItemListJsonLd = {
 };
 ---
 
-<BaseLayout title="AI 顧問諮詢、五週應用陪跑與企業內訓合作" description="60 分鐘專案卡關諮詢 NT$5,000、五週一對一 AI 應用陪跑 NT$39,800，以及企業 AI 內訓、工作坊與團隊導入。先看你卡在哪一段，再選最適合的合作方式。" image="/og/pages/services.png" imageAlt="CabLate 合作方式：諮詢、陪跑、企業內訓。" imageWidth={1200} imageHeight={630}>
+<BaseLayout title="AI 顧問諮詢與企業內訓合作" description="60 分鐘專案卡關諮詢 NT$5,000，以及企業 AI 內訓、工作坊與團隊導入。先看你卡在哪一段，再選最適合的合作方式。" image="/og/pages/services.png" imageAlt="CabLate 合作方式：諮詢、企業內訓。" imageWidth={1200} imageHeight={630}>
   <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbJsonLd)} />
   <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(servicesItemListJsonLd)} />
   <article class="service-page paper-page">
@@ -78,9 +67,9 @@ const servicesItemListJsonLd = {
       <div class="service-hero__copy">
         <p class="section-label">合作方式</p>
         <h1 class="display-heading"><span class="heading-phrase">AI 用到卡住了？</span><span class="heading-phrase">先看卡在哪。</span></h1>
-        <p class="service-lead">只想弄清楚問題，約一次 60 分鐘諮詢。想把手上的事做出來，五週陪跑。整個團隊要導入，走企業合作。</p>
+        <p class="service-lead">只想弄清楚問題，約一次 60 分鐘諮詢。整個團隊要導入，走企業合作。</p>
         <div class="service-actions">
-          <a class="btn btn-primary" href="#choose-title" data-analytics-placement="services_hero_primary">比較三種方式 <ArrowRight size={18} aria-hidden="true" /></a>
+          <a class="btn btn-primary" href="#choose-title" data-analytics-placement="services_hero_primary">比較兩種方式 <ArrowRight size={18} aria-hidden="true" /></a>
           <a class="service-text-link" href="/services/partnerships/" data-analytics-placement="services_hero_secondary">要邀請演講或合作？ <MoveRight size={17} aria-hidden="true" /></a>
         </div>
         <p class="service-fine-print">不確定選哪個也沒關係，挑最接近的填就好，我會親自看過再回你。</p>
@@ -95,11 +84,10 @@ const servicesItemListJsonLd = {
 
     <section class="service-shell service-section page-paper paper-card" aria-labelledby="choose-title">
       <header class="service-section__intro service-section__intro--stacked">
-        <h2 id="choose-title">三種合作方式，價格都寫在這</h2>
-        <p>做過諮詢、14 天內決定加入陪跑的話，諮詢費可以全額折抵。</p>
+        <h2 id="choose-title">兩種合作方式，價格都寫在這</h2>
       </header>
 
-      <div class="service-paths service-paths--three">
+      <div class="service-paths">
         {paths.map((path) => (
           <article class:list={['service-path', path.primary && 'service-path--primary']}>
             <p>{path.kind}</p>

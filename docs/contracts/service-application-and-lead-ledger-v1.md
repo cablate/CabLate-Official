@@ -22,14 +22,15 @@ change_context:
 
 不符合以上用途的問題移到會談或會後紀錄，不把完整診斷與市場研究成本轉嫁給訪客。
 
-## 兩條主要路線
+## 主要路線
 
 | 路線 | 公開承諾 | 表單只多問什麼 | 不承諾什麼 |
 |---|---|---|---|
-| 60 分鐘付費諮詢 | 針對一個具體問題做診斷、取捨與下一步 | 這次最需要帶走的判斷 | 不包含代開發與五週持續陪跑 |
-| 五週一對一陪跑申請 | Cab 篩選申請後，邀請適合者免費聊 30 分鐘；談完確認合作才提供正式方案與本期專屬優惠 | 目前最接近的使用／卡關階段 | 不是免費諮詢，不承諾每位申請者都會收到訪談或陪跑邀請 |
+| 60 分鐘付費諮詢 | 針對一個具體問題做診斷、取捨與下一步 | 這次最需要帶走的判斷 | 不包含代開發 |
 
 企業與講師合作沿用同一個低摩擦骨架，但各自有一題可彙整的合作類型。
+
+五週一對一陪跑已於 2026-12-22 下架：`/services/coaching/` 301 到 `/services/consulting/`；網址帶舊的 `service=coaching` 時，申請頁當成沒有預選；後端收到 `coaching` 會回「請選擇一種合作方式」。
 
 ## 最小資料契約
 
@@ -40,8 +41,8 @@ change_context:
 - `service`
 - `name`：姓名或曾在 IG／Threads 等平台私訊 Cab 時使用的帳號名稱，讓 Cab 能辨認申請人；維持單一必填欄位，不另加社群帳號題
 - `email`
-- `situation`：同一題取得想推進的事、目前進度與主要卡點；陪跑路線另取得五週後希望看到的進展
-- `focus`：依服務路線變化的單選題；陪跑路線用來辨識申請人手上已有的成果與準備程度，不重複分類卡點
+- `situation`：同一題取得想推進的事、目前進度與主要卡點
+- `focus`：依服務路線變化的單選題
 - `source_path`
 - `source_key`
 - `source_article`（選填，只收站內文章 slug；格式不對就當沒有，不擋申請）
@@ -78,9 +79,9 @@ change_context:
 
 只有後端確認成功後，頁面才能顯示「資料已送出」。這代表寄送服務已接受請求，不等於 Cab 已讀取、已接受合作、已收款或已保留時段。
 
-陪跑入口必須維持同一套心理語境：上一頁的「先聊聊你的狀況」，在申請頁承接成「最想把什麼做下去、目前做到哪裡、五週後希望看到什麼」，再用單選題辨識手上已經有成果、方向與素材、數個待取捨方向，或仍是模糊想法。前台不要求訪客先用「診斷、取捨、介入、分流」等提供者語言替自己分類；需要負責的判斷使用「我會看、我會回覆、我會直接說」讓 Cab 本人出現。
+前台不要求訪客先用「診斷、取捨、介入、分流」等提供者語言替自己分類；需要負責的判斷使用「我會看、我會回覆、我會直接說」讓 Cab 本人出現。
 
-從服務頁帶入預選路線時，服務選擇器必須出現在會隨選擇變動的 Hero 文案之前；對應的路線專屬題目要在主要表單程式完成初始化前先展開，避免初始隱藏造成閃爍或誤判。切換後，服務摘要與任何適用的費用條件要在控制項旁立即更新，不以自動捲動要求手機使用者回頭尋找變化。陪跑與諮詢的折抵條件沿用公開方案：先做 NT$5,000 專案諮詢者，14 天內加入陪跑可全額折抵，陪跑剩餘 NT$34,800；不得省略 14 天條件或改寫成所有人皆有的折扣。
+從服務頁帶入預選路線時，服務選擇器必須出現在會隨選擇變動的 Hero 文案之前；對應的路線專屬題目要在主要表單程式完成初始化前先展開，避免初始隱藏造成閃爍或誤判。切換後，服務摘要與任何適用的費用條件要在控制項旁立即更新，不以自動捲動要求手機使用者回頭尋找變化。
 
 ## 唯一 Lead Ledger
 
@@ -128,12 +129,10 @@ Scenario: visitor enters from consulting page
   Then consulting is preselected and the service grid is collapsed
   And only the consulting focus question is required
 
-Scenario: visitor enters from coaching page
+Scenario: visitor opens an old link with a retired service
   Given the URL contains service=coaching
-  Then the page explains the 30-minute interview boundary
-  And the visitor is not promised a free diagnosis
-  And the service selector appears before the changing hero copy
-  And the 14-day consultation credit is visible next to the selected route
+  Then no service is preselected and the service choice stays open
+  And the page shows its default copy
 
 Scenario: visitor changes a service on a narrow screen
   When the visitor chooses a different service

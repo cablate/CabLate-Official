@@ -5,7 +5,6 @@ const application = read('src/pages/services/apply.astro');
 const endpoint = read('functions/api/service-application.js');
 const config = read('src/config/serviceApplication.ts');
 const consultingPage = read('src/pages/services/consulting.astro');
-const coachingPage = read('src/pages/services/coaching.astro');
 const styles = read('src/styles/service-application.css');
 const privacy = read('src/pages/privacy.astro');
 const contract = read('docs/contracts/service-application-and-lead-ledger-v1.md');
@@ -45,16 +44,15 @@ expectText(application, 'aria-live="polite"', 'service-change announcement');
 expectText(application, '<script is:inline>', 'early route bootstrap');
 expectText(application, 'group.hidden = !active;', 'preselected focus reveal before module initialization');
 expectText(application, 'input.required = active;', 'preselected focus requirement before module initialization');
-expectText(config, '送出陪跑申請', 'coaching message match');
-expectText(config, '你目前手上已經有什麼？', 'coaching readiness focus');
-expectText(config, '如果這五週有進展，你最希望看到什麼？', 'coaching desired progress');
-expectText(config, 'active_work_in_progress', 'coaching readiness options');
-expectText(config, '談完確認合作，會收到本期專屬優惠', 'coaching invitation offer');
-expectText(config, '14 天內加入仍可全額折抵', 'coaching consultation credit');
+// The five-week coaching service was retired on 2026-12-22; no route, offer or price may come back.
+if (fs.existsSync('src/pages/services/coaching.astro')) failures.push('retired coaching page: src/pages/services/coaching.astro must not exist');
+for (const [source, label] of [[application, 'application page'], [endpoint, 'endpoint'], [config, 'config'], [consultingPage, 'consulting page']]) {
+  for (const text of ['coaching', '陪跑', '五週', '39,800', '全額折抵']) rejectText(source, text, `retired coaching service in ${label}`);
+}
 if (application.indexOf('data-selected-service') > application.indexOf('data-hero-title')) {
   failures.push('mobile service selector: preselected service control must appear before dynamic hero copy');
 }
-expectText(application, '你想找人陪著做五週', 'free and paid boundary');
+expectText(application, '你想讓整個團隊一起學、一起用', 'consulting and enterprise boundary');
 expectText(application, '^[A-Za-z0-9._~-]{1,100}$', 'attribution allowlist');
 rejectText(application, 'current_work', 'removed duplicate question');
 rejectText(application, 'main_blocker', 'removed duplicate question');
@@ -88,7 +86,7 @@ expectText(styles, 'width: min(100% - 1rem, 72rem);', 'wider mobile application 
 expectText(styles, 'min-block-size: 3.25rem;', 'form control target size');
 expectText(styles, 'font-size: 1rem;', 'mobile form font size');
 
-for (const service of ['consulting', 'coaching', 'enterprise', 'partnerships']) {
+for (const service of ['consulting', 'enterprise', 'partnerships']) {
   const page = read(`src/pages/services/${service}.astro`);
   expectText(config, `id: '${service}'`, `${service} config`);
   expectText(config, 'focusOptions:', `${service} focus options`);
@@ -101,12 +99,8 @@ expectText(config, "label: '專案卡關諮詢'", 'broad consulting route');
 expectText(consultingPage, '工作、事業、產品、內容或流程都可以', 'consulting scope');
 rejectText(config, 'AI 專案卡關諮詢', 'consulting is not AI-only');
 rejectText(consultingPage, 'AI 專案卡關諮詢', 'consulting page is not AI-only');
-expectText(config, '申請五週一對一陪跑', 'coaching application route');
-expectText(config, '邀請適合的人免費聊 30 分鐘', 'coaching selection route');
-expectText(coachingPage, 'NT$39,800', 'coaching public price');
-expectText(coachingPage, 'price: 39800', 'coaching structured price');
-rejectText(coachingPage, 'NT$49,800', 'old coaching public price');
-expectText(contract, 'NT$34,800', 'consultation credit remainder');
+expectText(contract, '陪跑已於 2026-12-22 下架', 'retired coaching record');
+rejectText(contract, 'NT$34,800', 'retired consultation credit');
 expectText(config, '60 分鐘付費諮詢', 'paid consulting route');
 expectText(privacy, '<h2>服務申請與 Email</h2>', 'privacy disclosure');
 expectText(privacy, 'Cloudflare Turnstile', 'Turnstile disclosure');

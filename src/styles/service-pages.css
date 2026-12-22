@@ -2,34 +2,6 @@
   padding: 0.5rem 0 3rem;
 }
 
-.service-page--coaching {
-  padding-block-end: 9rem;
-}
-
-.service-page--coaching .service-detail-hero .display-heading {
-  font-size: clamp(1.55rem, 2.4vw, 2rem) !important;
-  line-height: 1.3 !important;
-}
-
-.service-page--coaching .service-section {
-  padding-block: clamp(1.35rem, 2.8vw, 2.25rem);
-}
-
-.service-page--coaching .service-section__intro {
-  grid-template-columns: minmax(0, 44rem);
-  gap: 0.75rem;
-  align-items: start;
-  margin-bottom: clamp(1.25rem, 2.5vw, 2rem);
-}
-
-.service-page--coaching .service-section__intro .section-label {
-  grid-column: auto;
-}
-
-.service-page--coaching .service-section__intro > p:last-child {
-  text-wrap: pretty;
-}
-
 .service-shell {
   width: min(100% - 3rem, 82rem);
   margin-inline: auto;
@@ -478,14 +450,6 @@
   line-height: 1.72;
 }
 
-.service-deliverables--coaching {
-  margin-bottom: 0;
-}
-
-.service-deliverables--coaching article {
-  min-height: auto;
-}
-
 .service-decision-example {
   display: grid;
   grid-template-columns: minmax(14rem, 0.72fr) minmax(0, 1.28fr);
@@ -526,65 +490,6 @@
 
 .service-conversation-note strong {
   color: var(--text-primary);
-}
-
-.service-coaching-story__body {
-  display: grid;
-  gap: 1.15rem;
-  max-width: 48rem;
-}
-
-.service-coaching-story__body p {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: 1rem;
-  line-height: 1.8;
-  text-wrap: pretty;
-}
-
-.service-coaching-story__body p:last-child {
-  margin-block-start: 0.35rem;
-  padding-block-start: 1.35rem;
-  border-block-start: 1px solid var(--border-strong);
-  color: var(--text-primary);
-}
-
-.service-coaching-sticky {
-  position: fixed;
-  z-index: 800;
-  inset-block-end: max(1rem, env(safe-area-inset-bottom));
-  inset-inline: auto 1.5rem;
-  display: flex;
-  gap: 1.5rem;
-  align-items: center;
-  justify-content: space-between;
-  width: min(38rem, calc(100% - 3rem));
-  padding: 0.85rem 1rem 0.85rem 1.35rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background-color: var(--surface-elevated);
-  background-image: none;
-  box-shadow: var(--shadow-lg);
-}
-
-.service-coaching-sticky > div {
-  display: grid;
-  gap: 0.2rem;
-}
-
-.service-coaching-sticky strong {
-  font-size: 0.92rem;
-}
-
-.service-coaching-sticky span {
-  color: var(--text-muted);
-  font-size: 0.72rem;
-  line-height: 1.5;
-}
-
-.service-coaching-sticky .btn {
-  flex: none;
-  min-block-size: 3rem;
 }
 
 .service-offer {
@@ -655,15 +560,6 @@
   color: var(--text-secondary);
   font-size: 0.92rem;
   line-height: 1.7;
-}
-
-.service-coaching-plan .service-offer {
-  margin-bottom: 2.25rem;
-}
-
-.service-coaching-plan li {
-  grid-template-columns: 1fr;
-  padding: 1.5rem 1.75rem;
 }
 
 .service-comparison__focus {
@@ -920,23 +816,6 @@
   line-height: 1.7;
 }
 
-@media (min-width: 901px) {
-  .service-page--coaching {
-    padding-block-end: 5rem;
-  }
-
-  .service-coaching-sticky {
-    display: none;
-  }
-}
-
-@media (max-width: 900px) {
-  .service-coaching-sticky {
-    inset-inline: 1rem;
-    width: auto;
-  }
-}
-
 @media (max-width: 860px) {
   .service-hero,
   .service-detail-hero,
@@ -1057,11 +936,6 @@
     padding: 1.25rem;
   }
 
-  .service-coaching-plan li {
-    grid-template-columns: 1fr;
-    padding-block: 1.35rem;
-  }
-
   .service-fit-grid {
     gap: 1.25rem;
   }
@@ -1086,35 +960,6 @@
   .service-partnership-types__grid .service-partnership-type--featured {
     grid-row: auto;
   }
-
-  .service-page--coaching {
-    padding-block-end: 8.5rem;
-  }
-
-  .service-coaching-sticky {
-    gap: 0.75rem;
-    width: calc(100% - 2rem);
-    padding: 0.65rem;
-  }
-
-  .service-coaching-sticky > div {
-    min-width: 0;
-  }
-
-  .service-coaching-sticky strong {
-    font-size: 0.78rem;
-  }
-
-  .service-coaching-sticky span {
-    max-width: 15em;
-    font-size: 0.64rem;
-  }
-
-  .service-coaching-sticky .btn {
-    min-block-size: 3rem;
-    padding-inline: 0.85rem;
-    font-size: 0.78rem;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1129,23 +974,15 @@
   .service-detail-hero__visual::before {
     display: none;
   }
-
-  .service-coaching-sticky {
-    border: 2px solid CanvasText;
-  }
 }
 
-/* 2026-10 services: price-first three paths */
+/* 2026-10 services: price-first paths */
 .service-why {
   margin-block: 1.25rem;
 }
 
 .service-proof {
   margin-block: 1.25rem;
-}
-
-.service-paths--three {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .service-path > p:first-child {
@@ -1174,20 +1011,6 @@
 .service-path__price span {
   color: var(--text-secondary);
   font-size: 0.85rem;
-}
-
-.service-paths--three .service-path > p:nth-of-type(2) {
-  min-height: 4.5rem;
-}
-
-@media (max-width: 980px) {
-  .service-paths--three {
-    grid-template-columns: 1fr;
-  }
-
-  .service-paths--three .service-path > p:nth-of-type(2) {
-    min-height: 0;
-  }
 }
 
 /* 2026-10 enterprise: cases, topics, formats */

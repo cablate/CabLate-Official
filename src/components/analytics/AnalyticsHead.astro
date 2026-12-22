@@ -13,8 +13,8 @@ const { ga4Id } = Astro.props;
   (() => {
     const STORAGE_KEY = 'cablate_analytics_consent_v1';
     const PRODUCTION_HOSTS = new Set(['cablate.com', 'www.cablate.com']);
-    const SERVICES = new Set(['consulting', 'coaching', 'enterprise', 'partnerships']);
-    const SOURCES = new Set(['direct', 'coaching_page', 'consulting_page', 'enterprise_page', 'partnerships_page', 'services_page', 'courses_team', 'expertise_next']);
+    const SERVICES = new Set(['consulting', 'enterprise', 'partnerships']);
+    const SOURCES = new Set(['direct', 'consulting_page', 'enterprise_page', 'partnerships_page', 'services_page', 'courses_team', 'expertise_next']);
     const EVENT_KEYS = {
       service_hub_view: [],
       service_page_view: ['service'],
@@ -80,7 +80,7 @@ const { ga4Id } = Astro.props;
       return value && allowed.has(value) ? value : fallback;
     };
     const currentService = () => {
-      const routeMatch = window.location.pathname.match(/^\/services\/(consulting|coaching|enterprise|partnerships)\/?$/);
+      const routeMatch = window.location.pathname.match(/^\/services\/(consulting|enterprise|partnerships)\/?$/);
       if (routeMatch) return routeMatch[1];
       return queryValue('service', SERVICES, 'unknown');
     };
@@ -145,7 +145,7 @@ const { ga4Id } = Astro.props;
 
       if (window.location.pathname === '/services/' || window.location.pathname === '/services') {
         track('service_hub_view');
-      } else if (/^\/services\/(consulting|coaching|enterprise|partnerships)\/?$/.test(window.location.pathname)) {
+      } else if (/^\/services\/(consulting|enterprise|partnerships)\/?$/.test(window.location.pathname)) {
         track('service_page_view', { service: currentService() });
       } else if (/^\/services\/apply\/?$/.test(window.location.pathname)) {
         track('application_view', { service: currentService(), source: currentSource() });

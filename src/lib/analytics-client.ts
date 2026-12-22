@@ -1,4 +1,4 @@
-export type ServiceId = 'consulting' | 'coaching' | 'enterprise' | 'partnerships';
+export type ServiceId = 'consulting' | 'enterprise' | 'partnerships';
 
 export type AnalyticsEvent =
   | { name: 'service_hub_view'; properties?: Record<string, never> }

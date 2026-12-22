@@ -2,6 +2,10 @@
 # Format: /old-path /new-path 301
 # Add a redirect here whenever you change a URL to preserve SEO value
 
+# The five-week one-to-one service was retired (2026-12-22); its page points to the consulting page.
+/services/coaching/ /services/consulting/ 301
+/services/coaching /services/consulting/ 301
+
 # Tag, category and tag-index pages were removed (decision D2, 2026-10-18).
 # A tag that belongs to one article, or has an obvious best article, points there.
 /articles/tag/%E8%87%AA%E5%8B%95%E5%8C%96/ /articles/blog-writing-openclaw/ 301

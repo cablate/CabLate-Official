@@ -16,7 +16,6 @@ const application = read('src/pages/services/apply.astro');
 const privacy = read('src/pages/privacy.astro');
 const servicePages = [
   'src/pages/services.astro',
-  'src/pages/services/coaching.astro',
   'src/pages/services/consulting.astro',
   'src/pages/services/enterprise.astro',
   'src/pages/services/partnerships.astro',
@@ -47,8 +46,11 @@ for (const page of servicePages) {
 }
 assert(head.includes("track('newsletter_confirm')") && client.includes("name: 'newsletter_confirm'"), 'newsletter confirmation is not tracked');
 assert(application.includes("name: 'form_start'") && application.includes("name: 'generate_lead'"), 'application funnel events are not connected');
-for (const page of servicePages.slice(0, 5)) {
+for (const page of servicePages.slice(0, 4)) {
   assert(read(page).includes('data-analytics-placement'), `${page} has no attributed service CTA or route`);
+}
+for (const [source, name] of [[head, 'AnalyticsHead'], [consent, 'AnalyticsConsent'], [client, 'analytics-client'], [application, 'apply.astro']]) {
+  assert(!source.includes('coaching'), `${name} still tracks the retired coaching service`);
 }
 
 const sourceAllowlist = head.match(/const SOURCES = new Set\(\[([^\]]*)\]\)/)?.[1] ?? '';
@@ -108,7 +110,6 @@ assert(application.includes('publishedArticles.has(') && application.includes('n
 if (process.argv.includes('--built')) {
   const pages = [
     'dist/services/index.html',
-    'dist/services/coaching/index.html',
     'dist/services/consulting/index.html',
     'dist/services/enterprise/index.html',
     'dist/services/partnerships/index.html',

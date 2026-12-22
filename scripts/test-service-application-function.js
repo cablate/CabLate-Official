@@ -4,13 +4,13 @@ import { buildEmailHtml, buildEmailText, makeLeadId, onRequestGet, onRequestPost
 const validPayload = {
   application_version: 'service-application-v4',
   submission_id: '0f166463-8df9-41fd-9949-b1c7a4be81b8',
-  service: 'coaching',
+  service: 'consulting',
   name: '測試申請人',
   email: 'learner@example.com',
-  situation: '我正在整理一套內容工作流程，目前已有幾份素材，希望五週後能完成可以持續使用的第一版。',
-  focus: 'clear_direction_no_first_version',
+  situation: '我正在整理一套內容工作流程，目前已有幾份素材，希望先決定第一版要做到哪裡。',
+  focus: 'set_next_step',
   source_path: '/services/apply/',
-  source_key: 'coaching_page',
+  source_key: 'consulting_page',
   utm_source: 'local',
   utm_medium: 'test',
   utm_campaign: '',
@@ -21,8 +21,8 @@ const validPayload = {
 
 const valid = validatePayload(validPayload);
 assert.deepEqual(valid.errors, {});
-assert.equal(valid.data.serviceConfig.label, '五週一對一陪跑申請');
-assert.match(buildEmailText(valid.data, 'CAB-20260813-0F16646'), /有明確方向和素材/);
+assert.equal(valid.data.serviceConfig.label, '專案卡關諮詢');
+assert.match(buildEmailText(valid.data, 'CAB-20260813-0F16646'), /決定先做什麼/);
 assert.match(buildEmailText(valid.data, 'CAB-20260813-0F16646'), /名字／帳號：測試申請人/);
 assert.match(buildEmailHtml(valid.data, 'CAB-20260813-0F16646'), /回覆申請人/);
 assert.match(buildEmailHtml(valid.data, 'CAB-20260813-0F16646'), /名字／帳號/);
@@ -33,7 +33,10 @@ assert.equal(makeLeadId(validPayload.submission_id, new Date('2026-08-13T16:01:0
 const invalid = validatePayload({ ...validPayload, email: 'bad', situation: '太短', focus: 'unknown' });
 assert.deepEqual(Object.keys(invalid.errors).sort(), ['email', 'focus', 'situation']);
 
-const articleSlug = 'claude-code-multi-model-routing-and-subagent-relay';
+const retired = validatePayload({ ...validPayload, service: 'coaching', focus: 'clear_direction_no_first_version' });
+assert.deepEqual(Object.keys(retired.errors).sort(), ['focus', 'service'], 'the retired coaching service must be rejected');
+
+const articleSlug ='claude-code-multi-model-routing-and-subagent-relay';
 const withArticle = validatePayload({ ...validPayload, source_article: articleSlug });
 assert.deepEqual(withArticle.errors, {});
 assert.match(buildEmailText(withArticle.data, 'CAB-1'), new RegExp(`source_article：/articles/${articleSlug}/`));

@@ -66,8 +66,8 @@
       const url = new URL(link.href, window.location.origin);
       const placement = link.dataset.analyticsPlacement ?? 'unknown';
       const applicationService = url.searchParams.get('service');
-      const routeService = url.pathname.match(/^\/services\/(consulting|coaching|enterprise|partnerships)\/?$/)?.[1];
-      if (applicationService && ['consulting', 'coaching', 'enterprise', 'partnerships'].includes(applicationService)) {
+      const routeService = url.pathname.match(/^\/services\/(consulting|enterprise|partnerships)\/?$/)?.[1];
+      if (applicationService && ['consulting', 'enterprise', 'partnerships'].includes(applicationService)) {
         window.cablateAnalytics?.track('service_cta_click', { service: applicationService, placement });
       } else if (routeService) {
         window.cablateAnalytics?.track('service_route_click', { service: routeService, placement });

@@ -22,7 +22,7 @@ const publishedArticleSlugs = (await getCollection('articles')).filter((entry) =
 <BaseLayout
   noindex
   title="提出服務申請"
-  description="簡短告訴我你正在做什麼、目前卡在哪裡。我會依照你的需求，回覆 60 分鐘付費諮詢、陪跑免費聊聊或其他合作的下一步。"
+  description="簡短告訴我你正在做什麼、目前卡在哪裡。我會依照你的需求，回覆 60 分鐘付費諮詢、企業內訓或其他合作的下一步。"
 >
   <article class="application-page paper-page">
     <nav class="application-shell application-back" aria-label="服務導覽">
@@ -217,14 +217,14 @@ const publishedArticleSlugs = (await getCollection('articles')).filter((entry) =
       </section>
     </div>
 
-    <aside class="application-shell application-boundary page-paper paper-card" aria-labelledby="application-boundary-title" data-application-boundary>
+    <aside class="application-shell application-boundary page-paper paper-card" aria-labelledby="application-boundary-title">
       <div>
         <p class="section-label">兩條路的差別</p>
         <h2 id="application-boundary-title">不確定選哪個，可以這樣分</h2>
       </div>
       <ul>
         <li><Check size={17} aria-hidden="true" /><span><strong>你有一個具體問題，想用 60 分鐘直接拆開處理：</strong>選付費諮詢。</span></li>
-        <li><Check size={17} aria-hidden="true" /><span><strong>你想找人陪著做五週：</strong>先送陪跑申請，我會挑適合的人免費聊 30 分鐘。</span></li>
+        <li><Check size={17} aria-hidden="true" /><span><strong>你想讓整個團隊一起學、一起用：</strong>選企業合作，我會先確認需求再回你。</span></li>
         <li><Check size={17} aria-hidden="true" /><span>選錯沒關係，我看完會直接告訴你哪一個比較適合。</span></li>
       </ul>
     </aside>
@@ -234,7 +234,7 @@ const publishedArticleSlugs = (await getCollection('articles')).filter((entry) =
 <script is:inline>
   (() => {
     const service = new URLSearchParams(window.location.search).get('service');
-    if (!service || !['consulting', 'coaching', 'enterprise', 'partnerships'].includes(service)) return;
+    if (!service || !['consulting', 'enterprise', 'partnerships'].includes(service)) return;
     const form = document.querySelector('#service-application-form');
     const selectedRadio = form?.querySelector(`input[name="service"][value="${service}"]`);
     if (!(selectedRadio instanceof HTMLInputElement)) return;
@@ -322,7 +322,6 @@ const publishedArticleSlugs = (await getCollection('articles')).filter((entry) =
     const serviceSelect = document.querySelector<HTMLSelectElement>('[data-service-select]');
     const serviceChoice = document.querySelector<HTMLElement>('[data-service-choice]');
     const serviceChoiceFeedback = document.querySelector<HTMLElement>('[data-service-choice-feedback]');
-    const applicationBoundary = document.querySelector<HTMLElement>('[data-application-boundary]');
     const turnstileContainer = document.querySelector<HTMLElement>('[data-turnstile-container]');
     const turnstileStatus = document.querySelector<HTMLElement>('[data-turnstile-status]');
     const submitButton = form.querySelector<HTMLButtonElement>('button[type="submit"]');
@@ -367,8 +366,8 @@ const publishedArticleSlugs = (await getCollection('articles')).filter((entry) =
       situationInput.value = diagnosticText.slice(0, 1000);
     }
     const safeAttribution = (value: string | null, fallback = '') => value && /^[A-Za-z0-9._~-]{1,100}$/.test(value) ? value : fallback;
-    const analyticsServices = new Set<ServiceId>(['consulting', 'coaching', 'enterprise', 'partnerships']);
-    const analyticsSources = new Set(['direct', 'coaching_page', 'consulting_page', 'enterprise_page', 'partnerships_page', 'services_page', 'courses_team', 'expertise_next']);
+    const analyticsServices = new Set<ServiceId>(['consulting', 'enterprise', 'partnerships']);
+    const analyticsSources = new Set(['direct', 'consulting_page', 'enterprise_page', 'partnerships_page', 'services_page', 'courses_team', 'expertise_next']);
     const analyticsService = (): ServiceId | 'unknown' => {
       const value = form.querySelector<HTMLInputElement>('input[name="service"]:checked')?.value;
       return value && analyticsServices.has(value as ServiceId) ? value as ServiceId : 'unknown';
@@ -447,8 +446,6 @@ const publishedArticleSlugs = (await getCollection('articles')).filter((entry) =
         if (responseNote) responseNote.textContent = copy.responseNote;
         applyApplicationCopy(copy.applicationCopy ?? defaultApplicationCopy);
       }
-
-      if (applicationBoundary) applicationBoundary.hidden = serviceId === 'coaching';
 
       if (serviceSelect && Array.from(serviceSelect.options).some((option) => option.value === serviceId)) {
         serviceSelect.value = serviceId;
@@ -690,7 +687,7 @@ const publishedArticleSlugs = (await getCollection('articles')).filter((entry) =
         if (leadIdOutput) leadIdOutput.textContent = result.leadId;
         if (copyLeadIdButton) copyLeadIdButton.disabled = false;
         if (readyEmail) readyEmail.textContent = String(data.get('email') || '');
-        if (readyMessage) readyMessage.textContent = result.message || '我會先看你寫的內容。如果這次陪跑適合，我會寄信邀請你免費聊 30 分鐘。';
+        if (readyMessage) readyMessage.textContent = result.message || '我會用你留下的 Email 回覆是否適合合作，以及接下來怎麼進行。';
         if (result.delivery === 'dry_run') {
           if (readyLabel) readyLabel.textContent = '測試資料已接受';
           if (readyTitle) readyTitle.textContent = '這次沒有寄出 Email。';
