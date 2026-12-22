@@ -46,10 +46,10 @@ export const offers: Offer[] = [
     ],
     source: '由 Cab 整理 Lauren Tan 的公開演講、長文與開源專案，觀念全部出自她的公開內容，她沒有參與整理，也沒有替內容背書。',
     cover: {
-      src: '/images/articles/lauren-tan-p04-onepage-v4-1.webp',
-      width: 1054,
-      height: 1494,
-      alt: 'PDF 內頁：核心主張、五種擋法與先做的三件事',
+      src: '/images/gifts/lauren-tan-let-ai-work-cover.png',
+      width: 1167,
+      height: 1653,
+      alt: '《讓 AI 值得放手》封面：一個錯誤的五種擋法，由強到弱排成五條',
     },
     og: {
       badge: '免費',

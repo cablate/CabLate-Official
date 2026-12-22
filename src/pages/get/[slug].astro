@@ -2,6 +2,7 @@
 /**
  * 訂閱禮領取頁 /get/<slug>/：同一個訂閱框，送出後當場給這一頁的檔案。
  * 內容全部來自 src/config/offers.ts；換禮物或加新的只改那份設定。
+ * 手機順序：封面＋書名＋一句用途 → email 框 → 誰做的 → 裡面有什麼。第一屏要看得到送出按鈕，加東西請放在表單後面。
  */
 
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -35,114 +36,217 @@ const breadcrumbJsonLd = {
 >
   <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbJsonLd)} />
 
-  <div class="offer-page paper-page">
-    <section class="offer-card page-paper paper-card paper-card--clip" aria-labelledby="offer-title">
+  <article class="offer-page" aria-labelledby="offer-title">
+    <header class:list={['offer-intro', { 'offer-intro--plain': !offer.cover }]}>
       {offer.cover && (
-        <img class="offer-card__cover" src={offer.cover.src} alt={offer.cover.alt} width={offer.cover.width} height={offer.cover.height} loading="eager" decoding="async" />
+        <img class="offer-intro__cover" src={offer.cover.src} alt={offer.cover.alt} width={offer.cover.width} height={offer.cover.height} loading="eager" decoding="async" />
       )}
-      <div class="offer-card__body">
-        <p class="offer-card__meta">{offer.format}</p>
+      <div class="offer-intro__title">
+        <p class="offer-intro__meta">免費・{offer.format}</p>
         <h1 id="offer-title">{offer.name}</h1>
-        <p class="offer-card__summary">{offer.summary}</p>
-        <ul class="offer-card__points">
-          {offer.points.map((point) => <li>{point}</li>)}
-        </ul>
-        <div class="offer-card__form">
-          <KitForm offer={offer} submitLabel={offer.submitLabel} disclose />
-          <p class="offer-card__privacy"><a href="/privacy/">資料怎麼用</a></p>
-        </div>
-        {offer.source && <p class="offer-card__source">{offer.source}</p>}
       </div>
+      <p class="offer-intro__summary">{offer.summary}</p>
+    </header>
+
+    <div class="offer-claim">
+      <div class="offer-claim__form">
+        <KitForm offer={offer} submitLabel={offer.submitLabel} disclose />
+        <p class="offer-claim__privacy"><a href="/privacy/">資料怎麼用</a></p>
+      </div>
+      <div class="offer-maker">
+        <img src="/images/photos/cablate-portrait-real-v1.webp" alt="Cab 在講座上拿著麥克風講解" width="1400" height="1400" decoding="async" />
+        <p>整理這份的是 Cab，在第一線教 AI 落地，從農會推廣人員教到外商工程團隊。<a href="/about/">我的經歷</a></p>
+      </div>
+    </div>
+
+    <section class="offer-details" aria-labelledby="offer-details-title">
+      <h2 id="offer-details-title">裡面有什麼</h2>
+      <ul>
+        {offer.points.map((point) => <li>{point}</li>)}
+      </ul>
+      {offer.source && <p class="offer-details__source">{offer.source}</p>}
     </section>
-  </div>
+  </article>
 </BaseLayout>
 
 <style>
   .offer-page {
-    width: min(100% - 2rem, 58rem);
-    margin-inline: auto;
-    padding-block: clamp(1.5rem, 5vw, 3.5rem);
-  }
-
-  .offer-card {
     display: grid;
-    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
-    gap: clamp(1.5rem, 4vw, 2.75rem);
-    padding: clamp(1.5rem, 4vw, 2.5rem);
-    overflow: hidden;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    width: min(100% - 2rem, 64rem);
+    margin-inline: auto;
+    padding-block: 1rem 3rem;
   }
 
-  .offer-card:not(:has(.offer-card__cover)) {
+  .offer-intro {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: .75rem 1rem;
+    align-items: center;
+  }
+
+  .offer-intro--plain {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .offer-card__cover {
+  .offer-intro__cover {
     display: block;
-    align-self: start;
     width: 100%;
     height: auto;
     border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    box-shadow: var(--shadow-md);
+    border-radius: 4px;
+    box-shadow: var(--shadow-sm);
   }
 
-  .offer-card__body {
-    min-width: 0;
-  }
-
-  .offer-card__meta {
+  .offer-intro__meta {
     margin: 0;
     color: var(--accent-text);
-    font-family: var(--font-mono);
-    font-size: .78rem;
+    font-size: .875rem;
     font-weight: 700;
+    line-height: 1.5;
   }
 
-  .offer-card h1 {
-    margin: .5rem 0 .75rem;
+  .offer-intro h1 {
+    margin: .25rem 0 0;
     font-family: var(--font-serif);
-    font-size: clamp(1.5rem, 2.8vw, 2rem);
-    line-height: 1.3;
+    font-size: 1.25rem;
+    line-height: 1.35;
     letter-spacing: -.02em;
+    overflow-wrap: break-word;
     text-wrap: balance;
   }
 
-  .offer-card__summary {
+  .offer-intro__summary {
+    grid-column: 1 / -1;
     margin: 0;
     color: var(--text-secondary);
-    line-height: 1.8;
+    font-size: 1rem;
+    line-height: 1.65;
   }
 
-  .offer-card__points {
-    margin: 1rem 0 1.4rem;
-    padding-left: 1.2rem;
-    line-height: 1.85;
+  .offer-claim__privacy {
+    margin: .25rem 0 0;
+    font-size: .875rem;
   }
 
-  .offer-card__privacy {
-    margin: .5rem 0 0;
-    font-size: .8rem;
-  }
-
-  .offer-card__privacy a {
+  .offer-claim__privacy a {
+    display: inline-block;
+    padding-block: .25rem;
     color: var(--accent-text);
   }
 
-  .offer-card__source {
-    margin: 1.4rem 0 0;
+  .offer-maker {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    gap: .85rem;
+    align-items: center;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .offer-maker img {
+    display: block;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: 35% center;
+  }
+
+  .offer-maker p {
+    margin: 0;
     color: var(--text-secondary);
-    font-size: .82rem;
+    font-size: .9rem;
+    line-height: 1.65;
+  }
+
+  .offer-maker a {
+    color: var(--accent-text);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .offer-details {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .offer-details h2 {
+    margin: 0;
+    font-size: 1.125rem;
+    line-height: 1.4;
+  }
+
+  .offer-details ul {
+    display: grid;
+    gap: .5rem;
+    margin: .75rem 0 0;
+    padding-left: 1.2rem;
+    line-height: 1.75;
+  }
+
+  .offer-details__source {
+    margin: 1.25rem 0 0;
+    color: var(--text-secondary);
+    font-size: .875rem;
     line-height: 1.7;
   }
 
-  @media (max-width: 46rem) {
-    .offer-card {
+  @media (min-width: 60rem) {
+    .offer-page {
+      grid-template-columns: minmax(0, 1fr) 22rem;
+      grid-template-rows: auto 1fr;
+      gap: 2rem clamp(2rem, 4vw, 3.5rem);
+      padding-block: clamp(2rem, 5vw, 4rem);
+    }
+
+    .offer-intro {
+      grid-template-columns: 12rem minmax(0, 1fr);
+      grid-template-rows: 1fr auto auto 1fr;
+      gap: 0 1.75rem;
+    }
+
+    .offer-intro--plain {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .offer-card__cover {
-      width: min(60%, 14rem);
-      margin: 0 auto;
+    .offer-intro__cover {
+      grid-row: 1 / -1;
+      box-shadow: var(--shadow-md);
+    }
+
+    .offer-intro__title {
+      grid-row: 2;
+    }
+
+    .offer-intro h1 {
+      margin-top: .5rem;
+      font-size: clamp(1.5rem, 2.3vw, 1.875rem);
+    }
+
+    .offer-intro__summary {
+      grid-column: -2 / -1;
+      grid-row: 3;
+      margin-top: .85rem;
+      line-height: 1.75;
+    }
+
+    .offer-claim {
+      grid-column: 2;
+      grid-row: 1 / -1;
+      align-self: start;
+      padding: 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-elevated);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .offer-details {
+      grid-column: 1;
+      padding-top: 1.5rem;
     }
   }
 </style>
