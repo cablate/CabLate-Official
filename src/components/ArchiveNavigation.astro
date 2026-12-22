@@ -19,16 +19,12 @@ const isCurrent = (href: string) => currentPath === href;
         <div class="site-nav-group">
           <div class="site-nav-group__header">
             <p id={`rail-nav-group-${groupIndex}`}>{group.label}</p>
-            {'overviewHref' in group && (
-              <a class="site-nav-group__overview" href={group.overviewHref} aria-current={isCurrent(group.overviewHref) ? 'page' : undefined}>總覽</a>
-            )}
           </div>
           <ul class="site-nav-list" aria-labelledby={`rail-nav-group-${groupIndex}`}>
             {group.items.map((item) => (
               <li>
                 <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
                   <span>{item.label}</span>
-                  <small>{item.railLabel}</small>
                 </a>
               </li>
             ))}
@@ -59,15 +55,12 @@ const isCurrent = (href: string) => currentPath === href;
           <div class="site-nav-group">
             <div class="site-nav-group__header">
               <p id={`mobile-nav-group-${groupIndex}`}>{group.label}</p>
-              {'overviewHref' in group && (
-                <a class="site-nav-group__overview" href={group.overviewHref} aria-current={isCurrent(group.overviewHref) ? 'page' : undefined}>總覽</a>
-              )}
             </div>
             <ul class="site-nav-list" aria-labelledby={`mobile-nav-group-${groupIndex}`}>
               {group.items.map((item) => (
                 <li>
                   <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
-                    <span>{item.label}</span><small>{item.railLabel}</small>
+                    <span>{item.label}</span>
                   </a>
                 </li>
               ))}

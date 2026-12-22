@@ -33,9 +33,9 @@ assert(!homeSource.includes('給還在觀望的你'), 'retired anxiety section i
 assert(!homeSource.includes('代表案例') && !homeSource.includes('stars／') && !homeSource.includes('位學員'), 'unapproved proof is rendered on home');
 
 const navBlock = navigationSource.match(/export const primaryNavigationGroups = \[([\s\S]*?)\] as const;/)?.[1] ?? '';
-assert(count(navBlock.replace(/^\s*\/\/.*$/gm, ''), /href:/g) === 10, 'primary navigation must contain exactly ten active destination links');
+assert(count(navBlock.replace(/^\s*\/\/.*$/gm, ''), /href:/g) === 7, 'primary navigation must contain exactly seven active destination links');
 assert(!navBlock.includes('陪跑') && !navBlock.includes('/services/coaching/'), 'navigation still links to the retired coaching service');
-for (const label of ['免費健檢', '課程與手冊', '文章', '電子報', '專案諮詢', '企業合作', '講師與內容', '作品與經歷', '關於 Cab']) {
+for (const label of ['企業內訓', '講座與共創', '專案諮詢', '課程與手冊', '免費資源', '文章', '關於 Cab']) {
   assert(navBlock.includes(`label: '${label}'`), `navigation label missing: ${label}`);
 }
 assert(!headerSource.includes('site-rail__social'), 'header still renders external/social links');

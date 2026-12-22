@@ -2,1273 +2,261 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 import Newsletter from '../components/sections/Newsletter.astro';
-import ProofStrip from '../components/common/ProofStrip.astro';
-import QuoteBand from '../components/common/QuoteBand.astro';
-import WhyDifferent from '../components/common/WhyDifferent.astro';
-import { ArrowRight, Braces, Database, GitBranch } from '@lucide/astro';
-import { siteConfig, withCabAiAttribution } from '../config/siteConfig';
-import { audienceTypes, proofPoints, teachingSessions } from '../config/authority';
+import { ArrowRight } from '@lucide/astro';
+import { siteConfig } from '../config/siteConfig';
+import { proofPoints, teachingSessions, threadsQuotes } from '../config/authority';
 import { offers } from '../config/offers';
-import { formatDate } from '../utils/format';
 
 const publishedArticles = (await getCollection('articles'))
   .filter((entry) => !entry.data.draft)
   .sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf());
-const [featuredArticle, ...recentArticles] = publishedArticles.slice(0, 3);
+const recentArticles = publishedArticles.slice(0, 4);
 
-const heroMessages = [
-  {
-    statement: ['我是 Cab，在第一線教 AI 落地，', '從農會推廣人員教到外商工程團隊'],
-    result: '我教的是怎麼判斷 AI 該不該用、怎麼用才划算。\n我自己也每天用 Claude Code 工作。',
-  },
+const [people, sessions, rating, followers] = proofPoints;
+
+// 首頁只有這一段講「怎麼找我」：團隊一邊、個人一邊，名稱、一句話、長度或價格各一格。
+const teamPlans = [
+  { name: '講座', fit: '先讓全員或主管有共同的說法。', terms: '1–2 小時', href: '/services/partnerships/' },
+  { name: '實作工作坊', fit: '一個部門拿自己的工作來練，每人帶電腦做。', terms: '半日或全日', href: '/services/enterprise/' },
+  { name: '兩日班或分週導入', fit: '從零做到能用的成果，或挑一段流程試做。', terms: '16 小時或分週', href: '/services/enterprise/' },
+];
+const selfPlans = [
+  { name: '先檢查一個任務', fit: '拿一件最近做壞的事，照五個問題看先修哪裡。', terms: '免費', href: '/expertise/' },
+  { name: '課程與手冊', fit: 'AgentSkill 課程和 Claude Code 手冊，都有免費試看。', terms: 'NT$1,500 起', href: '/courses/' },
+  { name: '找我一起看', fit: '專案卡住了，用 60 分鐘找出問題和下一步。', terms: 'NT$5,000', href: '/services/consulting/' },
 ];
 
-const diagnosticCases = [
-  {
-    code: 'context',
-    icon: Database,
-    term: 'Context',
-    title: '它看到了什麼',
-    question: ['它這次到底', '看到了哪些資料'],
-    symptom: ['講了很多次', 'AI 還是做不好'],
-    description: '你以為交代過了，下一次它又像沒聽過。',
-    diagnosis: ['你以為它知道的背景', '這次可能根本沒傳給它'],
-    next: ['挑一個明顯答錯的地方', '對照它當時實際讀到的資料'],
-    cta: { label: '60 分鐘專案諮詢：一起找出它漏看了什麼', href: '/services/consulting/' },
-  },
-  {
-    code: 'skill',
-    icon: Braces,
-    term: 'Skill',
-    title: '做法有沒有留下來',
-    question: ['上次做對的做法', '有沒有被留下來'],
-    symptom: ['這次明明做出來了', '下次又要重來'],
-    description: '結果留下了，做對的方法沒留下。',
-    diagnosis: ['你存了成品，沒存做法', '做對的判斷下次還是要重講'],
-    next: ['找一個每次都要重講的判斷', '寫成下次能直接照做的步驟'],
-    cta: { label: '課程與手冊：把做對的那一次變成固定做法', href: '/courses/' },
-  },
-  {
-    code: 'harness',
-    icon: GitBranch,
-    term: 'Harness',
-    title: '流程從哪裡斷掉',
-    question: ['流程是從哪一步', '開始斷掉的'],
-    symptom: ['只要一步出錯', '整條流程就卡住'],
-    description: '前面都做對了，一出錯還是只能從頭來。',
-    diagnosis: ['流程只會從頭跑', '前面做對再多，出錯也接不回去'],
-    next: ['找到出錯前最後完成的那一步', '讓流程能從那裡接著做'],
-    cta: { label: '團隊導入：把流程改成出錯也接得回去', href: '/services/enterprise/' },
-  },
+// 左邊是常見的情況，右邊是我怎麼處理。成績數字只在下一段「教過這些人」出現，這裡不重複。
+const fixes = [
+  { problem: '練的不是自己的工作', title: '用你們自己的工作當練習題', body: '課前先收需求，示範和練習照你們的工作設計。' },
+  { problem: '程度差很多，卻上同一堂', title: '每個人都動手', body: '課堂用我自己開發的互動系統 Synora，每個人現場交作業，我現場講評。' },
+  { problem: '下課就沒人可以問', title: '下課前要做出東西', body: '目標是帶得走的成果。課後回收作品和心得，給你們下一步的建議。' },
 ];
 
-const routes = [
-  { title: '先自己檢查一個任務', description: '拿一件最近做壞的事，照五個問題檢查，看先修哪一層。', price: '免費', label: '開始健檢', href: '/expertise/' },
-  { title: '自己學', description: 'AgentSkill 課程和 Claude Code 手冊，每一門都有免費試看。', price: 'NT$1,500 起', label: '看課程與手冊', href: '/courses/' },
-  { title: '找我一起看', description: '60 分鐘諮詢。先填表，我會親自看過再回你。', price: 'NT$5,000 起', label: '看合作方式', href: '/services/' },
-];
+const featuredIds = ['association', 'engineering', 'building-materials', 'securities', 'logistics'];
+const featuredSessions = featuredIds.flatMap((id) => teachingSessions.filter((session) => session.id === id));
+const otherSessions = teachingSessions.filter((session) => !featuredIds.includes(session.id));
 
-const speakerRecords = teachingSessions.map((session, index) => ({
-  id: session.id,
-  time: session.time,
-  title: session.title,
-  audience: session.audience,
-  format: session.format,
-  description: session.detail,
-  tags: session.tags,
-  visual: index % 2 === 0 ? 'meetup' : 'workshop',
-}));
-
-const planEntries = [
-  { name: '講座', length: '1–2 小時', fit: '先讓全員或主管有共同的說法。', href: '/services/partnerships/', featured: false },
-  { name: '實作工作坊', length: '半日或全日', fit: '一個部門拿自己的工作來練，每人帶電腦做。', href: '/services/enterprise/#enterprise-options-title', featured: true },
-  { name: '兩日班或分週導入', length: '16 小時或分週', fit: '從零做到能用的成果，或挑一段流程試做。', href: '/services/enterprise/#enterprise-options-title', featured: false },
-];
-
-const threadsProof = proofPoints.find((point) => point.label.includes('Threads')) ?? proofPoints[0];
+// 只在標點後換行，不讓詞從中間斷開。
+const phrases = (text: string) => text.split(/(?<=[，？。])/).filter(Boolean);
+const quote = threadsQuotes.find((item) => item.postId === 'DX60sO6FOfY') ?? threadsQuotes[0];
 ---
 
 <BaseLayout title="CabLate｜AI 企業內訓、講座與 Claude Code" description="Cab 在第一線教 AI 落地：從農會推廣人員教到外商工程團隊，自己每天用 Claude Code 工作。提供企業內訓、講座、工作坊，也接 AI 諮詢。" image="/og/pages/home.png" imageAlt="CabLate：我在第一線教 AI 落地，自己也每天用它工作。" imageWidth={1200} imageHeight={630}>
-  <div class="home-page">
-    <section class="home-hero" aria-labelledby="home-title">
-      <header class="home-hero__lede">
-        <h1 id="home-title"><span>AI 課上完，</span><span>大家有真的用進工作嗎？</span></h1>
-        <p class="home-hero__statement" id="home-hero-statement">
-          {heroMessages[0].statement.map((line) => <span>{line}</span>)}
-        </p>
-      </header>
-
-      <figure class="home-hero__portraits">
-        <div class="hero-photo hero-photo--primary">
-          <img
-            src="/images/photos/cablate-speaking-ai-meetup-april-refined-v1.webp"
-            alt="Cab 在 AI 小聚現場分享 AI 協作與工作流程"
-            width="1122"
-            height="1402"
-            fetchpriority="high"
-          />
+  <div class="home">
+    <section class="hero" aria-labelledby="home-title">
+      <div class="hero__text">
+        <h1 id="home-title"><span>AI 課上完，</span><span>大家有真的</span><span>用進工作嗎？</span></h1>
+        <p class="hero__who"><span>我是 Cab，在第一線教 AI 落地，</span><span>從農會推廣人員教到外商工程團隊。</span></p>
+        <p>我教的是怎麼判斷 AI 該不該用、怎麼用才划算。我自己也每天用 Claude Code 工作。</p>
+        <div class="hero__go">
+          <a class="btn btn-primary" href="/services/enterprise/">邀請我上課或內訓 <ArrowRight size={18} aria-hidden="true" /></a>
+          <a class="more" href="#free">先拿免費 PDF</a>
         </div>
-        <div class="hero-photo hero-photo--secondary">
-          <img
-            src="/images/photos/cablate-speaking-workshop-0627-refined-v1.webp"
-            alt="Cab 在工作坊現場與學員拆解實作問題"
-            width="1122"
-            height="1402"
-            fetchpriority="low"
-          />
-        </div>
-        <p class="home-hero__annotation"><span>我最常問的一句</span>做出來之後，誰來檢查？</p>
+      </div>
+      <figure class="hero__photos">
+        <img src="/images/photos/cablate-speaking-ai-meetup-april-refined-v1.webp" alt="Cab 在 AI 小聚現場分享 AI 協作與工作流程" width="1122" height="1402" fetchpriority="high" />
+        <img src="/images/photos/cablate-speaking-workshop-0627-refined-v1.webp" alt="Cab 在工作坊現場與學員拆解實作問題" width="1122" height="1402" fetchpriority="low" />
       </figure>
+      <p class="hero__facts">
+        <span><b>{people.value}</b> {people.unit}上過課</span>
+        <span><b>{sessions.value}</b> {sessions.unit}講座、工作坊與內訓</span>
+        <span>AgentSkill 課程評價 <b>{rating.value}</b> {rating.unit}</span>
+        <span>Threads <b>{followers.value}</b> {followers.unit}追蹤</span>
+        <small>前兩項截至 {people.asOf}，後兩項截至 {rating.asOf}</small>
+      </p>
+    </section>
 
-      <div class="home-hero__body">
-        <p class="home-hero__result" id="home-hero-result">{heroMessages[0].result}</p>
-        <div class="home-hero__actions">
-          <a class="btn btn-primary hero-action" href="/services/enterprise/">邀請我上課或內訓 <ArrowRight size={18} aria-hidden="true" /></a>
-          <a class="home-hero__secondary-action" href="#free-title">先拿免費 PDF <ArrowRight size={16} aria-hidden="true" /></a>
-        </div>
-        <p class="home-hero__free-note">合作需求先聊，不收費。</p>
+    <section class="doors" aria-labelledby="doors-title">
+      <h2 id="doors-title"><span>想讓團隊用起來，</span><span>還是自己先學？</span></h2>
+      <div class="door door--team">
+        <h3>替團隊安排課程</h3>
+        <ul>
+          {teamPlans.map((plan) => (
+            <li><a href={plan.href}><strong>{plan.name}</strong><span>{plan.terms}</span><p>{plan.fit}</p></a></li>
+          ))}
+        </ul>
+      </div>
+      <div class="door">
+        <h3>自己先學</h3>
+        <ul>
+          {selfPlans.map((plan) => (
+            <li><a href={plan.href}><strong>{plan.name}</strong><span>{plan.terms}</span><p>{plan.fit}</p></a></li>
+          ))}
+        </ul>
       </div>
     </section>
 
-    <section class="free-band" aria-labelledby="free-title">
-      <header class="free-band__header">
-        <h2 id="free-title">先拿一份回去看</h2>
-        <p>我把常教的做法整理成 PDF，填 email 就能當場下載。</p>
+    <section class="fixes" aria-labelledby="fixes-title">
+      <img src="/images/photos/taichung-room-bright.webp" width="1500" height="1130" loading="lazy" decoding="async" alt="教室後方看過去，聽眾對著投影幕，Cab 站在前面講解" />
+      <div>
+        <h2 id="fixes-title"><span>很多 AI 課上完，</span><span>隔週就沒人在用了</span></h2>
+        <ul>
+          {fixes.map((item) => (
+            <li><span>常見：{item.problem}</span><strong>{item.title}</strong><p>{item.body}</p></li>
+          ))}
+        </ul>
+        <p class="fixes__note">每一場都是我本人設計、本人上課，不轉包、不換人。</p>
+      </div>
+    </section>
+
+    <section class="taught" aria-labelledby="taught-title">
+      <header>
+        <h2 id="taught-title"><span>這一年，</span><span>我教過這些人</span></h2>
+        <p>有沒寫過程式的推廣人員，也有天天寫程式的工程師。</p>
       </header>
-      <ul class="free-band__list">
-        {offers.map((offer) => (
-          <li>
-            <a class="free-item" href={`/get/${offer.slug}/`}>
-              {offer.cover && <img class="free-item__cover" src={offer.cover.src} alt="" width={offer.cover.width} height={offer.cover.height} loading="lazy" decoding="async" />}
-              <span class="free-item__body">
-                <strong>{offer.name}</strong>
-                <span class="free-item__summary">{offer.summary}</span>
-                <span class="free-item__foot"><span class="free-item__format">{offer.format}</span><span class="free-item__cta">免費領取 <ArrowRight size={15} aria-hidden="true" /></span></span>
-              </span>
-            </a>
-          </li>
+      <ul>
+        {featuredSessions.map((session) => (
+          <li><strong>{session.audience}</strong><p>{session.detail}</p><span>{session.format}</span></li>
         ))}
       </ul>
+      <details>
+        <summary>再看 {otherSessions.length} 場公開講座</summary>
+        <ul>
+          {otherSessions.map((session) => (
+            <li><strong>{session.title}</strong><p>{session.detail}</p><span>{session.time}・{session.format}</span></li>
+          ))}
+        </ul>
+      </details>
     </section>
 
-    <ProofStrip label="目前的數字" />
-
-    <WhyDifferent />
-
-    <section class="identity-section speaker-section" aria-labelledby="identity-title" data-speaker-section data-chapter-transition>
-      <span class="identity-section__seam" aria-hidden="true"><span data-chapter-seam></span></span>
-      <div class="identity-intro section-grid" data-chapter-lead>
-        <header><h2 id="identity-title">這一年，<span class="identity-intro__nowrap">我教過這些人</span></h2></header>
-        <div class="identity-intro__copy">
-          <p class="identity-intro__lead">有沒寫過程式的推廣人員，也有天天寫程式的工程師。</p>
-          <ul class="audience-chips" aria-label="教過的對象">
-            {audienceTypes.map((type) => <li>{type}</li>)}
-          </ul>
-          <a class="text-action" href="/services/enterprise/">看可以上的主題和形式 <ArrowRight size={16} aria-hidden="true" /></a>
-        </div>
-      </div>
-      <div class="speaker-proof">
-        <div class="speaker-trace" data-speaker-trace>
-          <div class="speaker-trace__rail" aria-hidden="true"><span data-speaker-progress></span></div>
-          <ol class="speaker-records">
-            {speakerRecords.map((record) => (
-              <li class="speaker-record" data-speaker-record={record.id} data-speaker-visual={record.visual}>
-                <div class="speaker-record__time"><span>{record.time}</span></div>
-                <div class="speaker-record__body">
-                  <h3>{record.title}</h3>
-                  {'audience' in record && <p class="speaker-record__audience">{record.audience}・{record.format}</p>}
-                  <p>{record.description}</p>
-                  {'tags' in record && record.tags && (
-                    <ul class="speaker-record__tags" aria-label="重點">
-                      {record.tags.map((tag: string) => <li>{tag}</li>)}
-                    </ul>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-        <div class="speaker-proof__side">
-          <figure class="speaker-media" aria-label="講座與工作坊現場照片">
-            <div class="speaker-media__frame" data-speaker-media="meetup">
-              <img src="/images/photos/cablate-speaking-ai-meetup-april.webp" alt="Cab 在 AI 小聚現場拿著麥克風分享" width="2000" height="1333" loading="lazy" />
-              <figcaption>AI 小聚分享</figcaption>
-            </div>
-            <div class="speaker-media__frame" data-speaker-media="workshop">
-              <img src="/images/photos/cablate-speaking-workshop-0627.webp" alt="Cab 在工作坊現場與學員一起拆解問題" width="1970" height="1970" loading="lazy" />
-              <figcaption>工作坊實作</figcaption>
-            </div>
-          </figure>
-          <figure class="threads-proof" id="threads-proof">
-            <div class="threads-proof__header">
-              <span class="threads-proof__badge">Threads @cab_late</span>
-              <div class="threads-proof__stat"><strong>{threadsProof.value}</strong><span>人追蹤</span></div>
-            </div>
-            <div class="threads-proof__content">
-              <p>平常在 Threads 寫 AI 協作、Claude Code 拆解和工作方法。</p>
-              <a class="threads-proof__cta" href={siteConfig.threadsUrl} target="_blank" rel="noopener">去 Threads 看看 <ArrowRight size={14} aria-hidden="true" /></a>
-            </div>
-          </figure>
-        </div>
-      </div>
+    <section class="said" aria-label="我在 Threads 寫過的一句">
+      <blockquote>
+        <p>{phrases(quote.text).map((part) => <span>{part}</span>)}</p>
+        <a href={`${siteConfig.threadsUrl}/post/${quote.postId}`} target="_blank" rel="noopener">我在 Threads 寫過的一句，<time datetime={quote.date}>{quote.date}</time></a>
+      </blockquote>
+      <img src="/images/photos/taichung-reminders-bright.webp" width="1500" height="1000" loading="lazy" decoding="async" alt="Cab 站在投影幕旁，講他怎麼把提醒留給 AI" />
     </section>
 
-    <section class="plan-entry" aria-labelledby="plan-entry-title">
-      <header>
-        <p class="section-label">合作方案</p>
-        <h2 id="plan-entry-title">三種方案，<br />看人數和想做到哪裡</h2>
-      </header>
-      <div class="plan-entry__grid">
-        {planEntries.map((plan) => (
-          <a class:list={['plan-entry__card', plan.featured && 'is-featured']} href={plan.href}>
-            {plan.featured && <small>最多團隊選</small>}
-            <strong>{plan.name}</strong>
-            <span class="plan-entry__length">{plan.length}</span>
-            <p>{plan.fit}</p>
-            <span class="plan-entry__more">看細節 <ArrowRight size={15} aria-hidden="true" /></span>
-          </a>
-        ))}
-      </div>
-    </section>
-
-    <QuoteBand title="我常講的幾句話" lead="Threads 原文，沒有修過。" pick={[0, 1, 3]} tone="light" />
-
-    <section class="diagnostic-stage" aria-labelledby="diagnostic-title">
-      <div class="diagnostic-console">
-        <div class="diagnostic-chassis-bar" aria-hidden="true">
-          <div class="diagnostic-chassis-status">
-            <span class="chassis-led"></span>
-            <span class="chassis-label">選一個最像你的</span>
-          </div>
-          <h2 class="diagnostic-chassis-title" id="diagnostic-title">AI 用到一半卡住，通常是這三種</h2>
-          <div class="diagnostic-chassis-coords" aria-hidden="true"></div>
-        </div>
-
-        <div class="diagnostic-workbench">
-          <fieldset class="symptom-choices">
-            <legend class="visually-hidden">選擇最接近目前情況的症狀</legend>
-            {diagnosticCases.map((item, index) => (
-              <label class="symptom-choice" for={`home-diagnostic-${item.code}`}>
-                <input id={`home-diagnostic-${item.code}`} type="radio" name="home-diagnostic" value={item.code} checked={index === 0} aria-controls={`home-trace-${item.code}`} />
-                <span class="symptom-choice__surface">
-                  <span class="symptom-choice__meta">
-                    <span class="symptom-choice__num">0{index + 1}</span>
-                    <span class="symptom-choice__term">{item.term}</span>
-                  </span>
-                  <strong>{item.symptom.map((line) => <span class="symptom-copy-line">{line}</span>)}</strong>
-                  <span>{item.description}</span>
-                </span>
-              </label>
-            ))}
-          </fieldset>
-
-          <div class="trace-panels" aria-live="polite">
-            {diagnosticCases.map((item) => (
-              <article class="trace-panel" id={`home-trace-${item.code}`} data-trace={item.code}>
-                <header class="trace-panel__heading">
-                  <div class="diagnosis-stamp"><item.icon size={18} aria-hidden="true" /><span>{item.term} / {item.title}</span></div>
-                  <h3>{item.question.map((line) => <span>{line}</span>)}</h3>
-                </header>
-                <div class="trace-reading">
-                  <div class="trace-diagnosis-card">
-                    <span class="trace-subheading">問題多半在這</span>
-                    <p class="trace-diagnosis">{item.diagnosis.map((line) => <span>{line}</span>)}</p>
-                  </div>
-                  <div class="trace-next-card">
-                    <span class="trace-subheading trace-subheading--action">先試這一步</span>
-                    <p class="trace-next"><span class="trace-next__arrow" aria-hidden="true">→</span><strong>{item.next.map((line) => <span>{line}</span>)}</strong></p>
-                  </div>
-                  <div class="trace-action-card">
-                    <a class="trace-action-btn" href={item.cta.href}>
-                      <span class="trace-action-btn__text">{item.cta.label}</span>
-                      <span class="trace-action-btn__icon" aria-hidden="true">
-                        <ArrowRight size={16} />
-                      </span>
-                    </a>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="route-section" aria-labelledby="route-title" data-chapter-transition>
-      <header class="route-heading" data-chapter-lead>
-        <span class="section-label">下一步</span>
-        <h2 id="route-title">個人想把 AI 用好？從這裡開始</h2>
-      </header>
-      <div class="route-grid">
-        {routes.map((route, index) => (
-          <article class:list={['route-card', index === routes.length - 1 ? 'route-card--collab' : 'route-card--self']}>
-            <div class="route-card__top">
-              <span class="route-card__tag">{String(index + 1).padStart(2, '0')}</span>
-              <span class="route-card__status">{route.price}</span>
-            </div>
-            <div class="route-card__main">
-              <h3>{route.title}</h3>
-              <p class="route-card__desc">{route.description}</p>
-            </div>
-            <div class="route-card__action-wrap">
-              <a class:list={['route-card__btn', index === routes.length - 1 ? 'btn-primary' : 'btn-ghost']} href={route.href}>
-                <span>{route.label}</span>
-                <ArrowRight size={16} aria-hidden="true" />
+    <div class="take">
+      <section class="free" id="free" aria-labelledby="free-title">
+        <h2 id="free-title">先拿一份回去看</h2>
+        <p>我把常教的做法整理成 PDF，填 email 就能當場免費下載。</p>
+        <ul>
+          {offers.map((offer) => (
+            <li>
+              <a href={`/get/${offer.slug}/`}>
+                {offer.cover && <img src={offer.cover.src} alt="" width={offer.cover.width} height={offer.cover.height} loading="lazy" decoding="async" />}
+                <strong>{offer.name}</strong>
+                <span>{offer.format}</span>
               </a>
-            </div>
-          </article>
-        ))}
-      </div>
-    </section>
-
-    {featuredArticle && (
-      <section class="home-writing" aria-labelledby="home-writing-title">
-        <header class="home-writing__header">
-          <div>
-            <p class="section-label">實作拆解</p>
-            <h2 id="home-writing-title">最近卡過的問題與逆向筆記</h2>
-          </div>
-          <a class="text-link" href="/articles/">看全部 {publishedArticles.length} 篇文章 <ArrowRight size={15} aria-hidden="true" /></a>
-        </header>
-
-        <div class="home-writing__grid">
-          <a class="home-writing__featured" href={`/articles/${featuredArticle.id}/`}>
-            <div class="home-writing__meta">
-              <span class="home-writing__category">{featuredArticle.data.category}</span>
-              <time datetime={featuredArticle.data.publishDate.toISOString()}>{formatDate(featuredArticle.data.publishDate)}</time>
-              {featuredArticle.data.readingTime && <span>{featuredArticle.data.readingTime} 分鐘閱讀</span>}
-            </div>
-            <h3>{featuredArticle.data.title}</h3>
-            <p>{featuredArticle.data.description}</p>
-            {featuredArticle.data.ogHighlight && (
-              <div class="home-writing__highlight">
-                <span>{featuredArticle.data.ogHighlight.label}</span>
-                <s>{featuredArticle.data.ogHighlight.before}</s>
-                <span aria-hidden="true">→</span>
-                <strong>{featuredArticle.data.ogHighlight.after}</strong>
-              </div>
-            )}
-            <span class="home-writing__cta">閱讀完整拆解 <ArrowRight size={15} aria-hidden="true" /></span>
-          </a>
-
-          <div class="home-writing__side">
-            {recentArticles.map((article) => (
-              <a class="home-writing__item" href={`/articles/${article.id}/`}>
-                <div class="home-writing__meta">
-                  <span class="home-writing__category">{article.data.category}</span>
-                  <time datetime={article.data.publishDate.toISOString()}>{formatDate(article.data.publishDate)}</time>
-                  {article.data.readingTime && <span>{article.data.readingTime} 分鐘閱讀</span>}
-                </div>
-                <h3>{article.data.title}</h3>
-                {article.data.ogHighlight ? (
-                  <div class="home-writing__highlight">
-                    <span>{article.data.ogHighlight.label}</span>
-                    <s>{article.data.ogHighlight.before}</s>
-                    <span aria-hidden="true">→</span>
-                    <strong>{article.data.ogHighlight.after}</strong>
-                  </div>
-                ) : (
-                  <p>{article.data.description}</p>
-                )}
-              </a>
-            ))}
-          </div>
-        </div>
+            </li>
+          ))}
+        </ul>
       </section>
-    )}
+      <section class="writing" aria-labelledby="writing-title">
+        <h2 id="writing-title">最近卡過的問題</h2>
+        <ul>
+          {recentArticles.map((article) => <li><a href={`/articles/${article.id}/`}>{phrases(article.data.title).map((part) => <span>{part}</span>)}</a></li>)}
+        </ul>
+        <a class="more" href="/articles/">看全部 {publishedArticles.length} 篇文章</a>
+      </section>
+    </div>
 
-    <section class="cabai-section" aria-labelledby="cabai-title" data-chapter-transition>
-      <div class="cabai-section__header" data-chapter-lead>
-        <span class="section-label">CabAI</span>
-        <h2 id="cabai-title">課程和文章，<br />都放在 CabAI</h2>
-        <p class="cabai-section__lead">公開文章、課程和手冊都在 CabAI，同一個帳號就能看。</p>
-      </div>
-      <div class="cabai-section__body">
-        <div class="cabai-matrix" aria-label="CabAI 內容索引">
-          <a class="cabai-matrix-card cabai-matrix-card--library" href={withCabAiAttribution(siteConfig.cabAi.libraryUrl, 'home_cabai_library')} target="_blank" rel="noopener">
-            <div class="cabai-matrix-card__head">
-              <span class="cabai-matrix-card__badge">免費</span>
-              <span class="cabai-matrix-card__icon"><Database size={17} aria-hidden="true" /></span>
-            </div>
-            <div class="cabai-matrix-card__body">
-              <strong>公開文章與筆記</strong>
-              <p>Claude Code 拆解、排錯紀錄和工程筆記，不用登入就能看。</p>
-            </div>
-            <div class="cabai-matrix-card__footer">
-              <span>去看文章</span>
-              <ArrowRight size={15} aria-hidden="true" />
-            </div>
-          </a>
-          <a class="cabai-matrix-card cabai-matrix-card--courses" href={withCabAiAttribution(siteConfig.cabAi.productsUrl, 'home_cabai_courses')} target="_blank" rel="noopener">
-            <div class="cabai-matrix-card__head">
-              <span class="cabai-matrix-card__badge cabai-matrix-card__badge--courses">課程</span>
-              <span class="cabai-matrix-card__icon"><Braces size={17} aria-hidden="true" /></span>
-            </div>
-            <div class="cabai-matrix-card__body">
-              <strong>課程與手冊</strong>
-              <p>AgentSkill 課程、Claude Code 深度工程手冊，每一門都有免費試看。</p>
-            </div>
-            <div class="cabai-matrix-card__footer">
-              <span>看有哪些課</span>
-              <ArrowRight size={15} aria-hidden="true" />
-            </div>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <section class="two-door" aria-labelledby="two-door-title">
-      <h2 id="two-door-title">先從一場講座開始，<br />還是直接談一個部門的工作坊？</h2>
-      <div class="two-door__actions">
-        <a class="btn btn-ghost" href="/services/partnerships/">邀請演講或講座 <ArrowRight size={17} aria-hidden="true" /></a>
+    <section class="last" aria-labelledby="last-title">
+      <div>
+        <h2 id="last-title"><span>還沒決定要上什麼，</span><span>也可以先聊</span></h2>
+        <p>跟我說你們的工作和想做到哪裡。需求先聊，不收費，填表後我會親自回覆。</p>
         <a class="btn btn-primary" href="/services/enterprise/">談企業內訓或工作坊 <ArrowRight size={17} aria-hidden="true" /></a>
       </div>
-      <p>需求先聊，不收費。填表後我會親自回覆。</p>
     </section>
 
-    <div class="newsletter-card"><Newsletter /></div>
+    <div class="letter"><Newsletter /></div>
   </div>
 </BaseLayout>
 
-<script>
-  const initializeSpeakerEvidence = () => {
-    const sections = document.querySelectorAll<HTMLElement>('[data-speaker-section]');
-
-    sections.forEach((section) => {
-      if (section.dataset.speakerReady === 'true') return;
-
-      const trace = section.querySelector<HTMLElement>('[data-speaker-trace]');
-      const records = Array.from(section.querySelectorAll<HTMLElement>('[data-speaker-record]'));
-      const progress = section.querySelector<HTMLElement>('[data-speaker-progress]');
-      const mediaFrames = Array.from(section.querySelectorAll<HTMLElement>('[data-speaker-media]'));
-      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-      const desktop = window.matchMedia('(min-width: 981px)');
-
-      if (!trace || records.length === 0 || !progress || mediaFrames.length === 0) return;
-
-      section.dataset.speakerReady = 'true';
-      let activeFrame = mediaFrames.find((frame) => frame.dataset.speakerMedia === records[0]?.dataset.speakerVisual) ?? mediaFrames[0];
-      let destroyed = false;
-
-      const setActive = (record: HTMLElement) => {
-        records.forEach((item) => item.classList.toggle('is-active', item === record));
-        const nextFrame = mediaFrames.find((frame) => frame.dataset.speakerMedia === record.dataset.speakerVisual);
-        if (!nextFrame || nextFrame === activeFrame) return;
-
-        const previousFrame = activeFrame;
-        activeFrame = nextFrame;
-        nextFrame.classList.add('is-active');
-        previousFrame.classList.remove('is-active');
-      };
-
-      records[0]?.classList.add('is-active');
-
-      let observer: IntersectionObserver | null = null;
-      if (!reduceMotion.matches && desktop.matches && 'IntersectionObserver' in window) {
-        observer = new IntersectionObserver(
-          (entries) => {
-            for (const entry of entries) {
-              if (entry.isIntersecting && entry.target instanceof HTMLElement) {
-                setActive(entry.target);
-              }
-            }
-          },
-          { rootMargin: '-32% 0px -32% 0px', threshold: 0 }
-        );
-        records.forEach((record) => observer?.observe(record));
-      }
-
-      const cleanup = () => {
-        if (destroyed) return;
-        destroyed = true;
-        observer?.disconnect();
-        observer = null;
-        section.dataset.speakerReady = 'false';
-      };
-
-      document.addEventListener('astro:before-swap', cleanup, { once: true });
-    });
-  };
-
-  initializeSpeakerEvidence();
-  document.addEventListener('astro:page-load', initializeSpeakerEvidence);
-</script>
-
 <style>
-  .home-page { width: min(calc(100% - 2rem), 68rem); display: grid; gap: clamp(3.5rem, 6.5vw, 5.5rem); margin-inline: auto; padding-block: clamp(1.5rem, 3.5vw, 2.75rem) 4rem; overflow-x: clip; }
-  .home-page h1, .home-page h2, .home-page h3 { text-wrap: balance; }
-  .home-page p, .home-page li { text-wrap: pretty; }
+  .home { --gap: clamp(3rem, 5vw, 4.5rem); width: min(calc(100% - 2rem), 70rem); display: grid; gap: var(--gap); margin-inline: auto; padding-block: clamp(1.25rem, 2.6vw, 2.25rem) 3.5rem; }
+  .home > * { min-width: 0; }
+  .home ul { margin: 0; padding: 0; list-style: none; }
+  .home p { margin: 0; text-wrap: pretty; }
+  .home h1, .home h2 { margin: 0; color: var(--text-primary); font-family: var(--font-serif); font-weight: 700; letter-spacing: -.02em; line-height: 1.25; }
+  .home h2 { font-size: clamp(1.7rem, 2.7vw, 2.4rem); }
+  .home h1 span, .home h2 span, .hero__who span, .said time, .said blockquote span, .writing li span { display: inline-block; }
+  .home a { color: inherit; text-decoration: none; }
+  .home a.btn-primary { color: #fff; white-space: nowrap; }
+  .home .more { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--accent-text); font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .4em; }
+  .home .more:hover { color: var(--accent-hover); }
 
-  /* 1. HERO SECTION — Open Editorial Canvas */
-  .home-hero { position: relative; display: grid; grid-template-areas: 'lede portraits' 'body portraits'; grid-template-columns: minmax(0, 1.15fr) minmax(17rem, .85fr); grid-template-rows: auto auto; gap: 1.1rem clamp(2rem, 4.5vw, 3.75rem); min-height: 0; padding: clamp(.5rem, 1.5vw, 1.25rem) 0; border: 0; border-radius: 0; background: transparent; background-image: none; filter: none; box-shadow: none; overflow: visible; touch-action: pan-y; }
-  .home-hero::after { display: none; }
-  .home-hero__lede { grid-area: lede; align-self: end; position: relative; z-index: 2; min-width: 0; max-width: 40rem; text-align: left; }
-  .home-hero h1 { max-width: none; margin: 0; color: var(--text-primary); font-family: var(--font-serif); font-size: clamp(2.15rem, 3.8vw, 3.1rem); font-weight: 700; letter-spacing: -.028em; line-height: 1.22; text-align: left; }
-  .home-hero h1 span { display: block; white-space: nowrap; }
-  .home-hero__free-note { margin: .75rem 0 0; color: var(--text-muted); font-size: .85rem; }
-  .home-hero__statement { display: grid; justify-items: start; gap: .12em; min-height: 0; margin: 1rem 0 0; color: var(--accent-text); font-family: var(--font-sans); font-size: clamp(1.08rem, 1.5vw, 1.26rem); font-weight: 700; letter-spacing: -.01em; line-height: 1.48; text-align: left; text-wrap: balance; }
-  .home-hero__statement span { display: block; text-align: left; }
-  .home-hero__body { grid-area: body; position: relative; z-index: 3; align-self: start; min-width: 0; max-width: 36rem; text-align: left; margin-top: .25rem; }
-  .home-hero__result { min-height: 0; margin: 0; color: var(--text-secondary); font-size: 1rem; font-weight: 400; line-height: 1.76; text-align: left; white-space: pre-line; text-wrap: pretty; }
-  .home-hero__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: .85rem 1rem; margin-top: 1.35rem; }
-  .hero-action { white-space: nowrap; }
-  .home-hero__secondary-action { display: inline-flex; align-items: center; gap: .5rem; min-height: 3.1rem; padding: .65rem 1.2rem; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface-elevated); color: var(--text-primary); font-size: .92rem; font-weight: 600; text-decoration: none; box-shadow: var(--shadow-sm); transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast); }
-  .home-hero__secondary-action:hover { background: var(--accent-subtle); border-color: var(--accent-border); color: var(--accent-text); transform: translateY(-1px); box-shadow: var(--shadow-md); }
-  .home-hero__secondary-action svg { transition: transform var(--transition-fast); }
-  .home-hero__secondary-action:hover svg { transform: translateX(3px); }
-  .home-hero__secondary-action:focus-visible { outline: 2px solid var(--accent); outline-offset: .25rem; }
-  .home-hero__portraits { grid-area: portraits; align-self: center; position: relative; z-index: 1; min-height: 18rem; margin: 0; }
-  .hero-photo { position: absolute; padding: 0; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-strong); background: var(--surface-elevated); box-shadow: var(--shadow-lg); transition: transform var(--transition-normal), box-shadow var(--transition-normal); }
-  .hero-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .hero-photo--primary { top: -.25rem; right: 0; z-index: 2; width: 65%; aspect-ratio: 1122 / 1402; transform: rotate(1.2deg); }
-  .hero-photo--secondary { bottom: .25rem; left: 0; z-index: 1; width: 49%; aspect-ratio: 1122 / 1402; transform: rotate(-2deg); }
-  .hero-photo--secondary img { object-position: 51% center; }
-  .home-hero__annotation {
-    position: absolute;
-    right: -.35rem;
-    bottom: .65rem;
-    z-index: 4;
-    display: grid;
-    gap: .2rem;
-    margin: 0;
-    padding: .7rem 1rem;
-    border-radius: var(--radius-sm);
-    background: color-mix(in srgb, var(--surface-elevated) 88%, transparent);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid var(--border-strong);
-    color: var(--text-primary);
-    font-family: var(--font-sans);
-    font-size: .82rem;
-    font-weight: 700;
-    line-height: 1.4;
-    transform: none;
-    box-shadow: var(--shadow-md);
-  }
-  .home-hero__annotation::before { display: none; }
-  .home-hero__annotation span {
-    color: var(--accent-text);
-    font-family: var(--font-mono);
-    font-size: .62rem;
-    font-weight: 700;
-    letter-spacing: .1em;
-    text-transform: uppercase;
-  }
+  .hero { display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr); gap: clamp(1.25rem, 2.4vw, 2.25rem) clamp(1.5rem, 3.4vw, 3.25rem); align-items: center; }
+  .hero h1 { font-size: clamp(2.5rem, 4.9vw, 4.1rem); line-height: 1.18; }
+  .hero p { margin-top: .75rem; color: var(--text-secondary); font-size: 1.06rem; line-height: 1.75; }
+  .hero .hero__who { margin-top: 1.1rem; color: var(--accent-text); font-size: 1.2rem; font-weight: 700; line-height: 1.6; }
+  .hero__go { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.5rem; margin-top: 1.4rem; }
+  .hero__photos { display: grid; grid-template-columns: 1.22fr 1fr; gap: .75rem; margin: 0; align-items: end; }
+  .hero__photos img { width: 100%; height: clamp(17rem, 34vw, 28rem); object-fit: cover; border-radius: var(--radius-md); }
+  .hero__photos img:last-child { height: clamp(14rem, 28vw, 23rem); object-position: 62% 30%; }
+  .hero .hero__facts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1.9rem; margin: 0; color: var(--text-primary); font-size: 1rem; }
+  .hero__facts b { font-family: var(--font-serif); font-size: 1.35rem; color: var(--accent-text); }
+  .hero__facts small { color: var(--text-muted); font-size: .82rem; }
 
-  /* 2. DIAGNOSTIC WORKBENCH SECTION — Refined Editorial Split Console */
-  .diagnostic-stage { position: relative; padding: 0; }
-  .diagnostic-console {
-    border: 1px solid var(--border-strong);
-    background: var(--surface-elevated);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    box-shadow: var(--shadow-md);
-    background-image: none;
-  }
-  .diagnostic-chassis-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 1.1rem 1.75rem;
-    background: var(--surface-subtle);
-    border-bottom: 1px solid var(--border);
-    font-family: var(--font-mono);
-    font-size: .72rem;
-    font-weight: 700;
-    letter-spacing: .06em;
-  }
-  .diagnostic-chassis-title {
-    margin: 0;
-    color: var(--text-primary);
-    font-family: var(--font-serif);
-    font-size: clamp(1.2rem, 1.8vw, 1.45rem);
-    font-weight: 700;
-    letter-spacing: -.02em;
-  }
-  .diagnostic-chassis-status { display: inline-flex; align-items: center; gap: .55rem; color: var(--accent-text); }
-  .chassis-led {
-    width: .45rem;
-    height: .45rem;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: none;
-    animation: none;
-  }
-  .diagnostic-chassis-coords { color: var(--text-muted); }
-  .diagnostic-workbench { display: grid; grid-template-columns: minmax(17rem, .76fr) minmax(0, 1.24fr); }
-  .symptom-choices { display: grid; align-content: start; margin: 0; padding: 0; border: 0; background: var(--surface-subtle); }
-  .symptom-choice { position: relative; display: block; cursor: pointer; }
-  .symptom-choice + .symptom-choice { border-top: 1px solid var(--border); }
-  .symptom-choice input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; }
-  .symptom-choice__surface { display: grid; gap: .45rem; min-block-size: 7.2rem; padding: 1.25rem 1.5rem; color: var(--text-secondary); transition: background-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast); }
-  .symptom-choice__meta { display: flex; align-items: center; gap: .55rem; }
-  .symptom-choice__num { font-family: var(--font-mono); font-size: .72rem; font-weight: 700; color: var(--text-muted); }
-  .symptom-choice__term { padding: .15rem .55rem; border-radius: 999px; border: 1px solid var(--accent-border); background: var(--accent-subtle); font-family: var(--font-mono); font-size: .64rem; font-weight: 700; letter-spacing: .04em; color: var(--accent-text); }
-  .symptom-choice__surface strong { color: var(--text-primary); font-size: 1rem; line-height: 1.45; text-wrap: wrap; }
-  .symptom-copy-line { display: inline; }
-  .symptom-copy-line + .symptom-copy-line::before { content: ' '; }
-  .symptom-choice__surface > span:not(.symptom-choice__meta) { font-size: .84rem; line-height: 1.6; }
-  .symptom-choice:hover .symptom-choice__surface { background: color-mix(in srgb, var(--surface-elevated) 60%, transparent); }
-  .symptom-choice input:checked + .symptom-choice__surface { background: var(--surface-elevated); color: var(--text-primary); box-shadow: inset .25rem 0 var(--accent); }
-  .symptom-choice input:checked + .symptom-choice__surface .symptom-choice__num { color: var(--accent-text); }
-  .symptom-choice input:focus-visible + .symptom-choice__surface { outline: 2px solid var(--accent); outline-offset: -4px; }
-  .trace-panels { min-width: 0; background: var(--surface-elevated); color: var(--text-primary); border-left: 1px solid var(--border); }
-  .trace-panel { position: relative; display: grid; min-height: 100%; padding: clamp(1.6rem, 3vw, 2.35rem); overflow: hidden; background: var(--surface-elevated); background-image: none; filter: none; color: var(--text-primary); }
-  .trace-panel::before { display: none; }
-  .trace-panel__heading { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; align-items: center; padding-bottom: 1.15rem; border-bottom: 1px solid var(--border); }
-  .trace-panel__heading h3 { margin: 0; color: var(--text-primary); font-family: var(--font-serif); font-size: clamp(1.25rem, 2vw, 1.55rem); line-height: 1.35; }
-  .trace-panel__heading h3 span { display: inline; }
-  .trace-panel__heading h3 span + span::before { content: ' '; }
-  .diagnosis-stamp { display: inline-flex; align-items: center; gap: .45rem; padding: .5rem .85rem; border-radius: var(--radius-sm); border: 1px solid var(--accent-border); background: var(--accent-subtle); color: var(--accent-text); transform: none; box-shadow: none; }
-  .diagnosis-stamp span { font-family: var(--font-mono); font-size: .72rem; font-weight: 700; }
-  .trace-reading { display: grid; gap: 1rem; padding-top: 1.25rem; }
-  .trace-subheading { display: inline-block; margin-bottom: .3rem; color: var(--text-muted); font-family: var(--font-mono); font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-  .trace-subheading--action { color: var(--accent-text); }
-  .trace-diagnosis-card { padding: .95rem 1.15rem; border-radius: var(--radius-sm); background: var(--surface-subtle); border: 1px solid var(--border); }
-  .trace-diagnosis { max-width: 42rem; margin: 0; color: var(--text-primary); font-size: .94rem; line-height: 1.75; }
-  .trace-diagnosis span { display: block; }
-  .trace-next-card { padding: .95rem 1.15rem; border-radius: var(--radius-sm); background: var(--accent-subtle); border: 1px solid var(--accent-border); }
-  .trace-next { display: flex; align-items: flex-start; gap: .55rem; margin: 0; color: var(--accent-text); font-size: .92rem; line-height: 1.65; }
-  .trace-next__arrow { flex: 0 0 auto; font-family: var(--font-mono); font-weight: 700; font-size: 1.05rem; line-height: 1.4; }
-  .trace-next strong { font-weight: 700; }
-  .trace-next strong span { display: block; }
-  .trace-action-card {
-    margin-top: .35rem;
-    padding-top: .9rem;
-    border-top: 1px solid var(--border);
-  }
-  .trace-action-btn {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    width: 100%;
-    min-height: 3.25rem;
-    padding: .7rem 1.1rem .7rem 1.35rem;
-    border-radius: var(--radius-sm);
-    background: var(--btn-primary-bg);
-    border: 1px solid var(--btn-primary-border);
-    color: #fff;
-    text-decoration: none;
-    font-size: .92rem;
-    font-weight: 600;
-    box-shadow: var(--shadow-sm);
-    transition: background var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
-  }
-  .trace-action-btn__text { position: relative; z-index: 1; line-height: 1.4; }
-  .trace-action-btn__icon {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    place-items: center;
-    width: 2rem;
-    height: 2rem;
-    border-radius: 50%;
-    background: rgb(255 255 255 / .12);
-    border: 1px solid rgb(255 255 255 / .2);
-    color: #fff;
-    flex-shrink: 0;
-    transition: transform var(--transition-fast), background-color var(--transition-fast);
-  }
-  .trace-action-btn:hover {
-    background: var(--btn-primary-hover-bg);
-    border-color: var(--accent);
-    color: #fff;
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-md);
-  }
-  .trace-action-btn:hover .trace-action-btn__icon {
-    transform: translateX(3px);
-  }
-  .trace-action-btn:active {
-    transform: translateY(0);
-  }
-  .trace-action-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: .25rem; }
+  .doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem clamp(1rem, 1.8vw, 1.6rem); }
+  .doors > h2 { grid-column: 1 / -1; }
+  .door { padding: clamp(1.3rem, 2.3vw, 2rem); border-radius: var(--radius-md); background: var(--surface-elevated); }
+  .door--team { background: var(--surface-dark); color: var(--surface-dark-text); }
+  .door h3 { margin: 0 0 .5rem; font-size: 1.05rem; color: var(--accent-text); }
+  .door--team h3 { color: var(--accent-bright); }
+  .door a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .1rem 1rem; align-items: baseline; padding-block: .75rem; }
+  .door strong { font-size: 1.22rem; line-height: 1.4; }
+  .door span { font-weight: 700; font-size: .98rem; }
+  .door p { grid-column: 1 / -1; color: var(--text-secondary); line-height: 1.65; }
+  .door--team p { color: var(--surface-dark-muted); }
+  .door a:hover strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .3em; }
 
-  @supports selector(:has(*)) {
-    .trace-panel { display: none; }
-    .diagnostic-workbench:has(#home-diagnostic-context:checked) [data-trace='context'],
-    .diagnostic-workbench:has(#home-diagnostic-skill:checked) [data-trace='skill'],
-    .diagnostic-workbench:has(#home-diagnostic-harness:checked) [data-trace='harness'] { display: grid; }
-  }
+  .fixes { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1fr); gap: clamp(1.4rem, 3.2vw, 3rem); align-items: stretch; }
+  .fixes > img { width: 100%; height: 100%; min-height: 20rem; object-fit: cover; object-position: 58% 50%; border-radius: var(--radius-md); }
+  .fixes ul { display: grid; gap: 1.15rem; margin-top: 1.3rem; }
+  .fixes li span { color: var(--accent-text); font-size: .98rem; }
+  .fixes strong { display: block; margin-top: .1rem; font-size: 1.22rem; line-height: 1.5; }
+  .fixes li p { color: var(--text-secondary); line-height: 1.7; }
+  .fixes .fixes__note { margin-top: 1.3rem; font-weight: 700; }
 
-  /* 免費資源：真封面＋一句用途，直接連到領取頁 */
-  .free-band { display: grid; grid-template-columns: minmax(12rem, .42fr) minmax(0, 1fr); gap: 1.5rem clamp(1.75rem, 4vw, 3.25rem); padding: clamp(1.75rem, 3vw, 2.5rem) 0 0; border-top: 1px solid var(--border); }
-  .free-band__header h2 { margin: 0; font-family: var(--font-serif); font-size: clamp(1.6rem, 2.5vw, 2.15rem); letter-spacing: -.025em; line-height: 1.28; scroll-margin-top: 6rem; }
-  .free-band__header p { max-width: 18rem; margin: .6rem 0 0; color: var(--text-secondary); font-size: 1rem; line-height: 1.7; }
-  .free-band__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); gap: 1.5rem 2rem; margin: 0; padding: 0; list-style: none; }
-  .free-item { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 1.15rem; height: 100%; align-items: start; color: var(--text-primary); text-decoration: none; }
-  .free-item__cover { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 3px; box-shadow: var(--shadow-md); transition: transform var(--transition-fast); }
-  .free-item:hover .free-item__cover { transform: translateY(-3px); }
-  .free-item:focus-visible { outline: 2px solid var(--accent); outline-offset: .4rem; border-radius: 3px; }
-  .free-item__body { display: grid; grid-template-rows: auto 1fr auto; gap: .5rem; min-width: 0; height: 100%; }
-  .free-item__body strong { font-size: 1.05rem; line-height: 1.5; text-wrap: pretty; }
-  .free-item__summary { color: var(--text-secondary); font-size: .92rem; line-height: 1.7; }
-  .free-item__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem 1rem; margin-top: .15rem; }
-  .free-item__format { color: var(--text-muted); font-size: .85rem; }
-  .free-item__cta { display: inline-flex; align-items: center; gap: .35rem; min-height: 1.75rem; color: var(--accent-text); font-size: .95rem; font-weight: 700; }
-  .free-item:hover .free-item__cta { text-decoration: underline; text-underline-offset: .25em; }
+  .taught header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: .4rem 2rem; margin-bottom: 1rem; }
+  .taught header p { color: var(--text-secondary); }
+  .taught li { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) auto; gap: .2rem 1.5rem; align-items: baseline; padding: .85rem 1.1rem; }
+  .taught li:nth-child(odd) { background: var(--surface-elevated); border-radius: var(--radius-sm); }
+  .taught strong { font-size: 1.05rem; line-height: 1.5; }
+  .taught li p { color: var(--text-secondary); line-height: 1.65; }
+  .taught li span { color: var(--text-muted); font-size: .92rem; text-align: right; }
+  .taught summary { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: .4rem; padding-inline: 1.1rem; color: var(--accent-text); font-weight: 700; cursor: pointer; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .4em; list-style: none; }
+  .taught summary::-webkit-details-marker { display: none; }
 
-  /* 3. ROUTE DECISION BLUEPRINT CARDS — Unboxed Section + Floating Cards */
-  .route-section {
-    display: grid;
-    gap: 1.5rem;
-    padding: clamp(2.5rem, 4.5vw, 3.5rem) 0 0;
-    border: 0;
-    border-top: 1px solid var(--border);
-    background: transparent;
-    background-image: none;
-    border-radius: 0;
-  }
-  .route-heading { display: grid; gap: .45rem; max-width: 42rem; }
-  .route-heading h2 { margin: 0; font-family: var(--font-serif); font-size: clamp(1.6rem, 2.5vw, 2.15rem); letter-spacing: -.025em; line-height: 1.28; }
-  .route-heading p { margin: 0; color: var(--text-secondary); font-size: .96rem; line-height: 1.68; }
-  .route-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(1.1rem, 2vw, 1.5rem);
-  }
-  .route-card {
-    position: relative;
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    gap: 1.15rem;
-    padding: clamp(1.5rem, 2.5vw, 2rem);
-    border-radius: var(--radius-md);
-    transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
-  }
-  .route-card--self {
-    background: var(--surface-elevated);
-    border: 1px solid var(--border);
-    box-shadow: var(--shadow-sm);
-  }
-  .route-card--self:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-md);
-    border-color: var(--accent-border);
-  }
-  .route-card--collab {
-    background: linear-gradient(145deg, #212a3e 0%, #141a28 100%);
-    border: 1px solid rgb(255 255 255 / .12);
-    color: #fff;
-    box-shadow: var(--shadow-md);
-  }
-  .route-card--collab:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-lg);
-    border-color: var(--accent-bright);
-  }
-  .route-card__top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: .75rem;
-    padding-bottom: .85rem;
-    border-bottom: 1px solid;
-    font-family: var(--font-mono);
-    font-size: .68rem;
-    font-weight: 700;
-    letter-spacing: .08em;
-  }
-  .route-card--self .route-card__top { border-color: var(--border); color: var(--accent-text); }
-  .route-card--collab .route-card__top { border-color: rgb(255 255 255 / .12); color: var(--accent-bright); }
-  .route-card__status { padding: .2rem .6rem; border-radius: var(--radius-full); font-family: var(--font-sans); font-size: .78rem; letter-spacing: 0; }
-  .route-card--self .route-card__status { background: var(--accent-subtle); color: var(--accent-text); }
-  .route-card--collab .route-card__status { background: rgb(255 255 255 / .12); color: #fff; }
-  .route-card__main h3 { margin: 0; font-family: var(--font-serif); font-size: clamp(1.2rem, 1.7vw, 1.4rem); letter-spacing: -.02em; line-height: 1.35; }
-  .route-card--self h3 { color: var(--text-primary); }
-  .route-card--collab h3 { color: #fff; }
-  .route-card__desc { margin: .6rem 0 0; font-size: .92rem; line-height: 1.68; }
-  .route-card--self .route-card__desc { color: var(--text-secondary); }
-  .route-card--collab .route-card__desc { color: rgb(255 255 255 / .78); }
-  .route-card__action-wrap { margin-top: .35rem; }
-  .route-card__btn { width: 100%; text-decoration: none; min-height: 2.85rem; font-size: .88rem; }
+  .said { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); border-radius: var(--radius-md); overflow: hidden; background: var(--bg-muted); }
+  .said blockquote { align-self: center; margin: 0; padding: clamp(1.5rem, 3.4vw, 3rem); }
+  .said blockquote p { font-family: var(--font-serif); font-weight: 700; font-size: clamp(1.35rem, 2.1vw, 1.85rem); line-height: 1.6; color: var(--text-primary); }
+  .said a { display: inline-block; margin-top: .9rem; color: var(--accent-text); text-decoration: underline; text-underline-offset: .3em; }
+  .said img { width: 100%; height: 100%; max-height: 23rem; object-fit: cover; object-position: 70% 30%; }
 
-  /* 4. SPEAKER & IDENTITY FIELD JOURNAL — Unboxed Chapter */
-  .identity-section { position: relative; isolation: isolate; padding: clamp(2.5rem, 4.5vw, 3.5rem) 0 0; overflow: visible; background: transparent; border: 0; border-top: 1px solid var(--border); border-radius: 0; box-shadow: none; }
-  .identity-section__seam { display: none; }
-  .section-grid { display: grid; grid-template-columns: minmax(0, .82fr) minmax(20rem, 1.18fr); gap: clamp(2rem, 5vw, 4rem); }
-  .identity-intro { grid-template-columns: minmax(0, 1.05fr) minmax(18rem, .95fr); align-items: start; gap: clamp(2rem, 5vw, 4.5rem); }
-  .identity-intro h2 { max-width: 14em; margin: 0; font-family: var(--font-serif); font-size: clamp(1.65rem, 2.6vw, 2.2rem); letter-spacing: -.025em; line-height: 1.26; text-wrap: balance; }
-  .identity-intro__nowrap { white-space: nowrap; }
-  .threads-proof__stat span { white-space: nowrap; }
-  .plan-entry { display: grid; gap: 1.5rem; padding: clamp(2.5rem, 4.5vw, 3.5rem) 0 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; background: transparent; box-shadow: none; }
-  .plan-entry header h2 { margin: .25rem 0 0; font-family: var(--font-serif); font-size: clamp(1.65rem, 2.6vw, 2.2rem); letter-spacing: -.025em; line-height: 1.28; }
-  .plan-entry__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
-  .plan-entry__card { display: grid; align-content: start; gap: .55rem; padding: 1.75rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-elevated); color: inherit; text-decoration: none; box-shadow: var(--shadow-sm); transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast); }
-  .plan-entry__card:hover { transform: translateY(-3px); border-color: var(--accent-border); box-shadow: var(--shadow-md); }
-  .plan-entry__card.is-featured { border: 1.5px solid var(--accent); background: linear-gradient(180deg, var(--accent-subtle) 0%, var(--surface-elevated) 55%); box-shadow: var(--shadow-md); }
-  .plan-entry__card small { display: inline-block; width: fit-content; padding: .2rem .6rem; border-radius: var(--radius-full); background: var(--accent-subtle); color: var(--accent-text); font-size: .74rem; font-weight: 700; }
-  .plan-entry__card strong { color: var(--text-primary); font-family: var(--font-serif); font-size: 1.45rem; letter-spacing: -.02em; }
-  .plan-entry__length { color: var(--accent-text); font-size: .86rem; font-weight: 600; }
-  .plan-entry__card p { margin: .35rem 0 .6rem; color: var(--text-secondary); font-size: .92rem; line-height: 1.7; }
-  .plan-entry__more { display: inline-flex; align-items: center; gap: .35rem; margin-top: auto; color: var(--accent-text); font-size: .88rem; font-weight: 700; }
-  .two-door { display: grid; justify-items: center; gap: 1.35rem; padding: clamp(2.75rem, 5vw, 4.25rem) 2rem; border-radius: var(--radius-lg); background: radial-gradient(ellipse 90% 120% at 50% 0%, #2d3854 0%, #161c2b 100%); border: 1px solid rgb(255 255 255 / .12); box-shadow: var(--shadow-md); color: #fff; text-align: center; }
-  .two-door h2 { margin: 0; color: #fff; font-family: var(--font-serif); font-size: clamp(1.5rem, 2.4vw, 2.05rem); letter-spacing: -.025em; line-height: 1.32; }
-  .two-door__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .85rem; }
-  .two-door .btn-ghost { border-color: rgb(255 255 255 / .32); background: rgb(255 255 255 / .06); color: #fff; }
-  .two-door .btn-primary { background: #fff; color: #182030; border-color: #fff; }
-  .two-door p { margin: 0; color: rgb(255 255 255 / .72); font-size: .88rem; }
-  .audience-chips { display: flex; flex-wrap: wrap; gap: .45rem; margin: .45rem 0 .35rem; padding: 0; list-style: none; }
-  .audience-chips li { padding: .32rem .78rem; border: 1px solid var(--accent-border); border-radius: var(--radius-full); background: var(--accent-subtle); color: var(--accent-text); font-size: .82rem; font-weight: 600; }
-  .speaker-record__audience { margin: .2rem 0 .4rem !important; color: var(--accent-text) !important; font-size: .84rem !important; font-weight: 600; }
-  .identity-intro__copy { display: grid; align-content: start; gap: .75rem; padding-top: .15rem; }
-  .identity-intro__copy > p { max-width: 34rem; margin: 0; }
-  .identity-intro__lead { color: var(--text-primary); font-size: clamp(1.08rem, 1.6vw, 1.3rem); letter-spacing: -.015em; line-height: 1.55; text-wrap: balance; }
-  .identity-intro__copy > p:not(.identity-intro__lead) { color: var(--text-secondary); font-size: .92rem; line-height: 1.75; }
-  .text-action { display: inline-flex; align-items: center; gap: .4rem; margin-top: .25rem; color: var(--accent-text); font-size: .9rem; font-weight: 700; text-decoration: none; }
-  .text-action:hover { color: var(--accent-hover); }
-  .speaker-proof { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(19rem, .88fr); gap: clamp(2rem, 4.5vw, 3.75rem); margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--border); }
-  .speaker-trace { position: relative; min-width: 0; }
-  .speaker-trace__rail { position: absolute; inset: .35rem auto .35rem .3rem; width: 1px; background: var(--border-strong); }
-  .speaker-trace__rail span { display: block; width: 3px; height: 0; margin-left: -1px; transform-origin: top center; background: var(--accent); }
-  .speaker-records { position: relative; display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; }
-  .speaker-record { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 1.25rem; min-height: 0; padding: .95rem 1.15rem 1.35rem 1.45rem; border-bottom: 1px solid var(--border); border-radius: var(--radius-sm); transition: opacity var(--transition-fast), color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast); }
-  .speaker-record::before { position: absolute; left: .02rem; width: .62rem; height: .62rem; margin-top: .45rem; border: 2px solid var(--bg); border-radius: 50%; background: var(--border-strong); content: ''; transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast); }
-  .speaker-record.is-active { background: var(--surface-elevated); box-shadow: var(--shadow-sm); border-bottom-color: transparent; }
-  .speaker-record.is-active::before { border-color: var(--surface-elevated); background: var(--accent); transform: scale(1.3); box-shadow: 0 0 0 3px var(--accent-subtle); }
-  .speaker-record:not(.is-active) { color: var(--text-secondary); }
-  .speaker-record__time { color: var(--accent-text); font-family: var(--font-mono); font-size: .72rem; font-weight: 700; line-height: 1.55; }
-  .speaker-record__body { min-width: 0; }
-  .speaker-record__body h3 { max-width: 18em; margin: 0; color: var(--text-primary); font-family: var(--font-serif); font-size: clamp(1.12rem, 1.7vw, 1.35rem); letter-spacing: -.02em; line-height: 1.38; }
-  .speaker-record__body p { max-width: 38rem; margin: .55rem 0 0; color: var(--text-secondary); font-size: .9rem; line-height: 1.72; }
-  .speaker-record__tags { display: flex; flex-wrap: wrap; gap: .35rem .5rem; margin: .75rem 0 0; padding: 0; list-style: none; }
-  .speaker-record__tags li { padding: .18rem .55rem; border-radius: var(--radius-full); background: var(--surface-subtle); border: 1px solid var(--border); color: var(--text-secondary); font-size: .72rem; font-weight: 600; font-family: var(--font-sans); }
-  .speaker-record.is-active .speaker-record__tags li { background: var(--accent-subtle); border-color: var(--accent-border); color: var(--accent-text); }
-  .speaker-proof__side { display: grid; align-content: start; gap: 1.35rem; min-width: 0; }
-  .speaker-media { position: sticky; top: 3.5rem; display: grid; min-height: 16rem; margin: 0; }
-  .speaker-media__frame { position: relative; grid-area: 1 / 1; width: 100%; overflow: hidden; border-radius: var(--radius-md); background: var(--surface-elevated); border: 1px solid var(--border-strong); box-shadow: var(--shadow-md); opacity: 0; visibility: hidden; transform: none; transition: opacity var(--transition-normal); }
-  .speaker-media__frame:first-child { opacity: 1; visibility: visible; }
-  .speaker-media__frame.is-active { opacity: 1; visibility: visible; }
-  .speaker-media__frame img { display: block; width: 100%; max-height: 20rem; aspect-ratio: 4 / 3; object-fit: cover; }
-  .speaker-media__frame[data-speaker-media='workshop'] img { aspect-ratio: 4 / 5; object-position: 58% 38%; }
-  .speaker-media__frame figcaption { position: absolute; right: .75rem; bottom: .75rem; margin: 0; padding: .35rem .7rem; border-radius: var(--radius-full); background: color-mix(in srgb, var(--surface-elevated) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: var(--text-primary); font-family: var(--font-mono); font-size: .64rem; font-weight: 700; letter-spacing: .06em; border: 1px solid var(--border-strong); }
-  .threads-proof {
-    display: grid;
-    gap: .8rem;
-    padding: 1.35rem 1.45rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    background: var(--surface-elevated);
-    box-shadow: var(--shadow-sm);
-  }
-  .threads-proof__header { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
-  .threads-proof__badge { display: inline-block; color: var(--accent-text); font-family: var(--font-mono); font-size: .66rem; font-weight: 700; letter-spacing: .08em; }
-  .threads-proof__stat { display: flex; align-items: baseline; gap: .35rem; }
-  .threads-proof__stat strong { color: var(--accent-text); font-family: var(--font-serif); font-size: 1.65rem; letter-spacing: -.025em; line-height: 1; }
-  .threads-proof__stat span { color: var(--text-secondary); font-size: .8rem; }
-  .threads-proof__content p { margin: 0 0 .65rem; color: var(--text-secondary); font-size: .88rem; line-height: 1.65; }
-  .threads-proof__cta { display: inline-flex; min-height: 2.5rem; align-items: center; gap: .45rem; width: fit-content; padding: .4rem 1.05rem; border-radius: var(--radius-sm); background: var(--btn-primary-bg); color: #fff; border: 1px solid var(--btn-primary-border); font-size: .82rem; font-weight: 600; text-decoration: none; box-shadow: var(--shadow-sm); transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast); }
-  .threads-proof__cta:hover { background: var(--btn-primary-hover-bg); border-color: var(--accent); color: #fff; transform: translateY(-1px); box-shadow: var(--shadow-md); }
-  .threads-proof__cta svg { transition: transform var(--transition-fast); }
-  .threads-proof__cta:hover svg { transform: translateX(3px); }
-  .threads-proof__cta:active { transform: translateY(0); }
+  .take { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap) clamp(1.6rem, 3.6vw, 3.5rem); }
+  .free > p { margin-top: .4rem; color: var(--text-secondary); }
+  .free ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; margin-top: 1.1rem; }
+  .free img { width: 100%; height: auto; border-radius: .35rem; box-shadow: var(--shadow-md); }
+  .free strong { display: block; margin-top: .8rem; line-height: 1.5; }
+  .free li span { color: var(--accent-text); font-size: .92rem; font-weight: 700; }
+  .free a:hover strong { text-decoration: underline; text-underline-offset: .3em; }
+  .writing ul { display: grid; gap: .55rem; margin-block: 1rem .6rem; }
+  .writing li a { display: block; padding-block: .5rem; font-size: 1.12rem; font-weight: 700; line-height: 1.6; }
+  .writing li:first-child a { font-family: var(--font-serif); font-size: clamp(1.35rem, 2vw, 1.7rem); line-height: 1.5; }
+  .writing li a:hover { color: var(--accent-text); }
 
-  /* 4.5 FEATURED WRITING SECTION */
-  .home-writing {
-    display: grid;
-    gap: 1.5rem;
-    padding: clamp(2.5rem, 4.5vw, 3.5rem) 0 0;
-    border-top: 1px solid var(--border);
-  }
-  .home-writing__header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 1rem 2rem;
-  }
-  .home-writing__header h2 {
-    margin: .2rem 0 0;
-    font-family: var(--font-serif);
-    font-size: clamp(1.65rem, 2.6vw, 2.2rem);
-    letter-spacing: -.025em;
-    line-height: 1.28;
-  }
-  .home-writing__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
-    gap: 1.25rem;
-    align-items: stretch;
-  }
-  .home-writing__featured {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: .85rem;
-    padding: clamp(1.6rem, 3vw, 2.25rem);
-    border: 1px solid var(--border-strong);
-    border-left: 4px solid var(--accent);
-    border-radius: var(--radius-md);
-    background: var(--surface-elevated);
-    box-shadow: var(--shadow-md);
-    text-decoration: none;
-    transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
-  }
-  .home-writing__featured:hover {
-    transform: translateY(-2px);
-    border-color: var(--accent);
-    box-shadow: var(--shadow-lg);
-  }
-  .home-writing__featured h3 {
-    margin: .2rem 0 0;
-    color: var(--text-primary);
-    font-family: var(--font-serif);
-    font-size: clamp(1.28rem, 2vw, 1.58rem);
-    line-height: 1.36;
-  }
-  .home-writing__featured p {
-    margin: 0;
-    color: var(--text-secondary);
-    font-size: .95rem;
-    line-height: 1.72;
-  }
-  .home-writing__meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: .35rem .75rem;
-    color: var(--text-muted);
-    font-size: .82rem;
-  }
-  .home-writing__category {
-    color: var(--accent-text);
-    font-weight: 700;
-  }
-  .home-writing__highlight {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: .4rem .55rem;
-    width: fit-content;
-    padding: .38rem .75rem;
-    border-radius: var(--radius-sm);
-    background: var(--surface-subtle);
-    border: 1px solid var(--border);
-    font-size: .82rem;
-    color: var(--text-secondary);
-  }
-  .home-writing__highlight s {
-    color: var(--text-muted);
-    text-decoration-color: rgb(184 50 44 / .55);
-  }
-  .home-writing__highlight strong {
-    color: var(--status-success);
-    font-weight: 700;
-  }
-  .home-writing__cta {
-    display: inline-flex;
-    align-items: center;
-    gap: .4rem;
-    margin-top: .25rem;
-    color: var(--accent-text);
-    font-size: .9rem;
-    font-weight: 700;
-  }
-  .home-writing__side {
-    display: grid;
-    gap: 1rem;
-  }
-  .home-writing__item {
-    display: grid;
-    align-content: space-between;
-    gap: .55rem;
-    padding: 1.35rem 1.5rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    background: var(--surface-elevated);
-    box-shadow: var(--shadow-sm);
-    text-decoration: none;
-    transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
-  }
-  .home-writing__item:hover {
-    transform: translateY(-2px);
-    border-color: var(--accent-border);
-    box-shadow: var(--shadow-md);
-  }
-  .home-writing__item h3 {
-    margin: 0;
-    color: var(--text-primary);
-    font-family: var(--font-sans);
-    font-size: 1.06rem;
-    line-height: 1.42;
-  }
-  .home-writing__item p {
-    margin: 0;
-    color: var(--text-secondary);
-    font-size: .88rem;
-    line-height: 1.65;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-  }
-  @media (max-width: 980px) {
-    .home-writing__grid { grid-template-columns: 1fr; }
-  }
+  .last { padding: clamp(1.6rem, 4vw, 3.25rem); border-radius: var(--radius-md); background: var(--surface-dark); color: var(--surface-dark-text); }
+  .last > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem 2rem; align-items: center; }
+  .last h2 { color: inherit; }
+  .last p { color: var(--surface-dark-muted); max-width: 34rem; }
+  .last .btn { grid-column: 2; grid-row: 1 / 3; }
+  .home .last a.btn-primary { background: var(--surface-elevated); color: var(--text-primary); }
+  .letter { padding-inline: clamp(0rem, 1vw, 1rem); }
 
-  /* 5. CABAI DIGITAL LAB SECTION */
-  .cabai-section {
-    --cabai-handoff: #5fd3b7;
-    display: grid;
-    grid-template-columns: minmax(0, .9fr) minmax(20rem, 1.1fr);
-    gap: clamp(1.75rem, 4vw, 3.5rem);
-    padding: clamp(2.5rem, 5vw, 3.75rem) clamp(1.75rem, 3.5vw, 3.25rem);
-    border: 1px solid var(--surface-dark-border);
-    background: var(--surface-dark);
-    color: var(--surface-dark-text);
-    background-image: radial-gradient(ellipse 80% 30rem at 85% 0%, rgb(95 211 183 / 0.12), transparent 70%);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-md);
-  }
-  .cabai-section :is(h2, p) { color: inherit; }
-  .cabai-section__header h2 { max-width: 14em; margin: 0; font-family: var(--font-serif); font-size: clamp(1.5rem, 2.3vw, 1.95rem); letter-spacing: -.025em; line-height: 1.3; text-wrap: balance; }
-  .cabai-section__lead { max-width: 32rem; margin: .85rem 0 0; color: var(--surface-dark-muted); line-height: 1.75; font-size: .95rem; }
-  .cabai-matrix {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.15rem;
-  }
-  .cabai-matrix-card {
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    gap: .95rem;
-    padding: 1.45rem 1.5rem;
-    border-radius: var(--radius-md);
-    background: rgb(255 255 255 / .04);
-    border: 1px solid rgb(255 255 255 / .1);
-    color: inherit;
-    text-decoration: none;
-    transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
-  }
-  .cabai-matrix-card:hover {
-    background: rgb(255 255 255 / .06);
-    transform: translateY(-2px);
-  }
-  .cabai-matrix-card--library:hover {
-    border-color: var(--cabai-handoff);
-    box-shadow: 0 8px 20px rgb(95 211 183 / .14);
-  }
-  .cabai-matrix-card--courses:hover {
-    border-color: var(--accent-bright);
-    box-shadow: 0 8px 20px rgb(170 154 246 / .16);
-  }
-  .cabai-matrix-card__head { display: flex; align-items: center; justify-content: space-between; }
-  .cabai-matrix-card__badge {
-    display: inline-block;
-    padding: .12rem .45rem;
-    border-radius: var(--radius-sm);
-    background: rgb(95 211 183 / .12);
-    border: 1px solid rgb(95 211 183 / .3);
-    color: var(--cabai-handoff);
-    font-family: var(--font-mono);
-    font-size: .62rem;
-    font-weight: 700;
-    letter-spacing: .06em;
-  }
-  .cabai-matrix-card__badge--courses {
-    background: rgb(170 154 246 / .12);
-    border-color: rgb(170 154 246 / .3);
-    color: var(--accent-bright);
-  }
-  .cabai-matrix-card__icon {
-    display: grid;
-    place-items: center;
-    width: 1.85rem;
-    height: 1.85rem;
-    border-radius: 50%;
-    background: rgb(255 255 255 / .06);
-    color: #fff;
-  }
-  .cabai-matrix-card__body strong { display: block; color: var(--surface-dark-text); font-size: 1.05rem; margin-bottom: .35rem; }
-  .cabai-matrix-card__body p { margin: 0; color: var(--surface-dark-muted); font-size: .84rem; line-height: 1.6; }
-  .cabai-matrix-card__footer { display: inline-flex; align-items: center; gap: .45rem; font-size: .84rem; font-weight: 700; }
-  .cabai-matrix-card--library .cabai-matrix-card__footer { color: var(--cabai-handoff); }
-  .cabai-matrix-card--courses .cabai-matrix-card__footer { color: var(--accent-bright); }
-  .cabai-matrix-card__footer svg { transition: transform 200ms ease; }
-  .cabai-matrix-card:hover .cabai-matrix-card__footer svg { transform: translateX(3px); }
-
-  /* 6. NEWSLETTER CARD */
-  .newsletter-card {
-    padding: clamp(2rem, 4vw, 2.75rem);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface-elevated);
-    box-shadow: var(--shadow-sm);
-  }
-
-  /* RESPONSIVE STYLES */
-  @media (max-width: 980px) {
-    .home-hero { grid-template-columns: minmax(0, 1fr) minmax(18rem, .82fr); gap: 1.15rem 1.75rem; padding-inline: 0; }
-    .home-hero h1 { font-size: clamp(1.85rem, 3.4vw, 2.5rem); }
-    .home-hero__statement { font-size: clamp(1.05rem, 1.45vw, 1.22rem); }
-    .route-grid { grid-template-columns: 1fr; }
-    .cabai-section { grid-template-columns: 1fr; gap: 1.5rem; }
-    .cabai-matrix { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-
-  @media (max-width: 760px) {
-    .home-page { width: min(calc(100% - 1.5rem), 86rem); gap: clamp(2.75rem, 6vw, 3.75rem); padding-block: 1.25rem 3rem; }
-
-    /* 1. HERO MOBILE */
-    .home-hero {
-      grid-template-areas: 'lede' 'portraits' 'body';
-      grid-template-columns: 1fr;
-      grid-template-rows: auto auto auto;
-      gap: .85rem;
-      min-height: 0;
-      padding: .5rem 0 1rem;
-    }
-    .home-hero::after { display: none; }
-    .home-hero__lede { align-self: start; }
-    .home-hero h1 {
-      font-size: clamp(1.75rem, 6.8vw, 2.2rem);
-      letter-spacing: -.025em;
-      line-height: 1.24;
-      white-space: normal;
-      text-wrap: balance;
-    }
-    .home-hero__statement {
-      gap: .1em;
-      margin-top: .65rem;
-      font-size: clamp(1rem, 4.2vw, 1.15rem);
-      line-height: 1.45;
-      text-align: left;
-    }
-    .home-hero__portraits {
-      position: relative;
-      width: 100%;
-      max-width: 22rem;
-      height: 15.5rem;
-      min-height: 0;
-      margin: .85rem auto .4rem;
-      overflow: visible;
-    }
-    .hero-photo { padding: 0; }
-    .hero-photo--primary { top: 0; right: 0; width: 62%; }
-    .hero-photo--secondary { bottom: 0; left: 0; width: 48%; }
-    .home-hero__annotation {
-      position: absolute;
-      right: -.25rem;
-      bottom: .65rem;
-      padding: .55rem .8rem .5rem;
-      font-size: .74rem;
-      max-width: 13.5rem;
-    }
-    .home-hero__annotation span { font-size: .54rem; }
-    .home-hero__body {
-      margin-top: .85rem;
-      padding-top: .85rem;
-      border-top: 1px solid var(--border);
-    }
-    .home-hero__result {
-      min-height: 0;
-      font-size: .92rem;
-      line-height: 1.68;
-      text-align: left;
-    }
-    .home-hero__actions {
-      display: grid;
-      gap: .65rem;
-      margin-top: .95rem;
-      width: 100%;
-    }
-    .hero-action { width: 100%; justify-content: center; text-align: center; }
-    .home-hero__secondary-action { width: 100%; justify-content: center; text-align: center; }
-
-    .free-band { grid-template-columns: 1fr; gap: 1.25rem; padding-top: 1.75rem; }
-    .free-band__header h2 { font-size: clamp(1.4rem, 5.6vw, 1.75rem); }
-    .free-band__header p { max-width: none; margin-top: .4rem; }
-    .free-band__list { grid-template-columns: 1fr; gap: 1.5rem; }
-    .free-item { grid-template-columns: 6rem minmax(0, 1fr); gap: 1rem; }
-
-    /* 2. DIAGNOSTIC WORKBENCH MOBILE */
-    .diagnostic-chassis-bar {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: .45rem;
-      padding: .95rem 1.15rem;
-    }
-    .diagnostic-chassis-title { font-size: 1.15rem; }
-    .diagnostic-chassis-coords { display: none; }
-    .diagnostic-workbench { grid-template-columns: 1fr; }
-    .symptom-choices {
-      grid-template-columns: 1fr;
-      border-right: 0;
-      border-bottom: 1px solid var(--border);
-    }
-    .symptom-choice + .symptom-choice { border-top: 1px solid var(--border); border-left: 0; }
-    .symptom-choice__surface { min-block-size: 0; padding: .95rem 1.15rem; gap: .35rem; }
-    .symptom-choice__surface strong { font-size: .94rem; }
-    .symptom-choice__surface > span:not(.symptom-choice__meta) { font-size: .78rem; }
-    .trace-panels { border-left: 0; }
-    .trace-panel { padding: 1.35rem 1.15rem; }
-    .trace-panel__heading { grid-template-columns: 1fr; gap: .65rem; align-items: flex-start; padding-bottom: .85rem; }
-    .trace-panel__heading h3 { font-size: 1.25rem; }
-    .trace-panel__heading h3 span { display: block; }
-    .trace-panel__heading h3 span + span::before { content: none; }
-    .diagnosis-stamp { width: fit-content; min-width: 0; padding: .45rem .75rem; font-size: .64rem; }
-    .trace-reading { gap: .75rem; padding-top: .85rem; }
-    .trace-diagnosis-card, .trace-next-card { padding: .75rem .95rem; }
-    .trace-diagnosis { font-size: .88rem; line-height: 1.65; }
-    .trace-next { font-size: .86rem; line-height: 1.55; }
-    .trace-action-btn { min-height: 2.95rem; padding: .6rem .95rem; font-size: .86rem; }
-
-    /* 3. ROUTE SECTION MOBILE */
-    .route-section { padding: 2rem 0 0; gap: 1.15rem; }
-    .route-heading h2 { font-size: clamp(1.4rem, 5.6vw, 1.75rem); }
-    .route-heading p { font-size: .9rem; }
-    .route-grid { grid-template-columns: 1fr; gap: .95rem; }
-    .plan-entry { padding: 2rem 0 0; }
-    .plan-entry__grid { grid-template-columns: 1fr; }
-    .home-hero h1 span { white-space: normal; }
-    .route-card { padding: 1.25rem 1.15rem; gap: .85rem; }
-    .route-card__main h3 { font-size: 1.2rem; }
-    .route-card__desc { font-size: .86rem; }
-    .route-card__btn { min-height: 2.7rem; font-size: .84rem; }
-
-    /* 4. SPEAKER SECTION MOBILE */
-    .identity-section { padding: 2rem 0 0; }
-    .identity-intro { grid-template-columns: 1fr; gap: .95rem; }
-    .identity-intro h2 { font-size: clamp(1.4rem, 5.6vw, 1.75rem); }
-    .identity-intro__lead { font-size: 1.05rem; }
-    .speaker-proof { grid-template-columns: 1fr; gap: 1.5rem; margin-top: 1.35rem; padding-top: 1.25rem; }
-    .speaker-trace__rail { left: .2rem; }
-    .speaker-record {
-      grid-template-columns: 1fr;
-      gap: .35rem;
-      padding: .65rem .85rem 1.15rem 1.2rem;
-    }
-    .speaker-record::before { left: -.05rem; margin-top: .2rem; }
-    .speaker-record__time { font-size: .68rem; }
-    .speaker-record__body h3 { font-size: 1.08rem; }
-    .speaker-record__body p { font-size: .86rem; line-height: 1.65; }
-    .speaker-media { position: static; min-height: 0; }
-    .speaker-media__frame { position: relative; opacity: 1; visibility: visible; transform: none !important; width: 100%; }
-    .speaker-media__frame[data-speaker-media='workshop'] { display: none; }
-    .speaker-media__frame img { height: auto; max-height: 13rem; aspect-ratio: 16 / 9; object-fit: cover; }
-    .threads-proof { padding: 1.15rem; gap: .65rem; }
-    .threads-proof__stat strong { font-size: 1.5rem; }
-    .threads-proof__cta { width: 100%; justify-content: center; text-align: center; }
-
-    /* 5. CABAI SECTION MOBILE */
-    .cabai-section {
-      grid-template-columns: 1fr;
-      gap: 1.35rem;
-      padding: 1.5rem 1.25rem;
-    }
-    .cabai-section__header h2 { font-size: clamp(1.35rem, 5.4vw, 1.65rem); }
-    .cabai-matrix { grid-template-columns: 1fr; gap: .85rem; margin-top: .5rem; }
-    .cabai-matrix-card { padding: 1.25rem 1.15rem; gap: .75rem; }
-
-    /* 6. NEWSLETTER MOBILE */
-    .newsletter-card { padding: 1.5rem 1.25rem; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .symptom-choice__surface { transition: none; }
-    .speaker-record, .speaker-record::before, .speaker-media__frame, .threads-proof__cta svg { transition: none; }
+  @media (max-width: 56rem) {
+    .hero, .doors, .fixes, .said, .take { grid-template-columns: minmax(0, 1fr); }
+    .hero__photos img { height: 58vw; }
+    .hero__photos img:last-child { height: 48vw; }
+    .hero .hero__facts { gap: .1rem 1.4rem; }
+    .fixes > img { min-height: 0; aspect-ratio: 1.45; }
+    .taught li { grid-template-columns: minmax(0, 1fr); padding: .8rem 1rem; }
+    .taught li span { text-align: left; }
+    .said img { order: -1; aspect-ratio: 1.5; }
+    .last > div { grid-template-columns: minmax(0, 1fr); }
+    .last .btn { grid-column: 1; grid-row: auto; justify-self: start; margin-top: .8rem; }
   }
 </style>

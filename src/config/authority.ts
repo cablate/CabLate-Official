@@ -255,29 +255,25 @@ export const serviceTracks = [
 
 export const primaryNavigationGroups = [
   {
-    label: '合作方式',
-    overviewHref: '/services/',
+    label: '找我合作',
     items: [
-      { label: '專案諮詢', railLabel: '60 分鐘，看清楚卡在哪', href: '/services/consulting/' },
-      { label: '企業合作', railLabel: '內訓、工作坊、導入', href: '/services/enterprise/' },
-      { label: '講師與內容', railLabel: '演講、共創、產品合作', href: '/services/partnerships/' },
+      { label: '企業內訓', href: '/services/enterprise/' },
+      { label: '講座與共創', href: '/services/partnerships/' },
+      { label: '專案諮詢', href: '/services/consulting/' },
     ],
   },
   {
-    label: '自己來',
+    label: '自己學',
     items: [
-      { label: '免費資源', railLabel: 'PDF，填 email 當場下載', href: '/resources/' },
-      { label: '免費健檢', railLabel: '五個問題找出 AI 卡在哪', href: '/expertise/' },
-      { label: '課程與手冊', railLabel: 'AgentSkill、Claude Code 手冊', href: '/courses/' },
-      { label: '文章', railLabel: '實際卡過的問題和判斷', href: '/articles/' },
-      { label: '電子報', railLabel: 'AI 實戰經驗與資源', href: '/newsletter/' },
+      { label: '課程與手冊', href: '/courses/' },
+      { label: '免費資源', href: '/resources/' },
+      { label: '文章', href: '/articles/' },
     ],
   },
   {
     label: '關於',
     items: [
-      { label: '作品與經歷', railLabel: '開源工具、手冊、講座', href: '/about/#public-output-title' },
-      { label: '關於 Cab', railLabel: '從工程師到 AI 講師', href: '/about/' },
+      { label: '關於 Cab', href: '/about/' },
     ],
   },
 ] as const;
