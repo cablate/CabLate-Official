@@ -6,6 +6,7 @@ import ProofStrip from '../../components/common/ProofStrip.astro';
 import QuoteBand from '../../components/common/QuoteBand.astro';
 import WhyDifferent from '../../components/common/WhyDifferent.astro';
 import { personEntity, teachingFormats, teachingTopics } from '../../config/authority';
+import { siteConfig } from '../../config/siteConfig';
 
 const cases = [
   {
@@ -97,9 +98,10 @@ const breadcrumbJsonLd = {
         <h1 class="display-heading"><span class="heading-phrase">團隊用 AI 做出來的東西，</span><span class="heading-phrase">要別人接得住。</span></h1>
         <p class="service-lead">上完課大家還是各做各的、做出來的東西沒人接得了，或試做只靠一兩個人撐。我會先看你們怎麼分工、資料在哪、誰來檢查，再決定要上課、改流程還是先試做一小段。</p>
         <div class="service-actions">
-          <a class="btn btn-primary" href="#enterprise-fit">看看適不適合 <ArrowRight size={18} aria-hidden="true" /></a>
-          <span>需求先聊，不收費。</span>
+          <a class="btn btn-primary" href={enterpriseApplicationHref} data-analytics-placement="enterprise_hero">填寫合作需求 <ArrowRight size={18} aria-hidden="true" /></a>
+          <a class="service-text-link" href="#enterprise-fit">先看適不適合</a>
         </div>
+        <p class="enterprise-hero-contact">先聊需求，不收費。也可以直接寄信到 <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a></p>
       </div>
       <figure class="service-detail-hero__visual service-detail-hero__visual--landscape">
         <img src="/images/photos/cablate-speaking-ai-meetup-april.webp" alt="Cab 在 AI 聚會中向參與者說明實作方法" width="2000" height="1333" loading="eager" fetchpriority="high" />

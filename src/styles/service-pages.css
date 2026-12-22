@@ -133,6 +133,27 @@
   color: var(--accent-text);
 }
 
+/* 手機：第一句 12 個字要放得進一行，不斷在「的／東西」 */
+@media (max-width: 560px) {
+  .paper-page > header.page-paper.service-enterprise-hero h1 {
+    font-size: clamp(1.35rem, 7vw, 1.85rem) !important;
+  }
+}
+
+.enterprise-hero-contact {
+  margin: 0.9rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  line-height: 1.75;
+}
+
+.enterprise-hero-contact a {
+  display: inline-block;
+  min-height: 1.6rem;
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
 .service-fine-print {
   margin: 0.85rem 0 0;
   color: var(--text-muted);
