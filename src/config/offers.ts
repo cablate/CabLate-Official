@@ -21,6 +21,7 @@ export interface Offer {
   points: string[];
   /** 來源或授權說明，沒有就省略 */
   source?: string;
+  /** 頁面上顯示的小封面：寬 360 的 webp（原圖留給 og.cover），首頁、資源中心、領取頁共用 */
   cover?: { src: string; width: number; height: number; alt: string };
   /** 連結預覽封面（/og/get/<slug>.png，1200×630）：膠囊字、一句解決什麼問題、底部行動句、檔案真封面（public/ 底下路徑） */
   og?: { badge: string; audience: string; footer: string; cover: string };
@@ -49,9 +50,9 @@ export const offers: Offer[] = [
     ],
     source: '由 Cab 整理 Lauren Tan 的公開演講、長文與開源專案，觀念全部出自她的公開內容，她沒有參與整理，也沒有替內容背書。',
     cover: {
-      src: '/images/gifts/lauren-tan-let-ai-work-cover.png',
-      width: 1167,
-      height: 1653,
+      src: '/images/gifts/lauren-tan-let-ai-work-thumb.webp',
+      width: 360,
+      height: 510,
       alt: '《讓 AI 值得放手》封面：一個錯誤的五種擋法，由強到弱排成五條',
     },
     og: {
@@ -84,9 +85,9 @@ export const offers: Offer[] = [
     ],
     source: '整理自 Cab 2026 年 12 月 20 日在台中 Claude 小聚的講座〈比提示詞更重要的事〉，含現場問答。',
     cover: {
-      src: '/images/gifts/beyond-prompts-ai-agent-cover.png',
-      width: 1167,
-      height: 1654,
+      src: '/images/gifts/beyond-prompts-ai-agent-thumb.webp',
+      width: 360,
+      height: 510,
       alt: '《比提示詞更重要的事》封面：人把文件交給機械手，機械手交回打勾的文件',
     },
     og: {

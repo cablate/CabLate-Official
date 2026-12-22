@@ -10,13 +10,6 @@ import { siteConfig, withCabAiAttribution } from '../config/siteConfig';
 import { audienceTypes, proofPoints, teachingSessions } from '../config/authority';
 import { offers } from '../config/offers';
 import { formatDate } from '../utils/format';
-import { existsSync } from 'node:fs';
-
-// 首頁用的小封面：public/images/gifts/<slug>-thumb.webp（寬 360）；還沒做小圖的資源先用原封面
-const freeOffers = offers.map((offer) => {
-  const thumb = `/images/gifts/${offer.slug}-thumb.webp`;
-  return { ...offer, thumb: existsSync(`public${thumb}`) ? thumb : offer.cover?.src };
-});
 
 const publishedArticles = (await getCollection('articles'))
   .filter((entry) => !entry.data.draft)
@@ -143,10 +136,10 @@ const threadsProof = proofPoints.find((point) => point.label.includes('Threads')
         <p>我把常教的做法整理成 PDF，填 email 就能當場下載。</p>
       </header>
       <ul class="free-band__list">
-        {freeOffers.map((offer) => (
+        {offers.map((offer) => (
           <li>
             <a class="free-item" href={`/get/${offer.slug}/`}>
-              {offer.thumb && <img class="free-item__cover" src={offer.thumb} alt="" width="360" height="510" loading="lazy" decoding="async" />}
+              {offer.cover && <img class="free-item__cover" src={offer.cover.src} alt="" width={offer.cover.width} height={offer.cover.height} loading="lazy" decoding="async" />}
               <span class="free-item__body">
                 <strong>{offer.name}</strong>
                 <span class="free-item__summary">{offer.summary}</span>
@@ -867,7 +860,7 @@ const threadsProof = proofPoints.find((point) => point.label.includes('Threads')
   .threads-proof__stat strong { color: var(--accent-text); font-family: var(--font-serif); font-size: 1.65rem; letter-spacing: -.025em; line-height: 1; }
   .threads-proof__stat span { color: var(--text-secondary); font-size: .8rem; }
   .threads-proof__content p { margin: 0 0 .65rem; color: var(--text-secondary); font-size: .88rem; line-height: 1.65; }
-  .threads-proof__cta { display: inline-flex; min-height: 2.5rem; align-items: center; gap: .45rem; width: fit-content; padding: .4rem 1.05rem; border-radius: var(--radius-sm); background: var(--btn-primary-bg); color: #fff; border: 1px solid var(--btn-primary-border); font-size: .82rem; font-weight: 600; text-decoration: none; box-shadow: var(--shadow-sm); transition: all var(--transition-fast); }
+  .threads-proof__cta { display: inline-flex; min-height: 2.5rem; align-items: center; gap: .45rem; width: fit-content; padding: .4rem 1.05rem; border-radius: var(--radius-sm); background: var(--btn-primary-bg); color: #fff; border: 1px solid var(--btn-primary-border); font-size: .82rem; font-weight: 600; text-decoration: none; box-shadow: var(--shadow-sm); transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast); }
   .threads-proof__cta:hover { background: var(--btn-primary-hover-bg); border-color: var(--accent); color: #fff; transform: translateY(-1px); box-shadow: var(--shadow-md); }
   .threads-proof__cta svg { transition: transform var(--transition-fast); }
   .threads-proof__cta:hover svg { transform: translateX(3px); }
