@@ -56,7 +56,7 @@ export const offers: Offer[] = [
       src: '/images/gifts/lauren-tan-let-ai-work-thumb.webp',
       width: 360,
       height: 510,
-      alt: '《讓 AI 值得放手》封面：保齡球道兩側立著護欄，紅球左右彈了兩次，仍朝球瓶前進',
+      alt: '《讓 AI 值得放手》封面：橘底，「錯」字一層層變少，右邊是 Lauren Tan 的公開頭像，下方大字寫著書名',
     },
     og: {
       badge: '免費',
