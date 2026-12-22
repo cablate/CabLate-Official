@@ -2,7 +2,7 @@
  * 訂閱禮（填 email 就當場拿到的檔案）的唯一設定。
  *
  * - 每一筆會產生一頁 /get/<slug>/，頁面用同一個訂閱框，送出後當場出現這筆的下載鈕。
- * - DEFAULT_OFFER_SLUG 決定全站其他訂閱框（文章結尾、資源中心、電子報頁、文章內嵌框）送出後給哪一份。
+ * - DEFAULT_OFFER_SLUG 決定全站其他訂閱框（文章結尾、電子報頁、文章內嵌框）送出後給哪一份。
  * - 換禮物或加新的（skill、zip……）：把檔案放進 public/downloads/gifts/，在這裡加一筆；
  *   放在 gifts/ 底下的檔案會自動帶 noindex（見 public/_headers），不會直接出現在搜尋結果。
  * - 文案正本在文章桌 出口/網站/資源中心/.回稿/，這裡只搬字。
@@ -16,6 +16,8 @@ export interface Offer {
   format: string;
   /** 一句話：它解決什麼問題 */
   summary: string;
+  /** 資源中心那一列用的一句話：適合誰 */
+  fit: string;
   points: string[];
   /** 來源或授權說明，沒有就省略 */
   source?: string;
@@ -39,6 +41,7 @@ export const offers: Offer[] = [
     name: '《讓 AI 值得放手：Lauren Tan 的方法》',
     format: '27 頁中文 PDF',
     summary: '從工作環境到成果驗收，搞懂怎麼讓 AI 很難做錯，以及怎麼判斷自己能不能放手。',
+    fit: '適合已經讓 AI 動手做事，卻還不敢放手的人。',
     points: [
       '一個錯誤由強到弱的五種擋法',
       '今天就能試的三件事，以及非程式工作的套用方式',
@@ -73,6 +76,7 @@ export const offers: Offer[] = [
     name: '《比提示詞更重要的事：AI Agent 的核心協作心法》',
     format: '26 頁中文 PDF',
     summary: '搞清楚哪些事該交給 AI、怎麼驗收，以及怎麼讓它下次不再犯同樣的錯。',
+    fit: '適合每天在用 AI，同樣的錯卻一直重來的人。',
     points: [
       '我的每日開工單與復盤報告做法，讓每次使用 AI 的經驗都能累積到下一次。',
       '透過大膽許願、程式碼減半、連結檢查與 Reels 剪輯案例，理解怎麼讓 AI 自己想做法。',
