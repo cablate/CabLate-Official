@@ -65,6 +65,10 @@
       }
       const url = new URL(link.href, window.location.origin);
       const placement = link.dataset.analyticsPlacement ?? 'unknown';
+      if (link.dataset.analyticsBook) {
+        window.cablateAnalytics?.track('book_buy_click', { book: link.dataset.analyticsBook, placement });
+        return;
+      }
       const applicationService = url.searchParams.get('service');
       const routeService = url.pathname.match(/^\/services\/(consulting|enterprise|partnerships)\/?$/)?.[1];
       if (applicationService && ['consulting', 'enterprise', 'partnerships'].includes(applicationService)) {

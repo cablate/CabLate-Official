@@ -1,0 +1,11 @@
+---
+/** 圖卡大標：「／」換行，【 】裡的字變紅，〔 〕裡的字加紅底。整行都是紅字又不超過五個字，就放大。文案寫在 src/config/bookPages.ts。 */
+interface Props { text: string; as?: 'h1' | 'h2'; id?: string }
+const { text, as: Tag = 'h2', id } = Astro.props;
+const lines = text.split('／').map((line) => ({
+  loud: /^【.{1,5}】$/.test(line),
+  parts: line.split(/(【.+?】|〔.+?〕)/).filter(Boolean).map((part) => ({ text: part.replace(/[【】〔〕]/g, ''), hot: part.startsWith('【'), box: part.startsWith('〔') })),
+}));
+---
+
+<Tag id={id} class="big"><slot />{lines.map((line) => <span class:list={[line.loud && 'loud']}>{line.parts.map((part) => part.hot ? <em>{part.text}</em> : part.box ? <b>{part.text}</b> : part.text)}</span>)}</Tag>

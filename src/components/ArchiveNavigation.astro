@@ -1,9 +1,11 @@
 ---
 import { primaryNavigationGroups } from '../config/authority';
+import { booksHref } from '../config/books';
 import { Menu, Moon, Sun, X } from '@lucide/astro';
 
 const currentPath = Astro.url.pathname;
-const isCurrent = (href: string) => currentPath === href;
+// 單本書的頁面沒有自己的選單項目，停在「電子書」
+const isCurrent = (href: string) => currentPath === href || (href === booksHref && currentPath.startsWith('/books/'));
 ---
 
 <header class="site-header">

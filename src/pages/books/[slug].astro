@@ -1,0 +1,226 @@
+---
+/**
+ * 一本書一頁，一屏一張圖卡，順序照買家心裡的問題走：
+ * 這是什麼、多少錢 → 在講我嗎 → 差在哪 → 我會變怎樣 → 裡面長怎樣 → 有哪些內容 → 寫得好不好 → 帶走什麼 → 寫給我的嗎 → 買哪個 → 還擔心什麼 → 你是誰。
+ * 文案在 src/config/bookPages.ts，價格、目錄、購買連結在 src/config/books.ts。
+ * 第一屏和手機底部直接買；中間和最後的按鈕帶到 #buy 那段看價格。
+ */
+import { ArrowRight } from '@lucide/astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BigLine from '../../components/BigLine.astro';
+import BookPrice from '../../components/BookPrice.astro';
+import BuyOptions from '../../components/BuyOptions.astro';
+import Phrase from '../../components/Phrase.astro';
+import '../../styles/books.css';
+import { siteConfig, withCabAiAttribution } from '../../config/siteConfig';
+import { personEntity } from '../../config/authority';
+import { booksHref, bundle, formatDay, formatPrice, onSale } from '../../config/books';
+import { bookFaq, bookPages, faqLine, offerLine, samplePosts, twoWays } from '../../config/bookPages';
+
+export const getStaticPaths = () => onSale.map((book) => ({ params: { slug: book.slug }, props: { book } }));
+
+const { book } = Astro.props;
+const page = bookPages[book.slug];
+const url = `https://cablate.com/books/${book.slug}/`;
+const plain = book.title.replace(/[《》]/g, '');
+const faq = bookFaq.filter((item) => !item.only || item.only === book.slug);
+const phone = book.slug === 'ai-handoff' ? 'phone-a' : 'phone-b';
+const chapter = (number: number) => book.questions[number - 1];
+const solo = onSale.length === 1;
+const buyHref = (placement: string) => withCabAiAttribution(book.buyUrl, `books_${book.slug}_${placement}`);
+const buyText = book.preorder ? '預購這本書' : '買這本書';
+
+const graph = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': ['Product', 'Book'],
+      '@id': url,
+      name: plain,
+      url,
+      description: book.summary,
+      image: `https://cablate.com${book.cover.src}`,
+      author: personEntity,
+      bookFormat: 'https://schema.org/EBook',
+      inLanguage: 'zh-Hant',
+      datePublished: book.published,
+      offers: { '@type': 'Offer', price: book.price, priceCurrency: 'TWD', ...(book.until && { priceValidUntil: book.until }), availability: `https://schema.org/${book.preorder ? 'PreOrder' : 'InStock'}`, url: book.buyUrl },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [['首頁', 'https://cablate.com/'], ...(solo ? [] : [['電子書', 'https://cablate.com/books/']]), [plain, url]]
+        .map(([name, item], index) => ({ '@type': 'ListItem', position: index + 1, name, item })),
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={`${book.title}電子書｜CabLate`}
+  description={page.description}
+  image={`/og/books/${book.slug}.jpg`}
+  imageAlt={page.hero.photo.alt}
+  imageWidth={1200}
+  imageHeight={630}
+  faq={faq}
+>
+  <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(graph)} />
+
+  <article class="sheets">
+    <header class:list={['sheet', 'hero', book.slug === 'threads-after-posting' && 'hero--night sheet--ink']} data-book-opening>
+      <div class="hero__text">
+        <BigLine as="h1" text={page.hero.line}><small class="hero__book">{book.preorder && <b class="tag">預購中</b>}<span>{book.title}</span><span>PDF 電子書</span></small></BigLine>
+        <p class="sheet__sub">{page.hero.sub}</p>
+        <BookPrice book={book} />
+        <div class="hero__go">
+          <a class="buy buy--big" href={buyHref('book_top')} target="_blank" rel="noopener" data-analytics-book={book.slug} data-analytics-placement="book_top">{buyText} <ArrowRight size={28} strokeWidth={3} aria-hidden="true" /></a>
+          {!solo && <a class="buy buy--line" href={withCabAiAttribution(bundle.buyUrl, 'books_bundle_book_top')} target="_blank" rel="noopener" data-analytics-book="bundle" data-analytics-placement="book_top">兩本一起 {formatPrice(bundle.price)}</a>}
+          <p class="buy__note">{book.delivery}，收到後 7 天內可以退款</p>
+          {solo && <a class="hero__more" href="#contents">先看每一章寫什麼</a>}
+        </div>
+      </div>
+      <img class="hero__photo" src={page.hero.photo.src} alt={page.hero.photo.alt} width={page.hero.photo.width} height={page.hero.photo.height} fetchpriority="high" />
+    </header>
+    <p class="bar"><Phrase text={page.hero.proof} /></p>
+
+    <section class="sheet" aria-labelledby="worry">
+      <div class="sheet__head"><BigLine id="worry" text={page.worry.line} /></div>
+      <ul class="scenes scenes--talk">{page.worry.scenes.map((scene) => <li><p><Phrase text={scene.text} /></p><img src={scene.src} alt={scene.alt} width="760" height="760" loading="lazy" decoding="async" /></li>)}</ul>
+      <p class="bar">{page.worry.bar}</p>
+    </section>
+
+    <section class="sheet sheet--mist" aria-labelledby="contrast">
+      <div class="sheet__head">
+        <BigLine id="contrast" text={page.contrast.line} />
+        <p class="sheet__sub">{page.contrast.sub}</p>
+      </div>
+      {book.slug === 'ai-handoff' ? (
+        <ul class="versus">
+          {twoWays.map((way) => (
+            <li>
+              <h3>{way.name}</h3>
+              <img class="versus__art" src={way.src} alt={way.alt} width="760" height="760" loading="lazy" decoding="async" />
+              <ol>{way.steps.map((step) => <li>{step}</li>)}</ol>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <ul class="posts">
+          {samplePosts.map((post) => (
+            <li>
+              <p class="posts__who"><img src="/images/cablate-author-avatar.webp" alt="" width="44" height="44" loading="lazy" decoding="async" /><strong>cab_late</strong><time datetime={post.date}>{post.date}</time></p>
+              <div class="posts__text">{post.lines.map((line) => <p>{line}</p>)}</div>
+              <dl aria-label={post.name}>
+                <div data-hot={post.hot === 'views' || undefined}><dt>次觀看</dt><dd>{post.views}</dd></div>
+                <div data-hot={post.hot === 'shares' || undefined}><dt>次分享</dt><dd>{post.shares}</dd></div>
+              </dl>
+              <a href={post.url} target="_blank" rel="noopener" aria-label={`到 Threads 看 ${post.date} 這篇`}>到 Threads 看這篇</a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+
+    <section class="sheet" aria-labelledby="change">
+      <div class="sheet__head"><BigLine id="change" text={page.change.line} /></div>
+      <div class="change">
+        <img src={page.change.scene.src} alt={page.change.scene.alt} width="760" height="760" loading="lazy" decoding="async" />
+        <ul>{page.change.rows.map(([before, after]) => <li><s>{before}</s><strong><Phrase text={after} /></strong></li>)}</ul>
+      </div>
+      <p class="bar">{page.change.bar}</p>
+    </section>
+
+    <section class="sheet inside" aria-labelledby="inside">
+      <div class="sheet__head">
+        <BigLine id="inside" text={page.inside.line} />
+        <p class="sheet__sub">{page.inside.sub}</p>
+      </div>
+      <figure class="inside__photo">
+        <img src={page.inside.photo.src} alt={page.inside.photo.alt} width={page.inside.photo.width} height={page.inside.photo.height} loading="lazy" decoding="async" />
+        <ul class="inside__notes">{page.inside.notes.map((note) => <li>{note}</li>)}</ul>
+      </figure>
+      <div class="inside__go">
+        <a class="buy buy--big" href="#buy">{page.buy} <ArrowRight size={28} strokeWidth={3} aria-hidden="true" /></a>
+      </div>
+    </section>
+
+    <section class="sheet sheet--ink toc" id="contents" aria-labelledby="toc">
+      <div class="sheet__head">
+        <BigLine id="toc" text={page.toc.line} />
+        <p class="sheet__sub">{page.toc.sub}</p>
+      </div>
+      {page.toc.parts.map((part) => (
+        <Fragment>
+          {part.name && <h3 class="toc__part">{part.name}</h3>}
+          <ul class="toc__list">{part.chapters.map((number) => <li><b>{number}</b><div><strong><Phrase text={chapter(number).ask} /></strong><p>{chapter(number).answer}</p></div></li>)}</ul>
+        </Fragment>
+      ))}
+    </section>
+
+    <section class="sheet half said" aria-labelledby="quotes">
+      <img class="half__photo" src={page.quotes.photo.src} alt={page.quotes.photo.alt} width={page.quotes.photo.width} height={page.quotes.photo.height} loading="lazy" decoding="async" />
+      <div class="half__text">
+        <BigLine id="quotes" text={page.quotes.line} />
+        <ul class="lines">{page.quotes.items.map((item) => <li><mark>{item.text}</mark><small>{item.from}</small></li>)}</ul>
+      </div>
+    </section>
+
+    <section class="sheet sheet--red half take" aria-labelledby="take">
+      <div class="half__text">
+        <BigLine id="take" text={page.take.line} />
+        <p class="sheet__sub">{page.take.sub}</p>
+      </div>
+      <img class="half__photo" src={page.take.photo.src} alt={page.take.photo.alt} width={page.take.photo.width} height={page.take.photo.height} loading="lazy" decoding="async" />
+    </section>
+
+    <section class="sheet" aria-labelledby="whom">
+      <div class="sheet__head"><BigLine id="whom" text={page.whom.line} /></div>
+      <ul class="scenes scenes--who">{page.whom.scenes.map((scene) => <li><img src={scene.src} alt={scene.alt} width="760" height="760" loading="lazy" decoding="async" /><p><Phrase text={scene.text} /></p></li>)}</ul>
+      <p class="bar bar--quiet"><Phrase text={page.whom.skip} /></p>
+    </section>
+
+    <section class="sheet sheet--red offer" id="buy" aria-labelledby="offer">
+      <div class="sheet__head"><BigLine id="offer" text={solo ? offerLine.solo : offerLine.both} /></div>
+      <BuyOptions placement="book_offer" current={book.slug} />
+    </section>
+
+    <section class="sheet half" aria-labelledby="faq">
+      <img class="half__photo" src={`/images/books/sheet/${phone}.webp`} alt="一隻手拿著手機，螢幕上是書的內頁" width="1000" height="1000" loading="lazy" decoding="async" />
+      <div class="half__text ask">
+        <BigLine id="faq" text={faqLine} />
+        {faq.map((item, index) => <details open={index === 0}><summary>{item.question}</summary><p>{item.answer}</p></details>)}
+        <details><summary>還有別的問題？</summary><p>寫信到 <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>。</p></details>
+      </div>
+    </section>
+
+    <section class="sheet sheet--ink half writer" aria-labelledby="writer">
+      <div class="half__text">
+        <BigLine id="writer" text={page.writer.line} />
+        {page.writer.body.map((line) => <p>{line}</p>)}
+        <a class="buy buy--big" href="#buy">{page.buy} <ArrowRight size={28} strokeWidth={3} aria-hidden="true" /></a>
+        <a class="writer__more" href="/about/">我是 Cab，多認識我一點</a>
+      </div>
+      <img class="half__photo writer__photo" src="/images/photos/taichung-reminders-bright.webp" width="1500" height="1000" loading="lazy" decoding="async" alt="Cab 站在投影幕旁，講他怎麼把提醒留給 AI" />
+    </section>
+  </article>
+
+  <div class="buybar" data-buybar>
+    <p>{formatPrice(book.price)}{book.list && <s>{formatPrice(book.list)}</s>}{book.until && <small>到 {formatDay(book.until)}</small>}</p>
+    <a href={buyHref('book_bar')} target="_blank" rel="noopener" data-analytics-book={book.slug} data-analytics-placement="book_bar">{buyText}</a>
+  </div>
+</BaseLayout>
+
+<script>
+  // 第一屏的購買鈕滑出畫面後，手機底部才出現購買列；走到選方案那段就收起來，不重複擋。
+  document.addEventListener('astro:page-load', () => {
+    const bar = document.querySelector<HTMLElement>('[data-buybar]');
+    const spots = ['[data-book-opening]', '#buy'].map((selector) => document.querySelector(selector)).filter((spot) => spot !== null);
+    if (!bar || !spots.length) return;
+    const visible = new Set<Element>(spots);
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) entry.isIntersecting ? visible.add(entry.target) : visible.delete(entry.target);
+      bar.toggleAttribute('data-show', visible.size === 0);
+    });
+    for (const spot of spots) observer.observe(spot);
+  });
+</script>

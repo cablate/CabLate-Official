@@ -4,14 +4,17 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { ArrowRight } from '@lucide/astro';
 import { siteConfig, withCabAiAttribution } from '../../config/siteConfig';
 import { getServiceApplicationHref } from '../../config/serviceApplication';
+import { books, formatDay, formatPrice } from '../../config/books';
 import '../../styles/page.css';
 
+const posting = books[1];
 const enterpriseHref = getServiceApplicationHref('enterprise', 'courses_team');
 
 // 價格、章數、購買人數與評價以 CabAI 商品頁為準（2026-12-22 核對）。
 const learning = [
   { when: 'AI 一直做錯，不知道從哪裡查起', title: '免費 AI 工作流健檢', body: '拿一件最近 AI 做壞的事，照五個問題找出先改哪裡。', price: '免費', href: '/expertise/', cta: '開始健檢' },
   { when: '想花一兩個小時學會一個新做法', title: '講座與工作坊', body: '看我現場怎麼做，再跟著示範或練習，知道能用在哪些工作上。', price: '看各場公告', href: 'https://tbr.digital/claude', cta: '看近期場次' },
+  { when: '在脆上發了文，卻不知道下一篇要寫什麼', title: `電子書${posting.title}`, body: `一年半、1,000 多篇脆文整理成十六章，從找題目寫到有人來找你合作。${posting.list && posting.until ? `預購價到 ${formatDay(posting.until)}，之後 ${formatPrice(posting.list)}。` : ''}`, price: `${posting.preorder ? '預購 ' : ''}${formatPrice(posting.price)}`, href: '/books/threads-after-posting/', cta: '看書裡寫什麼' },
   { when: '寫了 Skill，AI 還是每次都要重教', title: 'AgentSkill：讓 AI 成為你的協作者', body: '把你平常怎麼做事、怎麼判斷對錯寫進 Skill，做對過的事下次還能做對。200 多人買過，評價 4.6 / 5。', price: 'NT$1,500', href: withCabAiAttribution(siteConfig.cabAi.agentSkillUrl, 'courses_agentskill'), cta: '看課程，可免費試看' },
   { when: '每天都用 Claude Code，卻常被設定、記憶或額度卡住', title: 'Claude Code 深度工程手冊', body: '18 章、46 堂。從 CLAUDE.md、Memory、Skill 到 Hook、Harness，遇到問題就能翻來查。', price: 'NT$5,999', href: withCabAiAttribution(siteConfig.cabAi.handbookUrl, 'courses_handbook'), cta: '看手冊，可免費試看' },
 ];

@@ -1,0 +1,67 @@
+---
+/**
+ * 購買那一段。只賣一本時是一張大卡；兩本都賣時是合購大張、兩本單買各一張。
+ * 價格、交書時間、購買連結在 src/config/books.ts。
+ */
+import { ArrowRight } from '@lucide/astro';
+import BookPrice from './BookPrice.astro';
+import Phrase from './Phrase.astro';
+import { withCabAiAttribution } from '../config/siteConfig';
+import { bundle, formatPrice, onSale, saved, separately } from '../config/books';
+import { bookPages, shelf, soloLine } from '../config/bookPages';
+
+interface Props {
+  /** 記在成效報表裡的位置 */
+  placement: string;
+  /** 正在看的那一本，就不用再放「看這本在寫什麼」 */
+  current?: string;
+}
+const { placement, current } = Astro.props;
+// 總頁的大標是 h1，這裡就接 h2；單本頁上面已經有一個 h2
+const Name = current ? 'h3' : 'h2';
+const solo = onSale.length === 1 ? onSale[0] : null;
+---
+
+{solo ? (
+  <div class="option option--solo">
+    <img class="option__photo" src={bookPages[solo.slug].hero.photo.src} alt={bookPages[solo.slug].hero.photo.alt} width={bookPages[solo.slug].hero.photo.width} height={bookPages[solo.slug].hero.photo.height} loading="lazy" decoding="async" />
+    <div class="option__text">
+      <Name class="option__name">{solo.title}</Name>
+      <p class="option__for"><Phrase text={soloLine[solo.slug]} /></p>
+      <BookPrice book={solo} />
+      <a class="buy buy--big" href={withCabAiAttribution(solo.buyUrl, `books_${solo.slug}_${placement}`)} target="_blank" rel="noopener" data-analytics-book={solo.slug} data-analytics-placement={placement}>{solo.preorder ? '預購這本書' : '買這本書'} <ArrowRight size={28} strokeWidth={3} aria-hidden="true" /></a>
+      <ul class="option__facts">
+        <li>{solo.delivery}，用付款後拿到的連結下載</li>
+        <li>PDF 檔，手機、平板、電腦都能看</li>
+        <li>收到書之後 7 天內可以退款</li>
+      </ul>
+    </div>
+  </div>
+) : (
+  <ul class="options">
+    <li class="option option--both">
+      <img class="option__pair" src="/images/books/sheet/pair.webp" alt="兩本電子書並排立在紅色背景前" width="1700" height="1012" />
+      <div class="option__text">
+        <p class="burst">現省<b>NT${saved}</b></p>
+        <Name class="option__name">兩本一起買</Name>
+        <p class="price"><s>{formatPrice(separately)}</s><span><small>NT$</small>{bundle.price.toLocaleString('en-US')}</span></p>
+        {bundle.after && <p class="option__when">早鳥價到 {bundle.until}，之後 {formatPrice(bundle.after)}</p>}
+        <a class="buy buy--big" href={withCabAiAttribution(bundle.buyUrl, `books_bundle_${placement}`)} target="_blank" rel="noopener" data-analytics-book="bundle" data-analytics-placement={placement}>兩本一起帶走 <ArrowRight size={28} strokeWidth={3} aria-hidden="true" /></a>
+        <p class="buy__note">{bundle.delivery}</p>
+      </div>
+    </li>
+    {onSale.map((book) => (
+      <li class="option option--one">
+        <img class="option__cover" src={book.cover.src} alt={book.cover.alt} width="720" height="1019" />
+        <div class="option__text">
+          <Name class="option__name">{book.title}</Name>
+          <p class="option__for"><Phrase text={shelf.picks[book.slug]} /></p>
+          <BookPrice book={book} />
+          <a class="buy buy--ink" href={withCabAiAttribution(book.buyUrl, `books_${book.slug}_${placement}`)} target="_blank" rel="noopener" data-analytics-book={book.slug} data-analytics-placement={placement} aria-label={`只買這一本，${book.title}`}>只買這一本 <ArrowRight size={22} strokeWidth={3} aria-hidden="true" /></a>
+          <p class="buy__note">{book.delivery}</p>
+          {current !== book.slug && <a class="option__more" href={`/books/${book.slug}/`} aria-label={`看這本在寫什麼，${book.title}`}>看這本在寫什麼</a>}
+        </div>
+      </li>
+    ))}
+  </ul>
+)}

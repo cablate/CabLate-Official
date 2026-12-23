@@ -1,0 +1,287 @@
+/* 電子書的圖卡頁：總頁與兩本單獨頁共用。
+   一屏一張圖卡，只用黑、白、朱紅（跟書封同一套），不跟著深色模式變色，跟印好的海報一樣。 */
+
+@font-face {
+  font-family: 'CabLate Black';
+  src: url('/fonts/cablate-black-900.woff2') format('woff2');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+.sheets {
+  --ink: #111;
+  --paper: #fff;
+  --red: #d0301f;
+  --mist: #ececec;
+  --soft: #4c4c4c;
+  --pad: clamp(1.5rem, 5vw, 4rem);
+  --font-black: 'CabLate Black', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  color-scheme: light;
+  width: min(100%, 76rem);
+  margin-inline: auto;
+  color: var(--ink);
+  font-size: 1.12rem;
+  line-height: 1.7;
+}
+.sheets :where(h1, h2, h3, p, ul, ol, figure, dl, dd, blockquote) { margin: 0; padding: 0; }
+.sheets :where(ul, ol) { list-style: none; }
+.sheets :where(img) { display: block; max-width: 100%; height: auto; }
+.sheets :where(h2, h3, strong) { color: inherit; }
+.sheets a:where(:not(.buy)) { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .3em; }
+.sheets :where(a:focus-visible, summary:focus-visible) { outline: 3px solid currentcolor; outline-offset: 3px; }
+.phrase { word-break: keep-all; overflow-wrap: anywhere; }
+.phrase__long { word-break: normal; }
+.sheets :where(strong, p, h2):has(> .phrase) { text-wrap: balance; }
+
+.sheet { position: relative; overflow: hidden; background: var(--paper); }
+.sheet--ink { background: var(--ink); color: #fff; }
+.sheet--red { background: var(--red); color: #fff; }
+.sheet--mist { background: var(--mist); }
+.sheet__head { padding: clamp(3rem, 7vw, 5.5rem) var(--pad) 0; }
+.sheet__sub { margin-top: 1.1rem !important; max-width: 34rem; font-size: clamp(1.12rem, 1.7vw, 1.35rem); font-weight: 700; line-height: 1.65; text-wrap: pretty; }
+
+/* 大標 */
+.big { color: inherit; font-family: var(--font-black); font-size: clamp(2.2rem, 10.4vw, 5.2rem); font-weight: 900; letter-spacing: -.035em; line-height: 1.17; }
+.big > span { display: block; }
+.big .loud { font-size: 1.4em; line-height: 1.12; }
+.half .big .loud { font-size: 1.1em; }
+.big em { color: var(--red); font-style: normal; }
+.big b { display: inline-block; margin-left: .1em; padding: .02em .16em .08em; background: var(--red); color: #fff; font-weight: 900; line-height: 1.14; }
+.sheet--ink .big em { color: #ff5b45; }
+.sheet--red .big em { color: var(--ink); }
+
+/* 收尾那一條 */
+.bar { padding: 1.05rem var(--pad) 1.15rem; background: var(--ink); color: #fff; font-family: var(--font-black); font-size: clamp(1.2rem, 2.5vw, 1.75rem); font-weight: 900; letter-spacing: -.01em; line-height: 1.45; text-align: center; text-wrap: balance; }
+
+/* 購買鈕 */
+.buy { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 3.75rem; padding: .7rem 2rem .75rem; border-radius: 999px; background: var(--red); color: #fff; font-family: var(--font-black); font-size: 1.3rem; font-weight: 900; line-height: 1.3; text-align: center; text-decoration: none; white-space: nowrap; transition: background-color 150ms ease; }
+.buy:hover { background: #a92214; color: #fff; }
+.buy--ink { background: var(--ink); }
+.buy--ink:hover { background: #3a3a3a; }
+.buy--line { background: transparent; color: inherit; box-shadow: inset 0 0 0 2px currentcolor; }
+.buy--line:hover { background: #fff; color: var(--ink); }
+.buy--big { min-height: 5rem; padding-inline: 2.4rem; box-shadow: 0 .45rem 0 #7f170b; font-size: clamp(1.45rem, 2.3vw, 1.75rem); }
+.buy--big:active { box-shadow: none; transform: translateY(.45rem); }
+.buy__note { font-size: 1rem; font-weight: 700; line-height: 1.5; text-wrap: balance; }
+
+.price { font-family: var(--font-black); font-size: clamp(3rem, 6vw, 4.4rem); font-weight: 900; letter-spacing: -.04em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.price small { font-size: .46em; letter-spacing: 0; }
+.price + p { margin-top: .35rem; font-weight: 700; }
+/* 現在的價錢旁邊一定跟著劃線的原價和截止日 */
+.deal .price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .9rem; margin-top: .3rem; }
+.deal .price s { font-family: var(--font-sans); font-size: clamp(1.25rem, 2vw, 1.6rem); font-weight: 700; letter-spacing: 0; text-decoration-color: var(--red); text-decoration-thickness: 3px; }
+.deal__label { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; font-family: var(--font-black); font-size: 1.35rem; font-weight: 900; line-height: 1.35; }
+.deal__label b { padding: .12rem .7rem .2rem; border-radius: 999px; background: #ffd84a; color: var(--ink); font-size: 1.12rem; font-weight: 900; }
+.deal__until { font-size: 1.08rem; }
+.big .tag { margin: 0 .7rem 0 0; padding: .16rem .7rem .22rem; font-family: var(--font-black); line-height: 1.35; }
+
+/* 1 主視覺 */
+.hero { display: grid; min-height: min(46rem, 88svh); background: #e9e9ea; }
+.hero--night { background: #060606; color: #fff; }
+.hero__text { position: relative; z-index: 1; align-self: center; padding: clamp(2rem, 4vw, 3.5rem) var(--pad); }
+.hero__book { display: block; margin-bottom: 1rem; font-family: var(--font-sans); font-size: 1.05rem; font-weight: 700; letter-spacing: 0; line-height: 1.5; }
+.hero__book span { display: inline-block; }
+.hero .sheet__sub { max-width: 25rem; text-wrap: balance; }
+@media (min-width: 56.01rem) {
+  .hero .big { font-size: clamp(2.5rem, 4.5vw, 3.9rem); }
+}
+.hero .deal { margin-top: 1.5rem; }
+.hero__go { display: grid; justify-items: stretch; width: min(100%, 24rem); gap: .9rem; margin-top: 1.2rem; }
+.hero__go .buy__note { margin-top: .3rem; text-align: center; }
+.hero__more { justify-self: center; display: inline-flex; align-items: center; min-height: 2.75rem; color: inherit; font-weight: 700; }
+.hero__photo { position: absolute; inset: 0 -3% 0 auto; width: 57%; height: 100%; object-fit: cover; -webkit-mask-image: linear-gradient(to right, transparent, #000 20%); mask-image: linear-gradient(to right, transparent, #000 20%); }
+
+/* 2 你是不是也這樣／9 寫給這三種人 */
+.scenes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2.6vw, 2.2rem); padding: clamp(2rem, 4vw, 3.2rem) var(--pad) clamp(2.2rem, 4vw, 3.4rem); }
+.scenes > li { display: flex; flex-direction: column; }
+.scenes img { width: 100%; }
+.scenes--talk p { position: relative; display: grid; place-content: center; min-height: 7rem; margin-bottom: 1.8rem; padding: .9rem 1.1rem 1rem; border: 4px solid var(--ink); border-radius: 1.7rem; background: #fff; font-family: var(--font-black); font-size: clamp(1.25rem, 2vw, 1.55rem); font-weight: 900; line-height: 1.4; text-align: center; text-wrap: balance; }
+.scenes--talk p::after { content: ''; position: absolute; bottom: -15px; left: 50%; width: 22px; height: 22px; border: solid var(--ink); border-width: 0 4px 4px 0; background: #fff; transform: rotate(45deg) skew(8deg, 8deg); }
+.scenes--talk > li:nth-child(2) { margin-top: 2.6rem; }
+.scenes--who p { margin-top: 1.1rem; padding-top: 1rem; border-top: 4px solid var(--ink); font-family: var(--font-black); font-size: clamp(1.25rem, 2vw, 1.55rem); font-weight: 900; line-height: 1.45; text-wrap: balance; }
+.bar--quiet { font-family: var(--font-sans); font-size: 1.08rem; font-weight: 700; }
+
+/* 3 左右對照 */
+.versus { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: clamp(2rem, 4vw, 3rem); }
+.versus > li { display: flex; flex-direction: column; background: #fff; }
+.versus > li:first-child { background: #d9d9d9; }
+.versus h3 { padding: .8rem var(--pad) .9rem; background: var(--ink); color: #fff; font-family: var(--font-black); font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 900; line-height: 1.35; }
+.versus > li:last-child h3 { background: var(--red); }
+.versus__art { width: min(100%, 27rem); margin: 1.6rem auto 0; padding-inline: 1.2rem; }
+.versus > li:first-child .versus__art { mix-blend-mode: multiply; }
+.versus ol { display: grid; gap: .5rem; padding: 1.4rem var(--pad) 2.4rem; counter-reset: s; }
+.versus ol li { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); align-items: baseline; font-family: var(--font-black); font-size: clamp(1.25rem, 2.2vw, 1.6rem); font-weight: 900; line-height: 1.45; counter-increment: s; }
+.versus ol li::before { content: counter(s); color: var(--soft); }
+.versus > li:last-child ol li::before { color: var(--red); }
+
+.posts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 2.4vw, 2rem); padding: clamp(2rem, 4vw, 3rem) var(--pad) clamp(2.6rem, 5vw, 4.2rem); }
+.posts > li { display: flex; flex-direction: column; padding: clamp(1.3rem, 2.8vw, 2.2rem); border-radius: 1.4rem; background: #fff; }
+.posts__who { display: flex; align-items: center; gap: .65rem; }
+.posts__who img { border-radius: 50%; }
+.posts__who time { color: var(--soft); font-size: .98rem; }
+.posts__text { display: grid; gap: .6rem; margin: 1rem 0 1.4rem; }
+.posts dl { display: grid; gap: .1rem; margin-top: auto; padding-top: 1.2rem; border-top: 3px solid var(--ink); font-variant-numeric: tabular-nums; }
+.posts dl > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .7rem; }
+.posts dl > div[data-hot] { order: -1; }
+.posts dd { font-family: var(--font-black); font-size: 1.6rem; font-weight: 900; line-height: 1.3; }
+.posts dt { order: 1; font-weight: 700; white-space: nowrap; }
+.posts [data-hot] dd { color: var(--red); font-size: clamp(3.3rem, 6.4vw, 5rem); letter-spacing: -.05em; line-height: 1.05; }
+.posts [data-hot] dt { font-family: var(--font-black); font-size: 1.4rem; font-weight: 900; }
+.posts a { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: .5rem; color: var(--ink); font-weight: 700; text-underline-offset: .3em; }
+
+/* 4 讀完會變怎樣 */
+.change { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); margin-top: clamp(1.6rem, 3vw, 2.4rem); }
+.change > img { width: min(100%, 30rem); margin: auto auto 0; padding-inline: 1.4rem; }
+.change ul { display: grid; background: var(--red); color: #fff; }
+.change li { display: grid; align-content: center; padding: 1.7rem clamp(1.5rem, 3.4vw, 2.8rem); }
+.change li + li { border-top: 3px solid #fff; }
+.change s { justify-self: start; font-size: 1.18rem; font-weight: 700; line-height: 1.6; text-decoration-thickness: 1.5px; }
+.change strong { margin-top: .3rem; font-family: var(--font-black); font-size: clamp(1.45rem, 2.7vw, 2.1rem); font-weight: 900; line-height: 1.35; text-wrap: balance; }
+
+/* 5 翻開內頁 */
+.inside { background: #f1f1f1; }
+.inside__photo { position: relative; margin-top: .6rem !important; }
+.inside__photo > img { width: 100%; -webkit-mask-image: linear-gradient(transparent, #000 16%); mask-image: linear-gradient(transparent, #000 16%); }
+.inside__notes li { position: absolute; padding: .45rem 1.05rem .55rem; border-radius: 999px; background: var(--red); color: #fff; font-family: var(--font-black); font-size: 1.12rem; font-weight: 900; line-height: 1.4; }
+.inside__notes li::after { content: ''; position: absolute; top: 100%; left: 50%; width: 3px; height: var(--drop); background: var(--red); }
+.inside__notes li:nth-child(1) { --drop: 5.6rem; top: 1%; left: 41%; }
+.inside__notes li:nth-child(2) { --drop: 6rem; top: 6%; right: 3%; }
+.inside__notes li:nth-child(3) { --drop: 4rem; top: 41%; left: 5%; }
+.inside__go { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: 1.8rem var(--pad) 2.4rem; background: #fff; }
+
+/* 6 目錄 */
+.toc { padding-bottom: clamp(3rem, 6vw, 5rem); }
+.toc__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(1.6rem, 4vw, 3.6rem); padding: clamp(1.8rem, 3.6vw, 2.8rem) var(--pad) 0; }
+.toc__list li { display: grid; grid-template-columns: 4.4rem minmax(0, 1fr); align-items: start; padding: 1.15rem 0 1.25rem; border-top: 2px solid #4a4a4a; }
+.toc__list b { color: #ff5b45; font-family: var(--font-black); font-size: 2.9rem; font-weight: 900; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
+.toc__list strong { display: block; font-family: var(--font-black); font-size: clamp(1.2rem, 1.9vw, 1.42rem); font-weight: 900; line-height: 1.45; text-wrap: balance; }
+.toc__list p { margin-top: .3rem; color: #c9c9c9; font-size: 1rem; line-height: 1.65; }
+.toc__part { margin: clamp(1.8rem, 3.6vw, 2.8rem) var(--pad) 0 !important; padding: .5rem 1.1rem .6rem !important; background: var(--red); font-family: var(--font-black); font-size: clamp(1.25rem, 2.2vw, 1.6rem); font-weight: 900; line-height: 1.45; }
+.toc__part + .toc__list { padding-top: .4rem; }
+.toc__part + .toc__list li:nth-child(-n + 2) { border-top: 0; }
+
+/* 7 書裡的幾句話／8 帶得走的東西：一半照片一半字 */
+.half { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.half__photo { width: 100%; height: 100% !important; min-height: 100%; object-fit: cover; }
+.half__text { display: grid; align-content: center; padding: clamp(2.6rem, 5vw, 4.4rem) clamp(1.5rem, 3.6vw, 3.4rem); }
+.half .big { font-size: clamp(2.3rem, 10.4vw, 3.6rem); }
+.half .buy { justify-self: start; margin-top: 1.8rem; }
+.take .big { font-size: clamp(2.6rem, 13vw, 4.6rem); }
+.said { grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); }
+.lines { display: grid; gap: 1.3rem; margin-top: 1.8rem !important; }
+.lines li { font-family: var(--font-black); font-size: clamp(1.25rem, 1.75vw, 1.45rem); font-weight: 900; line-height: 1.7; }
+.lines mark { padding: .06em .1em; background: linear-gradient(transparent 52%, #ffb4a9 52%); color: inherit; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.lines small { display: block; margin-top: .2rem; color: var(--soft); font-family: var(--font-sans); font-size: 1rem; font-weight: 400; line-height: 1.5; }
+
+/* 10 選方案 */
+.offer { background: #cf2d1d; }
+.offer .sheet__head { padding-top: clamp(2.2rem, 4vw, 3rem); }
+.offer .big { font-size: clamp(2.2rem, 10.4vw, 3.8rem); }
+.options { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(1rem, 2.2vw, 1.8rem); padding: clamp(1.6rem, 3vw, 2.4rem) var(--pad) clamp(2.6rem, 5vw, 4.2rem) !important; }
+.option { position: relative; overflow: hidden; border-radius: 1.2rem; background: #fff; color: var(--ink); }
+.option__name { font-family: var(--font-black); font-weight: 900; line-height: 1.35; text-wrap: balance; }
+.option .buy { width: 100%; }
+.option .buy__note { margin-top: .9rem; text-align: center; }
+.option--both { display: flex; flex-direction: column; grid-row: span 2; background: none; }
+/* 價格和按鈕在上、照片在下：打開頁面不用往下滑就按得到 */
+.option__pair { order: 1; flex: 1 1 13.5rem; width: 100%; min-height: 0; aspect-ratio: 2.2; object-fit: cover; object-position: 50% 38%; }
+.option--both .option__text { position: relative; display: grid; padding: clamp(1.3rem, 2.4vw, 1.9rem) clamp(1.4rem, 2.6vw, 2.2rem); border-radius: 1.2rem; background: #fff; }
+.option--both .option__name { font-size: clamp(1.7rem, 3vw, 2.3rem); }
+.option--both .price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem; margin-top: .5rem; color: var(--red); font-size: clamp(3.8rem, 7.4vw, 5.8rem); }
+.option--both .price s { color: var(--soft); font-size: clamp(1.5rem, 2.6vw, 2rem); letter-spacing: -.01em; text-decoration-color: var(--red); text-decoration-thickness: 3px; }
+.option--both .buy { margin-top: 1.4rem; }
+.option--both .buy__note { margin-top: 1.3rem; }
+.option--one { display: grid; grid-template-columns: 8.2rem minmax(0, 1fr); gap: 1.3rem; align-items: center; padding: clamp(1.1rem, 2vw, 1.5rem); }
+.option__cover { box-shadow: 0 .5rem 1.4rem rgb(0 0 0 / .28); }
+.option--one .buy { margin-top: .8rem; padding-inline: 1rem; }
+.option--one .buy__note { margin-top: .5rem; }
+.option--one .option__name { font-size: 1.3rem; }
+.option__for { margin-top: .35rem !important; font-size: 1.02rem; line-height: 1.55; }
+.option--one .price { margin-top: .5rem; font-size: 2.7rem; }
+.option__more { display: flex; justify-content: center; align-items: center; min-height: 2.75rem; color: inherit; font-weight: 700; }
+/* 只賣一本：一張大卡，左邊書、右邊價格和按鈕 */
+.option--solo { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); margin: clamp(1.6rem, 3vw, 2.4rem) var(--pad) clamp(2.6rem, 5vw, 4.2rem); }
+.option__photo { width: 100%; height: 100% !important; object-fit: cover; background: #060606; }
+.option--solo .option__text { align-self: center; padding: clamp(1.6rem, 3.4vw, 2.8rem); }
+.option--solo .option__name { font-size: clamp(1.7rem, 3vw, 2.3rem); }
+.option--solo .option__for { font-size: 1.15rem; font-weight: 700; }
+.option--solo .deal { margin-top: 1.3rem; }
+.option--solo .price { color: var(--red); font-size: clamp(3.4rem, 6vw, 4.6rem); }
+.option--solo .price s { color: var(--soft); font-size: clamp(1.2rem, 1.8vw, 1.4rem); }
+.option--solo .buy { margin-top: 1.4rem; }
+.option__facts { display: grid; gap: .35rem; margin-top: 1.6rem !important; }
+.option__facts li { position: relative; padding-left: 1.6rem; font-weight: 700; line-height: 1.6; }
+.option__facts li::before { content: ''; position: absolute; top: .42em; left: .2rem; width: .42rem; height: .78rem; border: solid var(--red); border-width: 0 3px 3px 0; transform: rotate(42deg); }
+.burst { position: absolute; top: .6rem; right: clamp(.6rem, 1.6vw, 1.2rem); display: grid; place-content: center; width: 8.4rem; aspect-ratio: 1; background: var(--ink); clip-path: polygon(50% 0%, 58.1% 9.3%, 69.1% 3.8%, 73.1% 15.5%, 85.4% 14.6%, 84.5% 26.9%, 96.2% 30.9%, 90.7% 41.9%, 100% 50%, 90.7% 58.1%, 96.2% 69.1%, 84.5% 73.1%, 85.4% 85.4%, 73.1% 84.5%, 69.1% 96.2%, 58.1% 90.7%, 50% 100%, 41.9% 90.7%, 30.9% 96.2%, 26.9% 84.5%, 14.6% 85.4%, 15.5% 73.1%, 3.8% 69.1%, 9.3% 58.1%, 0% 50%, 9.3% 41.9%, 3.8% 30.9%, 15.5% 26.9%, 14.6% 14.6%, 26.9% 15.5%, 30.9% 3.8%, 41.9% 9.3%); color: #fff; font-family: var(--font-black); font-size: 1.05rem; font-weight: 900; line-height: 1.2; text-align: center; transform: rotate(9deg); }
+.burst b { display: block; font-size: 1.75rem; font-weight: 900; letter-spacing: -.03em; }
+
+/* 11 常見問題 */
+.ask details { border-bottom: 3px solid var(--ink); }
+.ask details:first-of-type { margin-top: 1.6rem; border-top: 3px solid var(--ink); }
+.ask summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 4rem; padding: .7rem 0; cursor: pointer; font-family: var(--font-black); font-size: clamp(1.2rem, 1.9vw, 1.4rem); font-weight: 900; line-height: 1.45; list-style: none; }
+.ask summary::-webkit-details-marker { display: none; }
+.ask summary::after { content: '+'; color: var(--red); font-size: 1.9rem; line-height: 1; }
+.ask details[open] > summary::after { content: '−'; }
+.ask details p { padding: 0 0 1.2rem; text-wrap: pretty; }
+.ask a { color: var(--red); font-weight: 700; text-underline-offset: .3em; }
+
+/* 12 作者 */
+.writer__photo { object-position: 74% 40%; }
+.writer .half__text > p { margin-top: 1rem; font-size: 1.18rem; line-height: 1.8; text-wrap: pretty; }
+.writer .half__text > .big + p { margin-top: 1.6rem; }
+.writer__more { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: .6rem; color: #fff; font-weight: 700; text-underline-offset: .3em; }
+
+/* 手機往下滑時，底部留一條可以直接買 */
+.buybar { display: none; }
+
+@media (max-width: 56rem) {
+  .sheets { width: 100vw; margin-inline: calc(50% - 50vw); }
+  .hero { min-height: 0; }
+  .hero__photo { position: static; order: -1; width: 100%; height: auto; aspect-ratio: 1.26; object-fit: contain; -webkit-mask-image: linear-gradient(to right, transparent 9%, #000 20%, #000 80%, transparent 91%); mask-image: linear-gradient(to right, transparent 9%, #000 20%, #000 80%, transparent 91%); }
+  .hero__text { padding-top: 0; padding-bottom: 2.4rem; }
+  .hero .deal { margin-top: 1.1rem; }
+  .hero__go { margin-top: 1rem; }
+  .half, .change, .versus, .posts, .toc__list, .options, .option--solo { grid-template-columns: minmax(0, 1fr); }
+  .option--solo { margin-inline: 1rem; }
+  .option__photo { height: auto !important; aspect-ratio: 1.35; }
+  .half__photo { min-height: 0; height: auto !important; aspect-ratio: 1; }
+  .buy { width: 100%; }
+  .scenes { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .scenes--talk > li, .scenes--who > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.1rem; align-items: center; margin-top: 0 !important; }
+  .scenes--talk > li:nth-child(even) > img { order: 1; }
+  .scenes--talk img { order: -1; }
+  .scenes--talk p { min-height: 0; margin: 0; padding: 1.1rem .9rem 1.2rem; }
+  .scenes--talk p::after { top: 50%; bottom: auto; left: -15px; margin-top: -11px; transform: rotate(135deg) skew(8deg, 8deg); }
+  .scenes--talk > li:nth-child(even) > p::after { right: -15px; left: auto; transform: rotate(-45deg) skew(8deg, 8deg); }
+  .scenes--who p { margin: 0; padding: 0; border: 0; }
+  .scenes--who > li + li { padding-top: 2rem; border-top: 4px solid var(--ink); }
+  .versus__art { width: min(100%, 20rem); }
+  .change > img { width: min(86%, 21rem); }
+  .inside__photo { margin-top: 0 !important; }
+  .inside__photo > img { width: 128%; max-width: none; margin-left: -14%; }
+  .inside__notes { display: grid; gap: .6rem; padding: 1.4rem var(--pad) 0 !important; background: #fff; }
+  .inside__notes li { position: static; width: fit-content; }
+  .inside__notes li::after { display: none; }
+  .toc__part + .toc__list li:nth-child(2) { border-top: 2px solid #4a4a4a; }
+  .hero__go { width: 100%; }
+  .options { padding-inline: 1rem !important; }
+  .option--one { grid-template-columns: 7.2rem minmax(0, 1fr); gap: 1.1rem; }
+  .burst { right: .4rem; width: 7.4rem; font-size: .95rem; }
+  .burst b { font-size: 1.5rem; }
+  .writer__photo { aspect-ratio: 1.3; }
+  .buybar { position: fixed; inset: auto 0 0; z-index: 900; display: flex; align-items: center; justify-content: space-between; gap: .9rem; padding: .6rem 1rem calc(.6rem + env(safe-area-inset-bottom)); background: #111; color: #fff; transform: translateY(110%); visibility: hidden; transition: transform 200ms ease, visibility 200ms; }
+  .buybar[data-show] { transform: none; visibility: visible; }
+  .buybar p { margin: 0; font-family: 'CabLate Black', 'Noto Sans TC', sans-serif; font-size: 1.35rem; font-weight: 900; line-height: 1.25; white-space: nowrap; }
+  .buybar s { margin-left: .45rem; font-size: 1rem; font-weight: 400; }
+  .buybar small { display: block; font-size: .9rem; font-weight: 400; }
+  .buybar a { display: grid; flex: 1; place-items: center; min-height: 3.1rem; border-radius: 999px; background: #d0301f; color: #fff; font-family: 'CabLate Black', 'Noto Sans TC', sans-serif; font-size: 1.15rem; font-weight: 900; text-decoration: none; }
+}
+@media (max-width: 22rem) {
+  .option--one { grid-template-columns: 4.6rem minmax(0, 1fr); gap: .8rem; }
+  .option--one .option__name { font-size: 1.15rem; }
+  .option--one .buy { padding-inline: .5rem; font-size: 1.15rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .buybar, .buy { transition: none; }
+}

@@ -1,0 +1,13 @@
+---
+/** 一本書的價格：現在的價錢、旁邊劃線的原價、到哪天。數字在 src/config/books.ts。 */
+import { formatDay, formatPrice, type Book } from '../config/books';
+
+interface Props { book: Book }
+const { book } = Astro.props;
+---
+
+<div class="deal">
+  {book.list && <p class="deal__label">{book.preorder ? '預購價' : '優惠價'}<b>現省 {formatPrice(book.list - book.price)}</b></p>}
+  <p class="price"><span><small>NT$</small>{book.price.toLocaleString('en-US')}</span>{book.list && <s>原價 {formatPrice(book.list)}</s>}</p>
+  {book.list && book.until && <p class="deal__until">這個價格到 {formatDay(book.until)}</p>}
+</div>

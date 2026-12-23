@@ -18,8 +18,9 @@ const dirFiles = (dir, ext) => {
 };
 
 const files = [
-  ...['index', 'about', 'services', 'expertise', '404', 'confirm-subscription', 'newsletter', 'privacy'].map((n) => `src/pages/${n}.astro`),
+  ...['index', 'books', 'about', 'services', 'expertise', '404', 'confirm-subscription', 'newsletter', 'privacy'].map((n) => `src/pages/${n}.astro`),
   ...dirFiles('src/pages/services', ['.astro']),
+  'src/pages/books/[slug].astro',
   'src/pages/courses/index.astro',
   'src/pages/articles/index.astro',
   ...dirFiles('src/config', ['.ts']),

@@ -1,3 +1,4 @@
+import { booksHref } from './books';
 import { siteConfig, withCabAiAttribution } from './siteConfig';
 
 export const authorityProfile = {
@@ -92,6 +93,7 @@ export const primaryNavigationGroups = [
     label: '自己學',
     items: [
       { label: '課程與手冊', href: '/courses/' },
+      { label: '電子書', href: booksHref },
       { label: '免費資源', href: '/resources/' },
       { label: '文章', href: '/articles/' },
     ],

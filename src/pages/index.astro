@@ -7,6 +7,7 @@ import { ArrowRight } from '@lucide/astro';
 import { siteConfig } from '../config/siteConfig';
 import { companySessions, threadsQuotes } from '../config/authority';
 import { offers } from '../config/offers';
+import { booksHref, formatPrice, onSale } from '../config/books';
 
 const publishedArticles = (await getCollection('articles'))
   .filter((entry) => !entry.data.draft)
@@ -21,6 +22,7 @@ const teamPlans = [
 ];
 const selfPlans = [
   { name: 'AI 工作流健檢', fit: '拿一件最近 AI 做壞的事，照五個問題找出先改哪裡。', terms: '免費', href: '/expertise/' },
+  { name: '電子書', fit: `${onSale[0].title}一年半的脆經營，整理成一本書。`, terms: `${onSale[0].preorder ? '預購 ' : ''}${formatPrice(onSale[0].price)}`, href: booksHref },
   { name: '課程與手冊', fit: 'AgentSkill 課程和 Claude Code 手冊，都有免費試看。', terms: 'NT$1,500 起', href: '/courses/' },
   { name: '專案諮詢', fit: '專案卡住了，用 60 分鐘一起找出問題，決定下一步。', terms: 'NT$5,000', href: '/services/consulting/' },
 ];

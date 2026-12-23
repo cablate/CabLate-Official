@@ -1,0 +1,73 @@
+---
+/**
+ * 電子書總頁：一打開就是三種買法，內容介紹與目錄在 /books/<slug>/。
+ * 價格與購買連結在 src/config/books.ts，文案在 src/config/bookPages.ts。
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BigLine from '../components/BigLine.astro';
+import BuyOptions from '../components/BuyOptions.astro';
+import { siteConfig } from '../config/siteConfig';
+import { books } from '../config/books';
+import { bookFaq, bookPages, faqLine, shelf, whichFirst } from '../config/bookPages';
+import '../styles/books.css';
+
+const faq = [whichFirst, ...bookFaq];
+
+const graph = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'ItemList',
+      itemListElement: books.map((book, index) => ({ '@type': 'ListItem', position: index + 1, name: book.title.replace(/[《》]/g, ''), url: `https://cablate.com/books/${book.slug}/` })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: '首頁', item: 'https://cablate.com/' },
+        { '@type': 'ListItem', position: 2, name: '電子書', item: 'https://cablate.com/books/' },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="電子書《AI 做完了，可以交出去嗎？》《發完，然後呢？》｜CabLate"
+  description="Cab 寫的兩本繁體中文電子書。一本教你怎麼把工作交給 AI、怎麼驗收；一本用一年半、1,000 多篇貼文，講 Threads 發完文之後該做什麼。"
+  image="/og/books/books.jpg"
+  imageAlt="CabLate 的兩本電子書：《AI 做完了，可以交出去嗎？》與《發完，然後呢？》"
+  imageWidth={1200}
+  imageHeight={630}
+  faq={faq}
+>
+  <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(graph)} />
+
+  <article class="sheets">
+    <div class="sheet sheet--red offer">
+      <header class="sheet__head">
+        <BigLine as="h1" text={shelf.line} />
+        <p class="sheet__sub">{shelf.sub}</p>
+      </header>
+      <BuyOptions placement="books_list" />
+    </div>
+
+    <section class="sheet half" aria-labelledby="faq">
+      <img class="half__photo" src="/images/books/sheet/phone-a.webp" alt="一隻手拿著手機，螢幕上是書的內頁" width="1000" height="1000" loading="lazy" decoding="async" />
+      <div class="half__text ask">
+        <BigLine id="faq" text={faqLine} />
+        {faq.map((item, index) => <details open={index === 0}><summary>{item.question}</summary><p>{item.answer}</p></details>)}
+        <details><summary>想再多看一點再決定？</summary><p>官網上還有兩份<a href="/resources/">免費的 PDF</a> 和我平常寫的<a href="/articles/">文章</a>，可以先讀讀看，喜不喜歡我解釋事情的方式。還有別的問題，寫信到 <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>。</p></details>
+      </div>
+    </section>
+
+    <section class="sheet sheet--ink half writer" aria-labelledby="writer">
+      <div class="half__text">
+        <BigLine id="writer" text={bookPages['ai-handoff'].writer.line} />
+        <p>我是 Cab，工程師出身，現在教 AI，學生從農會推廣人員到外商工程團隊都有。我每天用 Claude Code 工作，也在脆上寫了一年半。</p>
+        <p>這兩本書寫的，都是我自己做事時遇到、後來花時間去弄懂的問題。</p>
+        <a class="writer__more" href="/about/">多認識我一點</a>
+      </div>
+      <img class="half__photo writer__photo" src="/images/photos/taichung-reminders-bright.webp" width="1500" height="1000" loading="lazy" decoding="async" alt="Cab 站在投影幕旁，講他怎麼把提醒留給 AI" />
+    </section>
+  </article>
+</BaseLayout>

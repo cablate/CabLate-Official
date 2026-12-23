@@ -4,6 +4,11 @@ import { join } from 'path';
 
 const isProductionDeploy = process.env.CF_PAGES === '1' && process.env.CF_PAGES_BRANCH === 'master';
 
+// 電子書還沒換成 Portaly 商品頁連結時不上正式站：按鈕會把人帶到沒有這本書的商店首頁。
+if (isProductionDeploy && readFileSync('src/config/books.ts', 'utf8').includes('buyUrl: STORE')) {
+  throw new Error('src/config/books.ts 的 buyUrl 還是商店首頁，先換成 Portaly 商品頁連結');
+}
+
 // 0. Content validation — fail fast before building
 execSync('node scripts/lint-copy.mjs --strict', { stdio: 'inherit' });
 execSync('node scripts/validate-content.js', { stdio: 'inherit' });

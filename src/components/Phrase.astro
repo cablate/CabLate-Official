@@ -1,0 +1,8 @@
+---
+/** 粗體短句：只在「／」和標點後面換行，不把詞拆開。一段超過 12 個字寬才照一般規則斷行。 */
+interface Props { text: string }
+const width = (part: string) => [...part].reduce((sum, char) => sum + (char.charCodeAt(0) < 256 ? 0.55 : 1), 0);
+const parts = Astro.props.text.replaceAll(' ', '\u00a0').split(/／|(?<=[，。？；])/).filter(Boolean);
+---
+
+<span class="phrase">{parts.map((part, index) => <Fragment>{index > 0 && <wbr />}{width(part) > 12 ? <span class="phrase__long">{part}</span> : part}</Fragment>)}</span>

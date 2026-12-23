@@ -19,6 +19,7 @@ export type AnalyticsEvent =
   | { name: 'article_scroll'; properties: { percent: 25 | 50 | 75 | 100 } }
   | { name: 'newsletter_confirm'; properties?: Record<string, never> }
   | { name: 'resource_claim_success'; properties: { resource: string; page: string } }
+  | { name: 'book_buy_click'; properties: { book: string; placement: string } }
   | { name: 'resource_download_click'; properties: { resource: string; page: string } };
 
 /** 站內文章帶到企業頁、申請頁的連結參數；只放文章 slug，不放任何個資。 */

@@ -11,6 +11,11 @@
 /services/ /services/enterprise/ 301
 /services /services/enterprise/ 301
 
+# Only one ebook is on sale for now (2026-12-23), so the list page goes straight to it.
+# Remove these two lines when src/pages/books.astro is back.
+/books/ /books/threads-after-posting/ 302
+/books /books/threads-after-posting/ 302
+
 # Tag, category and tag-index pages were removed (decision D2, 2026-10-18).
 # A tag that belongs to one article, or has an obvious best article, points there.
 /articles/tag/%E8%87%AA%E5%8B%95%E5%8C%96/ /articles/blog-writing-openclaw/ 301
