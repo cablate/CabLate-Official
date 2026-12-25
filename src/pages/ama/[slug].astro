@@ -1,0 +1,46 @@
+---
+/**
+ * AMA 單場頁：一場一個網址，開場前是報名頁，回放做好後換成回放頁。
+ * 版型在 src/ama/page.mjs，和 Dustin 的網站共用；要改字、改價格、開新場都在 src/ama/data/。
+ */
+import { existsSync } from 'node:fs';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { amaSessions, common, latestReplay, upcoming } from '../../config/ama';
+import { problems, render } from '../../ama/page.mjs';
+import run from '../../ama/run.js?raw';
+import '../../styles/books.css';
+import '../../styles/ama.css';
+import '../../ama/single.css';
+
+export function getStaticPaths() {
+  return amaSessions.map((session) => ({ params: { slug: session.slug }, props: { session } }));
+}
+
+const { session } = Astro.props;
+const inPublic = (name: string) => existsSync(`public/${name.endsWith('.mp4') ? 'videos' : 'images/ama'}/${name}`);
+const missing = problems(session, inPublic);
+if (missing.length) throw new Error(`src/ama/data/${session.slug}.json 還沒填好：\n- ${missing.join('\n- ')}`);
+
+const page = render(session, { common, side: 'cab', next: upcoming, latest: latestReplay });
+const url = `https://cablate.com/ama/${session.slug}/`;
+const absolute = (value: unknown): unknown => (typeof value === 'string' && value.startsWith('/') ? `https://cablate.com${value}` : value);
+const graph = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { ...Object.fromEntries(Object.entries(page.graph).map(([key, value]) => [key, absolute(value)])), url },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [['首頁', 'https://cablate.com/'], [common.name, 'https://cablate.com/ama/'], [session.topic, url]].map(([name, item], index) => ({ '@type': 'ListItem', position: index + 1, name, item })),
+    },
+  ],
+};
+const image = inPublic(`og-${session.slug}.jpg`) ? `/images/ama/og-${session.slug}.jpg` : '/images/ama/og.jpg';
+// 本機預覽專用（AMA_PREVIEW=1）：網址加 ?state=none 可以看「時間過了」的樣子
+const body = process.env.AMA_PREVIEW === '1' ? page.body.replace(' data-ama=', ' data-preview data-ama=') : page.body;
+---
+
+<BaseLayout title={page.title} description={page.description} image={image} imageAlt={page.title} imageWidth={1200} imageHeight={630} faq={page.faq.map(({ q, a }) => ({ question: q, answer: a }))}>
+  <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(graph)} />
+  <Fragment set:html={body} />
+  <script is:inline data-astro-rerun set:html={run} />
+</BaseLayout>

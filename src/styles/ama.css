@@ -148,6 +148,9 @@
 .duo-replay__list li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); align-items: baseline; padding: .75rem 0; font-weight: 700; line-height: 1.5; counter-increment: s; }
 .duo-replay__list li::before { content: counter(s); font-family: var(--font-black); font-size: 1.4rem; font-weight: 900; }
 
+/* 票和回放卡上，連去那一場單獨頁的小連結 */
+.duo-more { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: .5rem; color: inherit; font-weight: 700; }
+
 /* 11 常見問題 */
 .duo-ask { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 1.4rem clamp(1.6rem, 4vw, 3.4rem); padding: clamp(3rem, 6vw, 5rem) var(--pad); }
 .duo-ask .big { font-size: clamp(2.1rem, 9vw, 3.4rem); }

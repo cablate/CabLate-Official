@@ -3,13 +3,14 @@
  * Cab × Dustin AMA 的品牌頁，版型跟賣書頁同一套（一屏一張圖卡），黃色是 Cab、藍色是 Dustin。
  * 順序：這是什麼 → 在講我嗎 → 兩個人差在哪 → 實際長怎樣 → 我會得到什麼 → 你們是誰 → 別人怎麼說 → 怎麼進行 → 現在能買什麼 → 適合我嗎 → 還擔心什麼 → 收尾。
  * 購買連結一律用 Dustin 站上的，頁面不收 email（Cab 12/25）。
- * 文案、場次、價格都在 src/config/ama.ts。
+ * 首頁文案在 src/config/ama.ts，每一場的時間、價格、題目在 src/ama/data/。
  */
 import { ArrowRight, Play } from '@lucide/astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import BigLine from '../components/BigLine.astro';
 import Phrase from '../components/Phrase.astro';
 import { amaFaq, amaName, amaPage as page, nextSession as next, replays, twoAnswers, withAmaAttribution } from '../config/ama';
+import run from '../ama/run.js?raw';
 import '../styles/books.css';
 import '../styles/ama.css';
 
@@ -33,8 +34,8 @@ const graph = {
 <BaseLayout title="Cab × Dustin AMA：你帶問題來，我們給你兩種答案" description="AI 用到卡住，直接來問。工程師出身的 Cab 和沒有程式背景的 Dustin，同一題當場說各自會怎麼做。看下一場時間、買第一場回放。" image="/images/ama/og.jpg" imageAlt="Cab × Dustin AMA：你帶問題來，我們給你兩種答案" imageWidth={1200} imageHeight={630} faq={amaFaq.map(({ q, a }) => ({ question: q, answer: a }))}>
   <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(graph)} />
 
-  <article class="sheets duo" data-ama data-closes-at={next?.closesAt}>
-    <header class="sheet sheet--ink duo-hero">
+  <article class="sheets duo" data-ama="home" data-preview={previewing ? '' : undefined} data-closes-at={next?.closesAt}>
+    <header class="sheet sheet--ink duo-hero" data-ama-rest>
       <div class="duo-hero__text">
         <BigLine as="h1" text={page.hero.line}><small class="hero__book"><span class="duo-name"><i>Cab</i> × <i>Dustin</i> AMA</span><span>線上直播問答</span></small></BigLine>
         <p class="sheet__sub">{page.hero.sub}</p>
@@ -141,7 +142,7 @@ const graph = {
       <ol>{page.how.steps.map((step) => <li><h3>{step.title}</h3><p>{step.body}</p></li>)}</ol>
     </section>
 
-    <section class="sheet duo-shop" id="sessions" aria-labelledby="shop">
+    <section class="sheet duo-shop" id="sessions" aria-labelledby="shop" data-ama-rest>
       <div class="sheet__head"><BigLine id="shop" text={page.shop.line} /></div>
 
       <div class="duo-ticket" id="next">
@@ -152,6 +153,7 @@ const graph = {
               <h3>{next.topic}</h3>
               <p class="duo-ticket__pitch">{next.pitch}</p>
               <ul class="option__facts">{next.asks.map((item) => <li>{item}</li>)}</ul>
+              <a class="duo-more" href={next.page}>看這場可以問什麼</a>
             </div>
             <div class="duo-ticket__stub">
               <p class="duo-ticket__seats">只收 {next.seats} 位</p>
@@ -176,6 +178,7 @@ const graph = {
             <ul class="option__facts">{item.facts.map((fact) => <li>{fact}</li>)}</ul>
             <p class="price"><small>NT$</small>{item.price.toLocaleString('en-US')}</p>
             <a class="buy buy--ink" href={withAmaAttribution(item.url, 'ama_page_replay')} {...out} data-analytics-placement="ama_replay">買這場回放 <ArrowRight size={24} aria-hidden="true" /></a>
+            <a class="duo-more" href={item.page}>先看每一題的內容</a>
           </div>
           <ol class="duo-replay__list">{item.questions.map((question) => <li>{question}</li>)}</ol>
         </div>
@@ -196,7 +199,7 @@ const graph = {
       </div>
     </section>
 
-    <section class="sheet sheet--ink duo-last" aria-labelledby="last">
+    <section class="sheet sheet--ink duo-last" aria-labelledby="last" data-ama-rest>
       <div class="duo-last__text">
         <BigLine id="last" text={page.last.line} />
         {page.last.body.map((line) => <p>{line}</p>)}
@@ -216,37 +219,5 @@ const graph = {
     </div>
   )}
 
-  <script is:inline define:vars={{ previewing }}>
-    (() => {
-      const root = document.querySelector('[data-ama]');
-      if (!root) return;
-      const end = Date.parse(root.dataset.closesAt || '');
-      const closed = !end || Date.now() >= end || (previewing && new URLSearchParams(location.search).get('state') === 'none');
-      document.querySelectorAll('[data-ama-state]').forEach((el) => { el.hidden = (el.dataset.amaState === 'none') !== closed; });
-      const play = document.querySelector('[data-ama-play]');
-      const film = play.previousElementSibling;
-      play.hidden = false;
-      play.addEventListener('click', () => { film.play(); film.focus(); });
-      film.addEventListener('play', () => { play.hidden = true; });
-      const left = document.querySelector('[data-ama-countdown]');
-      if (closed || !left) return;
-      const hours = Math.floor((end - Date.now()) / 36e5);
-      if (hours < 24 * 14) left.textContent = `離開始還有 ${hours >= 24 ? `${Math.floor(hours / 24)} 天 ` : ''}${hours % 24} 小時，額滿就關`;
-    })();
-  </script>
+  <script is:inline data-astro-rerun set:html={run} />
 </BaseLayout>
-
-<script>
-  // 第一屏滑走後，手機底部才出現報名列；走到買票那段和最後一段就收起來，不重複擋。
-  document.addEventListener('astro:page-load', () => {
-    const bar = document.querySelector<HTMLElement>('.buybar--ama');
-    const spots = ['.duo-hero', '#sessions', '.duo-last'].map((selector) => document.querySelector(selector)).filter((spot) => spot !== null);
-    if (!bar || !spots.length) return;
-    const visible = new Set<Element>(spots);
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) entry.isIntersecting ? visible.add(entry.target) : visible.delete(entry.target);
-      bar.toggleAttribute('data-show', visible.size === 0);
-    });
-    for (const spot of spots) observer.observe(spot);
-  });
-</script>

@@ -1,67 +1,56 @@
 /**
- * Cab × Dustin AMA 專區（/ama/）的場次和文案。
- * 開新場：改 nextSession。結束後：把那場加進 replays（最新的放前面），nextSession 設成 null 或換下一場。
+ * Cab × Dustin AMA 專區（/ama/）的首頁文案，和每一場的資料入口。
+ * 一場一個檔放在 src/ama/data/，首頁和單場頁都讀同一份：
+ *   開新場：複製一份改內容，網址就是 /ama/<slug>/。
+ *   回放好了：把那個檔的 replay 填起來，同一個網址會換成回放頁，首頁的回放也會跟著換。
  * 票價、名額、回放規則跟 Dustin 站上的報名頁一致；他那邊改了，這裡要跟著改。
  * 大標寫法跟賣書頁一樣：「／」換行，【 】裡的字變重點色。
  */
+import commonData from '../ama/data/common.json';
+import { isOpen, nth, when } from '../ama/page.mjs';
 
 export const amaHref = '/ama/';
-export const amaName = 'Cab × Dustin AMA';
+export const common = commonData;
+export const amaName = common.name;
 
-export interface NextSession {
-  id: string;
-  /** 票面上的日期：月、日、星期、時間分開排 */
-  month: string;
-  day: string;
-  weekday: string;
-  time: string;
-  topic: string;
-  pitch: string;
-  asks: readonly string[];
-  price: number;
-  seats: number;
-  url: string;
-  /** 報名截止的時間點；過了這一刻，頁面自動換成「下一場還沒定」 */
-  closesAt: string;
-}
+type AmaSession = typeof import('../ama/data/1230.json') | typeof import('../ama/data/1223.json');
+const files = import.meta.glob<AmaSession>('../ama/data/[0-9]*.json', { eager: true, import: 'default' });
+/** 新的在前 */
+export const amaSessions = Object.values(files).sort((a, b) => Date.parse(b.start) - Date.parse(a.start));
 
-export const nextSession: NextSession | null = {
-  id: 'ama-cablate-1230',
-  month: '12',
-  day: '30',
-  weekday: '星期三',
-  time: '20:00–21:30',
-  topic: '經營一人品牌',
-  pitch: '一個人要寫內容、接案、賣東西，哪些交給 AI，哪些自己來？',
-  asks: ['線上 Google Meet，在家就能來', '你的問題，我們兩個會前先讀過', '想問主題以外的，也可以'],
-  price: 1000,
-  seats: 10,
-  url: 'https://www.agentcrew.cc/events/ama-cablate-1230',
-  closesAt: '2026-12-30T20:00:00+08:00',
-};
+export const pageHref = (session: AmaSession) => `${amaHref}${session.slug}/`;
+const withReplay = amaSessions.filter((session) => session.replay !== null);
+export const latestReplay = withReplay[0] ?? null;
+/** 還沒開始的場次裡，最近的那一場 */
+export const upcoming = amaSessions.filter((session) => isOpen(session)).at(-1) ?? null;
 
-export const replays = [
-  {
-    id: 'ama-cablate-1223',
-    name: '第一場回放',
-    title: 'AI 用到卡住的九個問題',
-    price: 1000,
-    cover: { src: '/images/ama/ama-1223-trailer.webp', alt: '第一場回放裡的九格圖解畫面' },
-    facts: ['重新剪成 73 分鐘，全片有字幕和圖解', '付款後 1 個工作天內寄給你，可以看 30 天'],
-    questions: [
-      '規則越寫越多，AI 還是不照做',
-      '換了模型，怎麼知道品質沒掉',
-      'AI 做出來的東西，敢安心上線嗎',
-      '事情一直堆，全部卡在自己身上',
-      '好幾家 AI 一起用，讓它自己跑到底',
-      '資料、筆記，怎麼變成找得到的知識',
-      '決策模型跟地端模型，用在哪裡',
-      '自動抓資料，還有帶團隊一起做',
-      '現場問答',
-    ],
-    url: 'https://www.agentcrew.cc/events/ama-cablate-1223/recording',
-  },
-] as const;
+export const nextSession = upcoming?.session ? {
+  ...when(upcoming),
+  topic: upcoming.topic,
+  pitch: upcoming.session.pitch,
+  asks: upcoming.session.facts,
+  price: upcoming.session.price,
+  seats: upcoming.session.seats,
+  url: upcoming.session.register,
+  page: pageHref(upcoming),
+  closesAt: upcoming.start,
+} : null;
+
+export const replays = withReplay.flatMap((session) => (session.replay ? [{
+  id: session.slug,
+  name: `${nth(session)}回放`,
+  title: session.topic,
+  price: session.replay.price,
+  cover: { src: `/images/ama/${session.replay.cover.image}`, alt: session.replay.cover.alt },
+  facts: session.replay.facts.map((fact) => fact.replace('{minutes}', String(session.replay.minutes)).replace('{days}', String(session.replay.days))),
+  questions: session.replay.chapters.list.map((chapter) => chapter.title),
+  url: session.replay.buy,
+  page: pageHref(session),
+}] : []));
+
+/** 首頁「同一題，兩種答案」和參加者的話，跟著最新一場回放走 */
+export const twoAnswers = withReplay.find((session) => session.replay?.answers)?.replay?.answers.list ?? [];
+const voices = withReplay.find((session) => session.replay?.voices)?.replay?.voices.posts ?? [];
 
 const art = (name: string) => `/images/ama/${name}.webp`;
 
@@ -98,20 +87,9 @@ export const amaPage = {
   },
   voices: {
     line: '第一場結束，／他們【自己發了文】',
-    /** 公開貼文原句，不寫名字、附原文連結；本人說不要就拿掉那一則 */
-    posts: [
-      { text: ['尤其是在資安方面的分享，', '讓我非資工背景且無相關產業經驗的程式小白比較有信心可以去試試!'], hot: 1, url: 'https://www.threads.com/@kibashuu/post/DhS3WdmmdKQ' },
-      { text: ['展示了個人知識庫的流程 怎麼從日常對話紀錄去分析出自己的標準，', '把模糊的需求、對於好的定義、對模型常見的抱怨落地成明確的解法'], hot: 1, url: 'https://www.threads.com/@fake_til_make/post/DhTPTyuI7sw' },
-    ],
+    posts: voices,
   },
-  how: {
-    line: '沒有簡報，／沒有課綱，／【只回答問題】',
-    steps: [
-      { title: '報名後，寫下你卡在哪', body: '會前問卷只問兩件事：最想解決什麼、AI 用到什麼程度。' },
-      { title: '我們兩個先讀過', body: '會先看你的問卷，當天直接從問題聊起。' },
-      { title: '當場答，聽不懂就追問', body: '聽兩個人各自會怎麼做，不懂的地方可以接著問。' },
-    ],
-  },
+  how: common.how,
   shop: { line: '想問，來現場。／想先聽，【看回放】' },
   whom: {
     line: '這幾種人，／【最適合來】',
@@ -127,40 +105,10 @@ export const amaPage = {
   },
 } as const;
 
-/** 引號裡的話逐字取自第一場回放的字幕，只補標點；換題或改字要回字幕核對 */
-export const twoAnswers = [
-  {
-    tab: '事情全卡在我身上',
-    question: 'AI 做得很快，事情卻全部卡在我身上，怎麼辦？',
-    cab: { quote: '每次我審、我寫的時候，我都會寫下我為什麼要這麼做。', body: '下次 AI 送東西來之前，先讀過我上次審核的理由。一開始麻煩，之後就會越審越輕鬆。' },
-    dustin: { quote: '我們還是要勇敢的砍線。', body: '手上同時只留兩到三件事。做壞了能還原的，讓 AI 先做完再報告；回不了頭的，才留給自己決定。' },
-    difference: 'Cab 讓每次審核變快，／Dustin 讓要審的東西變少',
-  },
-  {
-    tab: '換模型，品質會掉嗎',
-    question: '換了模型，怎麼知道品質沒掉？',
-    cab: { quote: '千萬不要讓你的新模型根據它的強度來去做任何的調整。', body: '用最強的模型出題，拿低一階的模型來考。它也考得過，哪天模型變笨，工作還是做得完。' },
-    dustin: { quote: '你真實的工作才是 benchmark。', body: '從對話紀錄找出每週最常做的三件事當考題，從最便宜的模型開始考。提示詞讓 AI 照官方指南自己改。' },
-    difference: 'Cab 用最強的模型出題，／Dustin 用日常工作出題',
-  },
-  {
-    tab: '要用好幾家 AI 嗎',
-    question: '要不要好幾家 AI 一起用？',
-    cab: { quote: '要開一個子代理來檢查，作為第三者。', body: 'AI 曾經只做完一大項，就以為全部做完了。後來我直接寫明，要另外開一個 AI 檢查進度，也可以找別家的來做。' },
-    dustin: { quote: '你要先了解這件事情有什麼必要。', body: '程式檢查得出來的，就不用再請一個 AI。只有它自己改不掉的毛病，才找另一家來盯。' },
-    difference: 'Cab 多找一個 AI 檢查，／Dustin 先用程式檢查',
-  },
-] as const;
-
-export const amaFaq = [
-  { q: '不會寫程式，聽得懂嗎？', a: '聽得懂，Dustin 自己就沒有程式背景。不過我們不會從安裝開始教，平常已經在用 AI 的人會比較有收穫。' },
-  { q: '沒有特別想問的，也可以來嗎？', a: '可以。聽別人問，常常也會聽到自己正在煩惱的事。' },
-  { q: '報名後臨時不能到，怎麼辦？', a: '開始前 6 天內不退費，名額可以轉給別人，或保留到下一場。更早取消可以退款，會扣 150 元金流手續費。寫信到 support@agentcrew.cc 處理。' },
-  { q: '報名和回放怎麼付款？', a: '按鈕會帶你到 Dustin 的 AgentCrew 網站，在那邊刷卡付款。' },
-  { q: '回放可以問問題嗎？', a: '回放只有影片，不含一對一提問和講義。想問自己的狀況，報名下一場比較適合。' },
-] as const;
+export const amaFaq = common.faq.filter(({ on }) => on.includes('home'));
 
 /** 連去 Dustin 站的連結都帶來源，兩邊才對得出是從這頁來的 */
 export function withAmaAttribution(url: string, campaign: 'ama_page_next' | 'ama_page_replay') {
-  return `${url}?utm_source=cablate&utm_medium=personal_site&utm_campaign=${campaign}`;
+  const [path, hash] = url.split('#');
+  return `${path}?utm_source=cablate&utm_medium=personal_site&utm_campaign=${campaign}${hash ? `#${hash}` : ''}`;
 }
