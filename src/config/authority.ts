@@ -1,3 +1,4 @@
+import { amaHref } from './ama';
 import { booksHref } from './books';
 import { siteConfig, withCabAiAttribution } from './siteConfig';
 
@@ -87,6 +88,14 @@ export const primaryNavigationGroups = [
     items: [
       { label: '企業內訓與講座', href: '/services/enterprise/' },
       { label: '專案諮詢', href: '/services/consulting/' },
+    ],
+  },
+  {
+    label: 'Cab × Dustin AMA',
+    items: [
+      { label: 'AMA 首頁', href: amaHref },
+      { label: '下一場', href: `${amaHref}#next` },
+      { label: '看回放', href: `${amaHref}#replay` },
     ],
   },
   {

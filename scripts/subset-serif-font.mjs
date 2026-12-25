@@ -1,13 +1,13 @@
 // Writes each heading font as a woff2 holding only the characters the built site can display.
 // Text injected by scripts counts too, so every HTML and JS file in dist/ feeds the serif character set.
-// The black sans is only used on /books/, so it is fed by those pages alone.
+// The black sans is only used on /books/ and /ama/, so it is fed by those pages alone.
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import subsetFont from 'subset-font';
 
 const FONTS = [
   { source: 'assets/fonts/NotoSerifTC-Bold.woff2', output: '/fonts/cablate-serif-700.woff2', maxBytes: 400 * 1024, uses: () => true },
-  { source: 'assets/fonts/NotoSansTC-Black.woff2', output: '/fonts/cablate-black-900.woff2', maxBytes: 300 * 1024, uses: (path) => /^books[\\/]/.test(path) },
+  { source: 'assets/fonts/NotoSansTC-Black.woff2', output: '/fonts/cablate-black-900.woff2', maxBytes: 300 * 1024, uses: (path) => /^(books|ama)[\\/]/.test(path) },
 ];
 
 const dist = resolve(process.argv[2] ?? 'dist');

@@ -1,0 +1,252 @@
+---
+/**
+ * Cab × Dustin AMA 的品牌頁，版型跟賣書頁同一套（一屏一張圖卡），黃色是 Cab、藍色是 Dustin。
+ * 順序：這是什麼 → 在講我嗎 → 兩個人差在哪 → 實際長怎樣 → 我會得到什麼 → 你們是誰 → 別人怎麼說 → 怎麼進行 → 現在能買什麼 → 適合我嗎 → 還擔心什麼 → 收尾。
+ * 購買連結一律用 Dustin 站上的，頁面不收 email（Cab 12/25）。
+ * 文案、場次、價格都在 src/config/ama.ts。
+ */
+import { ArrowRight, Play } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BigLine from '../components/BigLine.astro';
+import Phrase from '../components/Phrase.astro';
+import { amaFaq, amaName, amaPage as page, nextSession as next, replays, twoAnswers, withAmaAttribution } from '../config/ama';
+import '../styles/books.css';
+import '../styles/ama.css';
+
+// 本機預覽專用（AMA_PREVIEW=1）：/ama/?state=none 可以看「沒有下一場」的樣子。
+const previewing = process.env.AMA_PREVIEW === '1';
+const open = next !== null && Date.now() < Date.parse(next.closesAt);
+const faces = { cab: '/images/ama/cab-cut.webp', dustin: '/images/ama/dustin-cut.webp' };
+const out = { target: '_blank', rel: 'noopener' };
+
+const graph = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [['首頁', 'https://cablate.com/'], [amaName, 'https://cablate.com/ama/']].map(([name, item], index) => ({ '@type': 'ListItem', position: index + 1, name, item })),
+    },
+  ],
+};
+---
+
+<BaseLayout title="Cab × Dustin AMA：你帶問題來，我們給你兩種答案" description="AI 用到卡住，直接來問。工程師出身的 Cab 和沒有程式背景的 Dustin，同一題當場說各自會怎麼做。看下一場時間、買第一場回放。" image="/images/ama/og.jpg" imageAlt="Cab × Dustin AMA：你帶問題來，我們給你兩種答案" imageWidth={1200} imageHeight={630} faq={amaFaq.map(({ q, a }) => ({ question: q, answer: a }))}>
+  <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(graph)} />
+
+  <article class="sheets duo" data-ama data-closes-at={next?.closesAt}>
+    <header class="sheet sheet--ink duo-hero">
+      <div class="duo-hero__text">
+        <BigLine as="h1" text={page.hero.line}><small class="hero__book"><span class="duo-name"><i>Cab</i> × <i>Dustin</i> AMA</span><span>線上直播問答</span></small></BigLine>
+        <p class="sheet__sub">{page.hero.sub}</p>
+        <div class="duo-hero__go">
+          <a class="buy buy--big" href="#sessions">看場次和回放 <ArrowRight size={28} aria-hidden="true" /></a>
+          <a class="hero__more" href="#trailer">先看 75 秒片段</a>
+        </div>
+      </div>
+      <div class="duo-hero__stage">
+        <figure class="duo-half duo-half--cab"><p class="duo-say">{page.hero.says.cab}</p><img src={faces.cab} alt="Cab 拿著麥克風講話，一隻手指向旁邊" width="1000" height="893" fetchpriority="high" /><figcaption>Cab</figcaption></figure>
+        <figure class="duo-half duo-half--dustin"><p class="duo-say">{page.hero.says.dustin}</p><img src={faces.dustin} alt="Dustin 雙手抱胸，對著鏡頭笑" width="826" height="1100" fetchpriority="high" /><figcaption>Dustin</figcaption></figure>
+      </div>
+    </header>
+    <p class="bar bar--sun">
+      {next && <a href="#next" data-ama-state="open" hidden={!open}><span>下一場 {next.month}/{next.day}（{next.weekday.slice(-1)}）{next.time}</span><span>{next.topic}</span><span>只收 {next.seats} 位 <ArrowRight size={22} aria-hidden="true" /></span></a>}
+      <a href="#replay" data-ama-state="none" hidden={open}><span>下一場時間還沒定，先看第一場回放 <ArrowRight size={22} aria-hidden="true" /></span></a>
+    </p>
+
+    <section class="sheet" aria-labelledby="worry">
+      <div class="sheet__head"><BigLine id="worry" text={page.worry.line} /></div>
+      <ul class="scenes scenes--talk">{page.worry.scenes.map((scene) => <li><p><Phrase text={scene.text} /></p><img src={scene.src} alt={scene.alt} width="760" height="760" loading="lazy" decoding="async" /></li>)}</ul>
+      <p class="bar">{page.worry.bar}</p>
+    </section>
+
+    <section class="sheet sheet--mist duo-qa" aria-labelledby="answers">
+      <div class="sheet__head">
+        <BigLine id="answers" text={page.answers.line} />
+        <p class="sheet__sub">{page.answers.sub}</p>
+      </div>
+      <fieldset class="duo-qa__box">
+        <legend class="duo-hide">選一題</legend>
+        {twoAnswers.map((item, index) => <Fragment><input class="duo-hide" type="radio" name="ama-question" id={`ama-q${index}`} checked={index === 0} /><label for={`ama-q${index}`}>{item.tab}</label></Fragment>)}
+        {twoAnswers.map((item) => (
+          <div class="duo-qa__panel">
+            <h3>{item.question}</h3>
+            {([['cab', 'Cab', item.cab], ['dustin', 'Dustin', item.dustin]] as const).map(([key, name, answer]) => (
+              <div class={`duo-answer duo-answer--${key}`}>
+                <p class="duo-answer__who"><span><img src={faces[key]} alt="" width="120" height="120" loading="lazy" decoding="async" /></span>{name}</p>
+                <blockquote>「{answer.quote}」</blockquote>
+                <p>{answer.body}</p>
+              </div>
+            ))}
+            <p class="duo-qa__gap"><Phrase text={item.difference} /></p>
+          </div>
+        ))}
+      </fieldset>
+    </section>
+
+    <section class="sheet sheet--ink duo-film" id="trailer" aria-labelledby="film">
+      <div class="sheet__head">
+        <BigLine id="film" text={page.trailer.line} />
+        <p class="sheet__sub">{page.trailer.sub}</p>
+      </div>
+      <div class="duo-film__box">
+        <video controls playsinline preload="none" poster="/images/ama/ama-1223-trailer-frame.webp" width="1280" height="720" aria-label="第一場 AMA 的 75 秒片段，畫面上有中文字幕">
+          <source src="/videos/ama-1223-trailer.mp4" type="video/mp4" />
+        </video>
+        <button class="buy" type="button" data-ama-play hidden><Play size={26} fill="currentcolor" aria-hidden="true" /> 播放片段</button>
+      </div>
+    </section>
+
+    <section class="sheet" aria-labelledby="change">
+      <div class="sheet__head"><BigLine id="change" text={page.change.line} /></div>
+      <div class="change">
+        <img src={page.change.scene.src} alt={page.change.scene.alt} width="760" height="760" loading="lazy" decoding="async" />
+        <ul>{page.change.rows.map(([before, after]) => <li><s>{before}</s><strong><Phrase text={after} /></strong></li>)}</ul>
+      </div>
+    </section>
+
+    <p class="bar"><Phrase text={page.proof} /></p>
+
+    <section class="sheet duo-hosts" aria-label="我們兩個是誰">
+      {(['cab', 'dustin'] as const).map((key) => {
+        const host = page.hosts[key];
+        return (
+          <div class={`duo-host duo-host--${key}`}>
+            <div class="duo-host__text">
+              <p class="duo-host__name">{host.name}</p>
+              <BigLine text={host.line} />
+              <ul>{host.facts.map((fact) => <li>{fact}</li>)}</ul>
+              <a href={host.href} {...(host.href.startsWith('http') ? out : {})}>{host.more}</a>
+            </div>
+            <img src={faces[key]} alt="" width="826" height="900" loading="lazy" decoding="async" />
+          </div>
+        );
+      })}
+    </section>
+
+    <section class="sheet sheet--mist" aria-labelledby="voices">
+      <div class="sheet__head"><BigLine id="voices" text={page.voices.line} /></div>
+      <ul class="posts duo-voices">
+        {page.voices.posts.map((post) => (
+          <li>
+            <blockquote>{post.text.map((line, index) => (index === post.hot ? <mark>{line}</mark> : line))}</blockquote>
+            <p>第一場的參加者</p>
+            <a href={post.url} {...out}>到 Threads 看原文</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="sheet sheet--ink duo-how" aria-labelledby="how">
+      <div class="sheet__head"><BigLine id="how" text={page.how.line} /></div>
+      <ol>{page.how.steps.map((step) => <li><h3>{step.title}</h3><p>{step.body}</p></li>)}</ol>
+    </section>
+
+    <section class="sheet duo-shop" id="sessions" aria-labelledby="shop">
+      <div class="sheet__head"><BigLine id="shop" text={page.shop.line} /></div>
+
+      <div class="duo-ticket" id="next">
+        {next && (
+          <div class="duo-ticket__open" data-ama-state="open" hidden={!open}>
+            <div class="duo-ticket__date"><p>下一場</p><p class="duo-ticket__day"><span>{next.month}</span><i>/</i><span>{next.day}</span></p><p>{next.weekday}<br />{next.time}</p></div>
+            <div class="duo-ticket__body">
+              <h3>{next.topic}</h3>
+              <p class="duo-ticket__pitch">{next.pitch}</p>
+              <ul class="option__facts">{next.asks.map((item) => <li>{item}</li>)}</ul>
+            </div>
+            <div class="duo-ticket__stub">
+              <p class="duo-ticket__seats">只收 {next.seats} 位</p>
+              <p class="price"><small>NT$</small>{next.price.toLocaleString('en-US')}</p>
+              <a class="buy" href={withAmaAttribution(next.url, 'ama_page_next')} {...out} data-analytics-placement="ama_ticket">報名這場 <ArrowRight size={24} aria-hidden="true" /></a>
+              <p class="buy__note" data-ama-countdown>開始前都可以報名，額滿就關</p>
+            </div>
+          </div>
+        )}
+        <div class="duo-ticket__none" data-ama-state="none" hidden={open}>
+          <h3>下一場還沒定</h3>
+          <p>時間定了會更新在這裡，可以先看第一場聊了什麼。</p>
+        </div>
+      </div>
+
+      {replays.map((item, index) => (
+        <div class="duo-replay" id={index === 0 ? 'replay' : item.id}>
+          <img src={item.cover.src} alt={item.cover.alt} width="1280" height="720" loading="lazy" decoding="async" />
+          <div class="duo-replay__text">
+            <p class="duo-replay__name">{item.name}</p>
+            <h3>{item.title}</h3>
+            <ul class="option__facts">{item.facts.map((fact) => <li>{fact}</li>)}</ul>
+            <p class="price"><small>NT$</small>{item.price.toLocaleString('en-US')}</p>
+            <a class="buy buy--ink" href={withAmaAttribution(item.url, 'ama_page_replay')} {...out} data-analytics-placement="ama_replay">買這場回放 <ArrowRight size={24} aria-hidden="true" /></a>
+          </div>
+          <ol class="duo-replay__list">{item.questions.map((question) => <li>{question}</li>)}</ol>
+        </div>
+      ))}
+    </section>
+
+    <section class="sheet" aria-labelledby="whom">
+      <div class="sheet__head"><BigLine id="whom" text={page.whom.line} /></div>
+      <ul class="scenes scenes--who">{page.whom.scenes.map((scene) => <li><img src={scene.src} alt={scene.alt} width="760" height="760" loading="lazy" decoding="async" /><p><Phrase text={scene.text} /></p></li>)}</ul>
+      <p class="bar bar--quiet">還沒開始用 AI 的話，先別買，從<a href="/resources/">免費資源</a>開始就好。</p>
+    </section>
+
+    <section class="sheet sheet--mist duo-ask" aria-labelledby="faq">
+      <BigLine id="faq" text="報名前，／你可能【想問這些】" />
+      <div class="ask">
+        {amaFaq.map((item, index) => <details open={index === 0}><summary>{item.q}</summary><p>{item.a}</p></details>)}
+        <details><summary>還有別的問題？</summary><p>寫信到 <a href="mailto:support@agentcrew.cc">support@agentcrew.cc</a>。</p></details>
+      </div>
+    </section>
+
+    <section class="sheet sheet--ink duo-last" aria-labelledby="last">
+      <div class="duo-last__text">
+        <BigLine id="last" text={page.last.line} />
+        {page.last.body.map((line) => <p>{line}</p>)}
+        {next && <a class="buy buy--big" href={withAmaAttribution(next.url, 'ama_page_next')} {...out} data-analytics-placement="ama_last" data-ama-state="open" hidden={!open}>報名 {next.month}/{next.day} 這場 <ArrowRight size={28} aria-hidden="true" /></a>}
+        <a class="buy buy--big" href="#replay" data-ama-state="none" hidden={open}>先看第一場回放 <ArrowRight size={28} aria-hidden="true" /></a>
+      </div>
+      <div class="duo-hero__stage" aria-hidden="true">
+        {(['cab', 'dustin'] as const).map((key) => <div class={`duo-half duo-half--${key}`}><img src={faces[key]} alt="" width="826" height="900" loading="lazy" decoding="async" /></div>)}
+      </div>
+    </section>
+  </article>
+
+  {next && (
+    <div class="buybar buybar--ama" data-ama-state="open" hidden={!open}>
+      <p>NT${next.price.toLocaleString('en-US')}<small>{next.month}/{next.day}（{next.weekday.slice(-1)}）{next.time.slice(0, 5)}</small></p>
+      <a href={withAmaAttribution(next.url, 'ama_page_next')} {...out} data-analytics-placement="ama_bar">報名這場</a>
+    </div>
+  )}
+
+  <script is:inline define:vars={{ previewing }}>
+    (() => {
+      const root = document.querySelector('[data-ama]');
+      if (!root) return;
+      const end = Date.parse(root.dataset.closesAt || '');
+      const closed = !end || Date.now() >= end || (previewing && new URLSearchParams(location.search).get('state') === 'none');
+      document.querySelectorAll('[data-ama-state]').forEach((el) => { el.hidden = (el.dataset.amaState === 'none') !== closed; });
+      const play = document.querySelector('[data-ama-play]');
+      const film = play.previousElementSibling;
+      play.hidden = false;
+      play.addEventListener('click', () => { film.play(); film.focus(); });
+      film.addEventListener('play', () => { play.hidden = true; });
+      const left = document.querySelector('[data-ama-countdown]');
+      if (closed || !left) return;
+      const hours = Math.floor((end - Date.now()) / 36e5);
+      if (hours < 24 * 14) left.textContent = `離開始還有 ${hours >= 24 ? `${Math.floor(hours / 24)} 天 ` : ''}${hours % 24} 小時，額滿就關`;
+    })();
+  </script>
+</BaseLayout>
+
+<script>
+  // 第一屏滑走後，手機底部才出現報名列；走到買票那段和最後一段就收起來，不重複擋。
+  document.addEventListener('astro:page-load', () => {
+    const bar = document.querySelector<HTMLElement>('.buybar--ama');
+    const spots = ['.duo-hero', '#sessions', '.duo-last'].map((selector) => document.querySelector(selector)).filter((spot) => spot !== null);
+    if (!bar || !spots.length) return;
+    const visible = new Set<Element>(spots);
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) entry.isIntersecting ? visible.add(entry.target) : visible.delete(entry.target);
+      bar.toggleAttribute('data-show', visible.size === 0);
+    });
+    for (const spot of spots) observer.observe(spot);
+  });
+</script>

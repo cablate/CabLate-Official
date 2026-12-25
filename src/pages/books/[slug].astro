@@ -73,7 +73,7 @@ const graph = {
         <p class="sheet__sub">{page.hero.sub}</p>
         <BookPrice book={book} />
         <div class="hero__go">
-          <a class="buy buy--big" href={buyHref('book_top')} target="_blank" rel="noopener" data-analytics-book={book.slug} data-analytics-placement="book_top">{buyText} <ArrowRight size={28} strokeWidth={3} aria-hidden="true" /></a>
+          <a class="buy buy--big" href={buyHref('book_top')} target="_blank" rel="noopener" data-analytics-book={book.slug} data-analytics-placement="book_top">{buyText} <ArrowRight size={28} aria-hidden="true" /></a>
           {!solo && <a class="buy buy--line" href={withCabAiAttribution(bundle.buyUrl, 'books_bundle_book_top')} target="_blank" rel="noopener" data-analytics-book="bundle" data-analytics-placement="book_top">兩本一起 {formatPrice(bundle.price)}</a>}
           <p class="buy__note">{book.delivery}，收到後 7 天內可以退款</p>
           {solo && <a class="hero__more" href="#contents">先看每一章寫什麼</a>}
@@ -140,7 +140,7 @@ const graph = {
         <ul class="inside__notes">{page.inside.notes.map((note) => <li>{note}</li>)}</ul>
       </figure>
       <div class="inside__go">
-        <a class="buy buy--big" href="#buy">{page.buy} <ArrowRight size={28} strokeWidth={3} aria-hidden="true" /></a>
+        <a class="buy buy--big" href="#buy">{page.buy} <ArrowRight size={28} aria-hidden="true" /></a>
       </div>
     </section>
 
@@ -197,7 +197,7 @@ const graph = {
       <div class="half__text">
         <BigLine id="writer" text={page.writer.line} />
         {page.writer.body.map((line) => <p>{line}</p>)}
-        <a class="buy buy--big" href="#buy">{page.buy} <ArrowRight size={28} strokeWidth={3} aria-hidden="true" /></a>
+        <a class="buy buy--big" href="#buy">{page.buy} <ArrowRight size={28} aria-hidden="true" /></a>
         <a class="writer__more" href="/about/">我是 Cab，多認識我一點</a>
       </div>
       <img class="half__photo writer__photo" src="/images/photos/taichung-reminders-bright.webp" width="1500" height="1000" loading="lazy" decoding="async" alt="Cab 站在投影幕旁，講他怎麼把提醒留給 AI" />

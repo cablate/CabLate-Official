@@ -26,6 +26,7 @@ export const GET: APIRoute = async () => {
 - [免費 AI 工作流健檢](https://cablate.com/expertise/): 用五個問題找出最該先改的地方，約 3 分鐘
 - [課程與手冊](https://cablate.com/courses/): AgentSkill 課程、Claude Code 深度工程手冊
 ${onSale.map((book) => `- [電子書${book.title}](https://cablate.com/books/${book.slug}/): ${book.summary}`).join('\n')}
+- [Cab × Dustin AMA](https://cablate.com/ama/): 和 Dustin 合辦的線上問答，同一個 AI 問題聽兩種做法
 - [免費資源](https://cablate.com/resources/): 免費中文 PDF，填 email 當場下載
 - [電子報](https://cablate.com/newsletter/): 分享 AI 實戰經驗、新的資源，以及課程和講座的消息。
 
