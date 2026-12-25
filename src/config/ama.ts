@@ -7,7 +7,7 @@
  * 大標寫法跟賣書頁一樣：「／」換行，【 】裡的字變重點色。
  */
 import commonData from '../ama/data/common.json';
-import { isOpen, nth, when } from '../ama/page.mjs';
+import { filled, isOpen, nth, problems, when } from '../ama/page.mjs';
 
 export const amaHref = '/ama/';
 export const common = commonData;
@@ -15,8 +15,14 @@ export const amaName = common.name;
 
 type AmaSession = typeof import('../ama/data/1230.json') | typeof import('../ama/data/1223.json');
 const files = import.meta.glob<AmaSession>('../ama/data/[0-9]*.json', { eager: true, import: 'default' });
+/** 有缺就停下來說是哪一格；圖片影片在不在，由單場頁檢查 */
+const complete = ([path, session]: [string, AmaSession]) => {
+  const missing = problems(session);
+  if (missing.length) throw new Error(`${path.replace('..', 'src')} 還沒填好：\n- ${missing.join('\n- ')}`);
+  return filled(session);
+};
 /** 新的在前 */
-export const amaSessions = Object.values(files).sort((a, b) => Date.parse(b.start) - Date.parse(a.start));
+export const amaSessions = Object.entries(files).map(complete).sort((a, b) => Date.parse(b.start) - Date.parse(a.start));
 
 export const pageHref = (session: AmaSession) => `${amaHref}${session.slug}/`;
 const withReplay = amaSessions.filter((session) => session.replay !== null);
@@ -42,15 +48,17 @@ export const replays = withReplay.flatMap((session) => (session.replay ? [{
   title: session.topic,
   price: session.replay.price,
   cover: { src: `/images/ama/${session.replay.cover.image}`, alt: session.replay.cover.alt },
-  facts: session.replay.facts.map((fact) => fact.replace('{minutes}', String(session.replay.minutes)).replace('{days}', String(session.replay.days))),
+  facts: session.replay.facts,
   questions: session.replay.chapters.list.map((chapter) => chapter.title),
   url: session.replay.buy,
   page: pageHref(session),
 }] : []));
 
-/** 首頁「同一題，兩種答案」和參加者的話，跟著最新一場回放走 */
-export const twoAnswers = withReplay.find((session) => session.replay?.answers)?.replay?.answers.list ?? [];
-const voices = withReplay.find((session) => session.replay?.voices)?.replay?.voices.posts ?? [];
+/** 首頁的片段、「同一題，兩種答案」和參加者的話，各自拿最新一場有放的 */
+const answersFrom = withReplay.find((session) => session.replay?.answers);
+const voicesFrom = withReplay.find((session) => session.replay?.voices);
+export const twoAnswers = answersFrom?.replay?.answers.list ?? [];
+const trailer = latestReplay?.replay?.trailer;
 
 const art = (name: string) => `/images/ama/${name}.webp`;
 
@@ -70,8 +78,15 @@ export const amaPage = {
     ],
     bar: '你現在卡住的地方，我們很可能也遇過',
   },
-  answers: { line: '同一題，／我們常常／【答得不一樣】', sub: '選一題，看第一場當天我們各自怎麼答。' },
-  trailer: { line: '75 秒，／看我們【怎麼答】', sub: '第一場的片段，有字幕，不開聲音也看得懂。' },
+  answers: { line: '同一題，／我們常常／【答得不一樣】', sub: `選一題，看${answersFrom ? nth(answersFrom) : ''}當天我們各自怎麼答。` },
+  trailer: {
+    line: `${trailer?.seconds} 秒，／看我們【怎麼答】`,
+    sub: `${latestReplay ? nth(latestReplay) : ''}的片段，有字幕，不開聲音也看得懂。`,
+    from: latestReplay ? nth(latestReplay) : '',
+    seconds: trailer?.seconds,
+    poster: `/images/ama/${trailer?.poster}`,
+    video: `/videos/${trailer?.video}`,
+  },
   change: {
     line: '兩種做法，／哪種【適合你】？',
     scene: { src: art('go'), alt: '一個人拿著畫好路線的地圖，指著前方大步走' },
@@ -86,8 +101,9 @@ export const amaPage = {
     dustin: { name: 'Dustin', line: '先砍掉不必做的，／剩下的給 AI', facts: ['沒有程式背景，AgentCrew Academy 創辦人', '教了 12 年 GMAT，帶過 1,000 多位學生', '現在也教 AI，帶過 150 多位學員'], href: 'https://www.agentcrew.cc/', more: '多認識 Dustin' },
   },
   voices: {
-    line: '第一場結束，／他們【自己發了文】',
-    posts: voices,
+    from: voicesFrom ? nth(voicesFrom) : '',
+    line: `${voicesFrom ? nth(voicesFrom) : ''}結束，／他們【自己發了文】`,
+    posts: voicesFrom?.replay?.voices.posts ?? [],
   },
   how: common.how,
   shop: { line: '想問，來現場。／想先聽，【看回放】' },

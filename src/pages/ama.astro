@@ -31,7 +31,7 @@ const graph = {
 };
 ---
 
-<BaseLayout title="Cab × Dustin AMA：你帶問題來，我們給你兩種答案" description="AI 用到卡住，直接來問。工程師出身的 Cab 和沒有程式背景的 Dustin，同一題當場說各自會怎麼做。看下一場時間、買第一場回放。" image="/images/ama/og.jpg" imageAlt="Cab × Dustin AMA：你帶問題來，我們給你兩種答案" imageWidth={1200} imageHeight={630} faq={amaFaq.map(({ q, a }) => ({ question: q, answer: a }))}>
+<BaseLayout title="Cab × Dustin AMA：你帶問題來，我們給你兩種答案" description="AI 用到卡住，直接來問。工程師出身的 Cab 和沒有程式背景的 Dustin，同一題當場說各自會怎麼做。看下一場時間、買上一場回放。" image="/images/ama/og.jpg" imageAlt="Cab × Dustin AMA：你帶問題來，我們給你兩種答案" imageWidth={1200} imageHeight={630} faq={amaFaq.map(({ q, a }) => ({ question: q, answer: a }))}>
   <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(graph)} />
 
   <article class="sheets duo" data-ama="home" data-preview={previewing ? '' : undefined} data-closes-at={next?.closesAt}>
@@ -41,7 +41,7 @@ const graph = {
         <p class="sheet__sub">{page.hero.sub}</p>
         <div class="duo-hero__go">
           <a class="buy buy--big" href="#sessions">看場次和回放 <ArrowRight size={28} aria-hidden="true" /></a>
-          <a class="hero__more" href="#trailer">先看 75 秒片段</a>
+          <a class="hero__more" href="#trailer">先看 {page.trailer.seconds} 秒片段</a>
         </div>
       </div>
       <div class="duo-hero__stage">
@@ -51,7 +51,7 @@ const graph = {
     </header>
     <p class="bar bar--sun">
       {next && <a href="#next" data-ama-state="open" hidden={!open}><span>下一場 {next.month}/{next.day}（{next.weekday.slice(-1)}）{next.time}</span><span>{next.topic}</span><span>只收 {next.seats} 位 <ArrowRight size={22} aria-hidden="true" /></span></a>}
-      <a href="#replay" data-ama-state="none" hidden={open}><span>下一場時間還沒定，先看第一場回放 <ArrowRight size={22} aria-hidden="true" /></span></a>
+      <a href="#replay" data-ama-state="none" hidden={open}><span>下一場時間還沒定，先看{page.trailer.from}回放 <ArrowRight size={22} aria-hidden="true" /></span></a>
     </p>
 
     <section class="sheet" aria-labelledby="worry">
@@ -90,8 +90,8 @@ const graph = {
         <p class="sheet__sub">{page.trailer.sub}</p>
       </div>
       <div class="duo-film__box">
-        <video controls playsinline preload="none" poster="/images/ama/ama-1223-trailer-frame.webp" width="1280" height="720" aria-label="第一場 AMA 的 75 秒片段，畫面上有中文字幕">
-          <source src="/videos/ama-1223-trailer.mp4" type="video/mp4" />
+        <video controls playsinline preload="none" poster={page.trailer.poster} width="1280" height="720" aria-label={`${page.trailer.from} AMA 的 ${page.trailer.seconds} 秒片段，畫面上有中文字幕`}>
+          <source src={page.trailer.video} type="video/mp4" />
         </video>
         <button class="buy" type="button" data-ama-play hidden><Play size={26} fill="currentcolor" aria-hidden="true" /> 播放片段</button>
       </div>
@@ -124,18 +124,18 @@ const graph = {
       })}
     </section>
 
-    <section class="sheet sheet--mist" aria-labelledby="voices">
+    {page.voices.posts.length > 0 && <section class="sheet sheet--mist" aria-labelledby="voices">
       <div class="sheet__head"><BigLine id="voices" text={page.voices.line} /></div>
       <ul class="posts duo-voices">
         {page.voices.posts.map((post) => (
           <li>
             <blockquote>{post.text.map((line, index) => (index === post.hot ? <mark>{line}</mark> : line))}</blockquote>
-            <p>第一場的參加者</p>
+            <p>{page.voices.from}的參加者</p>
             <a href={post.url} {...out}>到 Threads 看原文</a>
           </li>
         ))}
       </ul>
-    </section>
+    </section>}
 
     <section class="sheet sheet--ink duo-how" aria-labelledby="how">
       <div class="sheet__head"><BigLine id="how" text={page.how.line} /></div>
@@ -165,7 +165,7 @@ const graph = {
         )}
         <div class="duo-ticket__none" data-ama-state="none" hidden={open}>
           <h3>下一場還沒定</h3>
-          <p>時間定了會更新在這裡，可以先看第一場聊了什麼。</p>
+          <p>時間定了會更新在這裡，可以先看{page.trailer.from}聊了什麼。</p>
         </div>
       </div>
 
@@ -204,7 +204,7 @@ const graph = {
         <BigLine id="last" text={page.last.line} />
         {page.last.body.map((line) => <p>{line}</p>)}
         {next && <a class="buy buy--big" href={withAmaAttribution(next.url, 'ama_page_next')} {...out} data-analytics-placement="ama_last" data-ama-state="open" hidden={!open}>報名 {next.month}/{next.day} 這場 <ArrowRight size={28} aria-hidden="true" /></a>}
-        <a class="buy buy--big" href="#replay" data-ama-state="none" hidden={open}>先看第一場回放 <ArrowRight size={28} aria-hidden="true" /></a>
+        <a class="buy buy--big" href="#replay" data-ama-state="none" hidden={open}>先看{page.trailer.from}回放 <ArrowRight size={28} aria-hidden="true" /></a>
       </div>
       <div class="duo-hero__stage" aria-hidden="true">
         {(['cab', 'dustin'] as const).map((key) => <div class={`duo-half duo-half--${key}`}><img src={faces[key]} alt="" width="826" height="900" loading="lazy" decoding="async" /></div>)}

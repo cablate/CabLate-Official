@@ -12,7 +12,7 @@
     document.querySelectorAll('[data-ama-state]').forEach((block) => { block.hidden = (block.dataset.amaState === 'none') !== closed; });
     const left = document.querySelector('[data-ama-countdown]');
     const hours = Math.floor((end - Date.now()) / 36e5);
-    if (left && !closed && hours < 24 * 14) left.textContent = `離開始還有 ${hours >= 24 ? `${Math.floor(hours / 24)} 天 ` : ''}${hours % 24} 小時，額滿就關`;
+    if (left && !closed && hours < 24 * 14) left.textContent = `離開始還有 ${hours >= 24 ? `${Math.floor(hours / 24)}\u00a0天 ` : ''}${hours % 24}\u00a0小時，額滿就關`;
   };
   update();
   // 頁面一直開著的人，時間到也會換

@@ -16,17 +16,28 @@ const esc = (text) => String(text).replace(/[&<>"]/g, (char) => ({ '&': '&amp;',
 const join = (list, make) => list.map(make).join('');
 const money = (value) => value.toLocaleString('en-US');
 
-/** 短句只在「／」和標點後面換行，不把詞拆開；一段超過 12 個字寬才照一般規則斷行 */
-const phrase = (text) => {
-  const wide = (part) => [...part].reduce((sum, char) => sum + (char.charCodeAt(0) < 256 ? 0.55 : 1), 0);
-  const parts = text.replaceAll(' ', '\u00a0').split(/／|(?<=[，。？；])/).filter(Boolean);
-  return `<span class="phrase">${parts.map((part) => (wide(part) > 12 ? `<span class="phrase__long">${esc(part)}</span>` : esc(part))).join('<wbr>')}</span>`;
+/** 內文只在詞和詞之間換行（配 .words 的 keep-all），數字和後面的單位不拆開 */
+const segmenter = new Intl.Segmenter('zh-Hant', { granularity: 'word' });
+const HAN = /^\p{Script=Han}+$/u;
+const words = (text) => {
+  const list = Array.from(segmenter.segment(text.replace(/(\d) (?=\p{Script=Han})/gu, '$1\u00a0')), ({ segment }) => segment);
+  const html = list.map((word, index) => {
+    const [last = '', next = ''] = [list[index - 1], list[index + 1]];
+    // 單獨一個字多半是詞的一部分，跟著前後的字走；標點前只剩一個字也不換行
+    const alone = word.length === 1 && (!HAN.test(next) || '的了嗎呢著過書裡上下到得出成流多家個件題場次位種段事'.includes(word));
+    const split = HAN.test(last) && HAN.test(word) && (last.length > 1 || '的了在'.includes(last)) && !alone;
+    return (split ? '<wbr>' : '') + esc(word);
+  });
+  return `<span class="words">${html.join('')}</span>`;
 };
+
+/** 短句先在「／」和標點後面換行，一段放不下才在詞和詞之間換 */
+const phrase = (text) => `<span class="phrase">${join(text.split(/／|(?<=[，。？；])/).filter(Boolean), words)}</span>`;
 
 const big = (text, { as = 'h2', id = '', before = '' } = {}) => {
   const line = (value) => {
     const parts = value.split(/(【.+?】)/).filter(Boolean);
-    return `<span${/^【.{1,5}】$/.test(value) ? ' class="loud"' : ''}>${join(parts, (part) => (part.startsWith('【') ? `<em>${esc(part.slice(1, -1))}</em>` : esc(part)))}</span>`;
+    return `<span${/^【.{1,5}】$/.test(value) ? ' class="loud"' : ''}>${parts.map((part, index) => (part.startsWith('【') ? `<em${index ? ' class="mid"' : ''}>${esc(part.slice(1, -1))}</em>` : esc(part))).join('')}</span>`;
   };
   return `<${as}${id ? ` id="${id}"` : ''} class="big">${before}${join(text.split('／'), line)}</${as}>`;
 };
@@ -49,8 +60,15 @@ export const isOpen = (item, now = Date.now()) => !isReplay(item) && now < Date.
 const variables = (item) => {
   const { md, short, from } = when(item);
   const main = item.replay ?? item.session;
-  return { md, date: `${md}（${short}）${from}`, price: `NT$${money(main.price)}`, seats: item.session?.seats, minutes: item.replay?.minutes, days: item.replay?.days };
+  return { md, date: `${md}（${short}）${from}`, price: Number.isFinite(main.price) ? `NT$${money(main.price)}` : undefined, seats: item.session?.seats, minutes: item.replay?.minutes, days: item.replay?.days };
 };
+
+/** {price} 這種欄位名稱。中文和大寫也抓，打錯才擋得到 */
+const FIELD = /\{([^{}":,\s]+)\}/g;
+/** 認不得的欄位原樣留著，problems() 才看得到 */
+const put = (text, values) => text.replace(FIELD, (whole, key) => values[key] ?? whole);
+/** 把整份資料裡的 {price}、{date} 換成這一場的數字 */
+export const filled = (item) => JSON.parse(put(JSON.stringify(item), variables(item)));
 
 /** 沒填好就說清楚缺哪一格。exists(檔名) 有給的話，連圖片影片在不在都查。 */
 export function problems(item, exists = () => true) {
@@ -109,13 +127,13 @@ export function problems(item, exists = () => true) {
     file(looks?.image, 'session.looks.image');
     for (const side of KEYS) {
       need(says?.[side], `session.says.${side}：第一屏對話框裡的話`);
-      need(looks?.[side]?.line && looks[side].points?.length > 1, `session.looks.${side}：他會先看什麼，至少兩點`);
+      need(looks?.[side]?.line && looks[side].points?.length > 1, `session.looks.${side}：這位會先看什麼，至少兩點`);
     }
     need(asks?.line && asks.sub && asks.list?.length >= 4, 'session.asks：至少四個可以拿來問的題目');
   }
 
   const known = Object.keys(variables(item)).filter((key) => variables(item)[key] !== undefined);
-  for (const [, key] of JSON.stringify(item).matchAll(/\{([a-z]+)\}/g)) need(known.includes(key), `{${key}}：這一場沒有這個數字可以帶入`);
+  for (const [, key] of JSON.stringify(item).matchAll(FIELD)) need(known.includes(key), `{${key}}：沒有這個欄位可以帶入，這一場能用的是 ${known.map((name) => `{${name}}`).join(' ')}`);
   if (/待補|TODO|○○|＿/.test(JSON.stringify(item))) found.push('還有「待補」「TODO」或空格沒填');
   return [...new Set(found)];
 }
@@ -124,13 +142,14 @@ export function problems(item, exists = () => true) {
  * 算出一頁。side 是放在誰的網站；next 是下一場還沒開始的場次；latest 是最新一場有回放的場次。
  * 回傳標題、說明、內文 HTML、常見問題和結構化資料，外框由各自的網站提供。
  */
-export function render(item, { common, side, next = null, latest = null, now = Date.now() }) {
+export function render(source, { common, side, next = null, latest = null, now = Date.now() }) {
+  const item = filled(source);
   const site = common.sides[side];
   const order = site.first === 'dustin' ? ['dustin', 'cab'] : KEYS;
   const date = when(item);
   const replay = isReplay(item);
   const values = variables(item);
-  const fill = (text) => text.replace(/\{([a-z]+)\}/g, (_, key) => values[key]);
+  const fill = (text) => put(text, values);
   const image = (name) => site.images + name;
   const pageOf = (other) => site.page.replace('{slug}', other.slug);
   const faces = Object.fromEntries(KEYS.map((key) => [key, common.hosts[key]]));
@@ -160,10 +179,10 @@ export function render(item, { common, side, next = null, latest = null, now = D
   const target = replay ? next : item;
   const live = Boolean(target) && isOpen(target, now);
   const [whenOpen, whenOver] = [state(true), state(false)];
-  const faq = common.faq.filter(({ on }) => on.includes(replay ? 'replay' : 'session')).map(({ q, a }) => ({ q, a: fill(a) }));
+  const faq = common.faq.filter(({ on }) => on.includes(replay ? 'replay' : 'session')).map((entry) => ({ q: entry.q, a: fill(entry[side] ?? entry.a) }));
   const questions = `<section class="sheet duo-ask" aria-labelledby="faq">
     ${big(replay ? '買之前，／你可能【想問這些】' : '報名前，／你可能【想問這些】', { id: 'faq' })}
-    <div class="ask">${join(faq, ({ q, a }) => `<details${q === faq[0].q ? ' open' : ''}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`)}<details><summary>還有別的問題？</summary><p>寫信到 <a href="mailto:${common.support}">${common.support}</a>。</p></details></div>
+    <div class="ask">${join(faq, ({ q, a }) => `<details${q === faq[0].q ? ' open' : ''}><summary>${esc(q)}</summary><p>${words(a)}</p></details>`)}<details><summary>還有別的問題？</summary><p>寫信到 <a href="mailto:${common.support}">${common.support}</a>。</p></details></div>
   </section>`;
 
   const card = `<div class="sheets duo one one-card"><div class="sheet sheet--ink duo-hero">
@@ -174,8 +193,8 @@ export function render(item, { common, side, next = null, latest = null, now = D
   const attribute = target ? ` data-closes-at="${target.start}"` : '';
   const seo = item.seo[side];
   return {
-    title: fill(seo.title),
-    description: fill(seo.description),
+    title: seo.title,
+    description: seo.description,
     body: `<article class="sheets duo one" data-ama="${replay ? 'replay' : 'session'}"${attribute}>${body.main}</article>${body.bar}`,
     /** 1200×630 的分享縮圖，由 card.mjs 拍成圖檔 */
     card,
@@ -191,7 +210,7 @@ export function render(item, { common, side, next = null, latest = null, now = D
   <header class="sheet sheet--ink duo-hero" data-ama-rest>
     <div class="duo-hero__text">
       ${big(hero[side].line, { as: 'h1', before: names })}
-      <p class="sheet__sub">${esc(fill(hero[side].sub))}</p>
+      <p class="sheet__sub">${words(hero[side].sub)}</p>
       <div class="duo-hero__go" ${whenOpen}>${buy(register, 'session', '報名這場', 'ama_session_hero', ' buy--big')}${latest ? '<a class="hero__more" href="#see">先看我們怎麼答</a>' : ''}</div>
       <div class="duo-hero__go" ${whenOver}>${past}</div>
     </div>
@@ -213,7 +232,7 @@ export function render(item, { common, side, next = null, latest = null, now = D
     <div class="one-looks__two">${join(order, (key) => `<div class="one-look one-look--${key}">
       <p class="duo-answer__who">${face(key)}<small>${esc(faces[key].who)}</small></p>
       ${big(looks[key].line, { as: 'h3' })}
-      <ul class="option__facts">${join(looks[key].points, (point) => `<li>${esc(point)}</li>`)}</ul>
+      <ul class="option__facts">${join(looks[key].points, (point) => `<li>${words(point)}</li>`)}</ul>
     </div>`)}</div>
   </section>
 
@@ -224,12 +243,12 @@ export function render(item, { common, side, next = null, latest = null, now = D
 
   <section class="sheet duo-how one-how" aria-labelledby="how">
     <div class="sheet__head">${big(common.how.line, { id: 'how' })}</div>
-    <ol>${join(common.how.steps, (step) => `<li><h3>${esc(step.title)}</h3><p>${esc(step.body)}</p></li>`)}</ol>
+    <ol>${join(common.how.steps, (step) => `<li><h3>${phrase(step.title)}</h3><p>${words(step.body)}</p></li>`)}</ol>
   </section>
 ${latest ? `
   <section class="sheet sheet--mist one-see" id="see" aria-labelledby="see-title">
     <a href="${pageOf(latest)}"><img src="${image(latest.replay.trailer.poster)}" alt="${nth(latest)}的片段畫面" width="1280" height="720" loading="lazy" decoding="async"><b>${ICON.play}</b></a>
-    <div>${big('還在考慮？／先看我們【怎麼答】', { id: 'see-title' })}<p class="sheet__sub">${nth(latest)}剪了一段 ${latest.replay.trailer.seconds} 秒的片段，有字幕，不開聲音也看得懂。</p><a class="buy buy--ink" href="${pageOf(latest)}">看${nth(latest)}片段 ${ICON.arrow}</a></div>
+    <div>${big('先看片段，／聽我們【怎麼答】', { id: 'see-title' })}<p class="sheet__sub">${words(`${nth(latest)}剪了一段 ${latest.replay.trailer.seconds} 秒的片段，有字幕，不開聲音也看得懂。`)}</p><a class="buy buy--ink" href="${pageOf(latest)}">看${nth(latest)}片段 ${ICON.arrow}</a></div>
   </section>
 ` : ''}
   <section class="sheet duo-shop" id="ticket" aria-labelledby="ticket-title" data-ama-rest>
@@ -237,10 +256,10 @@ ${latest ? `
     <div class="duo-ticket">
       <div class="duo-ticket__open" ${whenOpen}>
         <div class="duo-ticket__date"><p>${nth(item)}</p><p class="duo-ticket__day"><span>${date.month}</span><i>/</i><span>${date.day}</span></p><p>${date.weekday}<br>${date.time}</p></div>
-        <div class="duo-ticket__body"><h3>${esc(item.topic)}</h3><p class="duo-ticket__pitch">${esc(pitch)}</p><ul class="option__facts">${join(facts, (fact) => `<li>${esc(fill(fact))}</li>`)}</ul></div>
+        <div class="duo-ticket__body"><h3>${words(item.topic)}</h3><p class="duo-ticket__pitch">${words(pitch)}</p><ul class="option__facts">${join(facts, (fact) => `<li>${words(fact)}</li>`)}</ul></div>
         <div class="duo-ticket__stub"><p class="duo-ticket__seats">只收 ${seats} 位</p><p class="price">${cost}</p>${buy(register, 'session', '報名這場', 'ama_session_ticket')}<p class="buy__note" data-ama-countdown>開始前都可以報名，額滿就關</p></div>
       </div>
-      <div class="duo-ticket__none" ${whenOver}><h3>這場已經開始，報名關了</h3><p>${latest ? `想聽我們怎麼答，可以先看${nth(latest)}的回放。` : '下一場時間定了會再公布。'}</p>${past}</div>
+      <div class="duo-ticket__none" ${whenOver}><h3>${phrase('這場報名已截止')}</h3><p>${words(latest ? `想聽我們怎麼答，可以先看${nth(latest)}的回放。` : '下一場時間定了會再公布。')}</p>${past}</div>
     </div>
   </section>
 
@@ -248,10 +267,8 @@ ${latest ? `
 
   <section class="sheet sheet--ink duo-last" aria-labelledby="last" data-ama-rest>
     <div class="duo-last__text">
-      ${big(`${date.md}${date.night ? ' 晚上' : ''}，／【換你來問】`, { id: 'last' })}
-      <p>報名後會先收到問卷，把你卡住的事寫下來，我們兩個看過才開始。</p>
-      <div ${whenOpen}>${buy(register, 'session', `報名 ${date.md} 這場`, 'ama_session_last', ' buy--big')}</div>
-      <div ${whenOver}>${past}</div>
+      <div ${whenOpen}>${big(`${date.md}${date.night ? ' 晚上' : ''}，／【換你來問】`, { id: 'last' })}<p>${words('報名後先填問卷，寫下最想解決的事和 AI 用到什麼程度，我們兩個會先讀過。')}</p>${buy(register, 'session', `報名 ${date.md} 這場`, 'ama_session_last', ' buy--big')}</div>
+      <div ${whenOver}>${big('下一場，／【換你來問】')}<p>${words(`時間定了會公布在 ${site.homeName}。`)}</p>${past}</div>
     </div>
     ${stage()}
   </section>`;
@@ -270,7 +287,7 @@ ${latest ? `
   <header class="sheet sheet--ink duo-hero one-play" data-ama-rest>
     <div class="duo-hero__text">
       ${big(hero[side].line, { as: 'h1', before: names })}
-      <p class="sheet__sub">${esc(fill(hero[side].sub))}</p>
+      <p class="sheet__sub">${words(hero[side].sub)}</p>
       <div class="duo-hero__go">${buy(url, 'replay', '買這場回放', 'ama_replay_hero', ' buy--big')}</div>
     </div>
     <div class="one-play__film">
@@ -284,33 +301,33 @@ ${latest ? `
   ${strip(['精修版', `${minutes}<i>分鐘</i>`], [['一次講', `${list.length} 題`], ['全片都有', '字幕、圖解'], ['可以看', `${days} 天`], ['價格', `NT$${money(price)}`]])}
 
   <section class="sheet one-nine" aria-labelledby="nine">
-    <div class="sheet__head">${big(chapters.line, { id: 'nine' })}<p class="sheet__sub">${esc(chapters.sub)}</p></div>
+    <div class="sheet__head">${big(chapters.line, { id: 'nine' })}<p class="sheet__sub">${words(chapters.sub)}</p></div>
     <div class="one-nine__bar" aria-hidden="true">${join(list, (chapter) => `<span style="flex-grow:${chapter.length}">${chapter.number}</span>`)}</div>
-    <ol>${join(list, (chapter) => `<li><img src="${image(chapter.image)}" alt="" width="800" height="450" loading="lazy" decoding="async"><div><p><b>${chapter.number}</b><span>${chapter.minutes} 分鐘</span></p><h3>${phrase(chapter.title)}</h3><p>${esc(chapter.body)}</p></div></li>`)}</ol>
+    <ol>${join(list, (chapter) => `<li><img src="${image(chapter.image)}" alt="" width="800" height="450" loading="lazy" decoding="async"><div><p><b>${chapter.number}</b><span>${chapter.minutes} 分鐘</span></p><h3>${phrase(chapter.title)}</h3><p>${words(chapter.body)}</p></div></li>`)}</ol>
   </section>
 ${answers ? `
   <section class="sheet sheet--mist duo-qa" aria-labelledby="answers">
     <div class="sheet__head">${big(answers.line, { id: 'answers' })}<p class="sheet__sub">${esc(answers.sub)}</p></div>
     <fieldset class="duo-qa__box">
       <legend class="duo-hide">選一題</legend>
-      ${join(answers.list, (answer) => { const id = `ama-q${answers.list.indexOf(answer)}`; return `<input class="duo-hide" type="radio" name="ama-question" id="${id}"${answer === answers.list[0] ? ' checked' : ''}><label for="${id}">${esc(answer.tab)}</label>`; })}
-      ${join(answers.list, (answer) => `<div class="duo-qa__panel"><h3>${esc(answer.question)}</h3>${join(order, (key) => `<div class="duo-answer duo-answer--${key}"><p class="duo-answer__who">${face(key)}</p><blockquote>「${esc(answer[key].quote)}」</blockquote><p>${esc(answer[key].body)}</p></div>`)}<p class="duo-qa__gap">${phrase(answer.difference)}</p></div>`)}
+      ${join(answers.list, (answer) => { const id = `ama-q${answers.list.indexOf(answer)}`; return `<input class="duo-hide" type="radio" name="ama-question" id="${id}"${answer === answers.list[0] ? ' checked' : ''}><label for="${id}">${phrase(answer.tab)}</label>`; })}
+      ${join(answers.list, (answer) => `<div class="duo-qa__panel"><h3>${phrase(answer.question)}</h3>${join(order, (key) => `<div class="duo-answer duo-answer--${key}"><p class="duo-answer__who">${face(key)}</p><blockquote>${words(`「${answer[key].quote}」`)}</blockquote><p>${words(answer[key].body)}</p></div>`)}<p class="duo-qa__gap">${phrase(answer.difference)}</p></div>`)}
     </fieldset>
   </section>
 ` : ''}${voices ? `
   <section class="sheet one-voices" aria-labelledby="voices">
     <div class="sheet__head">${big(voices.line, { id: 'voices' })}</div>
-    <ul class="posts duo-voices">${join(voices.posts, (post) => `<li><blockquote>${post.text.map((line, index) => (index === post.hot ? `<mark>${esc(line)}</mark>` : esc(line))).join('')}</blockquote><p>${nth(item)}的參加者</p><a href="${esc(post.url)}" ${out}>到 Threads 看原文</a></li>`)}</ul>
+    <ul class="posts duo-voices">${join(voices.posts, (post) => `<li><blockquote>${post.text.map((line, index) => `<span>${index === post.hot ? `<mark>${words(line)}</mark>` : words(line)}</span>`).join('')}</blockquote><p>${nth(item)}的參加者</p><a href="${esc(post.url)}" ${out}>到 Threads 看原文</a></li>`)}</ul>
   </section>
 ` : ''}
   <section class="sheet duo-shop" id="buy" aria-labelledby="buy-title" data-ama-rest>
-    <div class="sheet__head">${big('不用等下一場，／【現在就能看】', { id: 'buy-title' })}</div>
+    <div class="sheet__head">${big('不用等下一場，／【回放在這裡】', { id: 'buy-title' })}</div>
     <div class="duo-replay">
       <img src="${image(cover.image)}" alt="${esc(cover.alt)}" width="1280" height="720" loading="lazy" decoding="async">
       <div class="duo-replay__text">
         <p class="duo-replay__name">${nth(item)}回放</p>
-        <h3>${esc(item.topic)}</h3>
-        <ul class="option__facts">${join(facts, (fact) => `<li>${esc(fill(fact))}</li>`)}</ul>
+        <h3>${words(item.topic)}</h3>
+        <ul class="option__facts">${join(facts, (fact) => `<li>${words(fact)}</li>`)}</ul>
         <p class="price"><small>NT$</small>${money(price)}</p>
         ${buy(url, 'replay', '買這場回放', 'ama_replay_card', ' buy--ink')}
       </div>
@@ -322,8 +339,8 @@ ${answers ? `
   <section class="sheet sheet--ink duo-last" aria-labelledby="last" data-ama-rest>
     <div class="duo-last__text">
       ${big('聽完還有問題，／【換你來問】', { id: 'last' })}
-      ${next ? `<div ${whenOpen}><p>下一場 ${when(next).md}（${when(next).short}）${when(next).from}，主題是${esc(next.topic)}，只收 ${next.session.seats} 位。</p><a class="buy buy--big" href="${pageOf(next)}">看下一場 ${ICON.arrow}</a></div>` : ''}
-      <div ${whenOver}><p>下一場時間定了會公布在 AMA 首頁。</p><a class="buy buy--big" href="${site.home}">回 AMA 首頁 ${ICON.arrow}</a></div>
+      ${next ? `<div ${whenOpen}><p>${words(`下一場 ${when(next).md}（${when(next).short}）${when(next).from}，主題是${next.topic}，只收 ${next.session.seats} 位。`)}</p><a class="buy buy--big" href="${pageOf(next)}">看下一場 ${ICON.arrow}</a></div>` : ''}
+      <div ${whenOver}><p>下一場時間定了會公布在 ${site.homeName}。</p><a class="buy buy--big" href="${site.home}">回 ${site.homeName} ${ICON.arrow}</a></div>
     </div>
     ${stage()}
   </section>`;
@@ -335,7 +352,7 @@ ${answers ? `
     return {
       '@type': 'Event',
       name: `${common.name} ${nth(item)}：${item.topic}`,
-      description: fill(seo.description),
+      description: seo.description,
       startDate: item.start,
       endDate: item.end,
       eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
@@ -350,7 +367,7 @@ ${answers ? `
     return {
       '@type': 'VideoObject',
       name: `${common.name} ${nth(item)}片段：${item.topic}`,
-      description: fill(seo.description),
+      description: seo.description,
       thumbnailUrl: image(item.replay.trailer.poster),
       contentUrl: `${site.videos}${item.replay.trailer.video}`,
       uploadDate: item.end,

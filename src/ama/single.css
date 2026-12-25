@@ -3,14 +3,25 @@
 .duo-name i.duo-name__dustin { color: var(--sky); }
 .duo-hero__stage--dustin { grid-template-columns: 1fr 1.08fr; }
 .one .buy svg { flex: none; }
+.buybar--ama a { white-space: nowrap; }
+/* 只在詞和詞之間換行；短句的每一段自成一塊，放得下就不拆 */
+.words { word-break: keep-all; overflow-wrap: anywhere; }
+.one .phrase > .words { display: inline-block; }
+/* 黃底接在字後面時留一點空，不蓋到前一個字 */
+.one .big em.mid { margin-left: .07em; }
 @media (min-width: 56.01rem) {
   .one .duo-hero { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); }
-  .one .duo-hero .big { font-size: clamp(2.3rem, 4vw, 3.5rem); }
+  .one .one-play { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+  .one .duo-hero .big { font-size: clamp(2.3rem, 4.5vw, 3.9rem); }
+  .one .duo-ask .big { font-size: clamp(2.1rem, 3.8vw, 3.4rem); }
+}
+@media (min-width: 56.01rem) and (max-width: 72rem) {
+  .one .duo-say { left: 4%; padding: .6rem .8rem .7rem; font-size: 1.12rem; }
 }
 
 /* 日期條：最大的字是日期（回放頁是片長） */
 .one-strip { display: grid; grid-template-columns: repeat(5, auto); align-items: stretch; justify-content: space-between; padding: 0 var(--pad); background: var(--sun); color: var(--ink); font-variant-numeric: tabular-nums; }
-.one-strip > div { display: grid; align-content: center; gap: .1rem; padding: 1.3rem 0 1.4rem clamp(.8rem, 1.6vw, 1.4rem); border-left: 3px solid var(--ink); }
+.one-strip > div { display: grid; align-content: end; gap: .1rem; padding: 1.3rem 0 1.4rem clamp(.8rem, 1.6vw, 1.4rem); border-left: 3px solid var(--ink); }
 .one-strip > .one-strip__main { grid-template-columns: auto; padding-left: 0; border-left: 0; }
 .one-strip dt { font-weight: 700; line-height: 1.4; }
 .one-strip dd { font-family: var(--font-black); font-size: clamp(1.25rem, 1.9vw, 1.65rem); font-weight: 900; line-height: 1.3; white-space: nowrap; }
@@ -26,14 +37,18 @@
 .one-looks__two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .one-look { padding: clamp(2rem, 4vw, 3.2rem) clamp(1.5rem, 3.4vw, 3rem) clamp(2.4rem, 4.6vw, 3.6rem); background: var(--sun); }
 .one-look--dustin { background: var(--sky); }
-.one-look .duo-answer__who { flex-wrap: wrap; }
-.one-look .duo-answer__who small { font-family: var(--font-sans); font-size: 1rem; font-weight: 700; }
+.one-look .duo-answer__who { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; gap: 0 .9rem; line-height: 1.35; }
+.one-look .duo-answer__who span { grid-row: span 2; }
+.one-look .duo-answer__who small { grid-column: 2; align-self: start; font-family: var(--font-sans); font-size: 1rem; font-weight: 700; }
 .one-look--dustin .duo-answer__who img { top: 6%; left: -43%; width: 170% !important; }
-.one-look .big { margin-top: 1.4rem; font-size: clamp(1.9rem, 3.5vw, 2.8rem); line-height: 1.25; }
+.one-look .big { margin-top: 1.4rem; font-size: clamp(2rem, 3.9vw, 3.1rem); line-height: 1.25; }
+/* 兩邊字數不同，大小要一樣 */
+.one-look .big .loud { font-size: 1em; line-height: inherit; }
 .duo .one-look .big em { background: linear-gradient(transparent 14%, #fff 14% 94%, transparent 94%); }
 .one-look .option__facts { gap: .55rem; margin-top: 1.4rem !important; }
 
-/* 可以拿來問的題目：一人一句的對話框 */
+/* 可以拿來問的題目：一人一句的對話框。標題小一級，下一段的大標才跳得出來 */
+.one-asks .big { font-size: clamp(2.1rem, 9vw, 4rem); }
 .one-asks ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem clamp(1.2rem, 3vw, 2.6rem); padding: clamp(2rem, 4vw, 3rem) var(--pad) clamp(3.4rem, 6vw, 5rem); }
 .one-asks li { position: relative; display: grid; align-content: center; min-height: 6.4rem; padding: 1.2rem 1.6rem 1.3rem; border-radius: 1.6rem 1.6rem 1.6rem 0; background: #fff; color: var(--ink); font-family: var(--font-black); font-size: clamp(1.22rem, 2vw, 1.5rem); font-weight: 900; line-height: 1.45; text-wrap: balance; }
 .one-asks li:nth-child(even) { top: 2rem; border-radius: 1.6rem 1.6rem 0 1.6rem; }
@@ -52,12 +67,17 @@
 .one-see .buy { margin-top: 1.5rem; }
 
 /* 票 */
+.one .duo-ticket__stub .buy__note { text-wrap: wrap; word-break: keep-all; }
+.one .duo-replay .price { margin-bottom: 1.1rem; }
+.one-voices blockquote > span { display: block; text-wrap: balance; }
 .one .duo-shop .duo-ticket__none .buy { width: auto; }
 .one .duo-ticket__none .buy--big { margin-top: .6rem; }
 .one .duo-last__text > div > p { max-width: 34rem; margin-top: 1.2rem; font-size: 1.18rem; line-height: 1.8; text-wrap: pretty; }
 
 /* 回放頁第一屏：片子就是主角 */
-.one-play { grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr); min-height: min(42rem, 84svh); }
+.one-play { min-height: min(38rem, 80svh); }
+/* 播放鈕還在的時候先藏瀏覽器的控制列，兩個不疊在一起 */
+.one-play__film video:has(+ .buy:not([hidden]))::-webkit-media-controls { display: none; }
 .one-play__film { align-self: center; padding: 2rem var(--pad) 2rem 0; }
 .one-play__film .duo-film__box { margin: 0; }
 .one-play__film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 4px solid var(--sun); border-radius: 1rem; background: #000; }
@@ -76,6 +96,7 @@
 .one-nine li b { display: grid; place-items: center; min-width: 2.3rem; height: 2.3rem; border-radius: .6rem; background: var(--sun); font-family: var(--font-black); font-size: 1.35rem; font-weight: 900; line-height: 1; }
 .one-nine li:nth-child(even) b { background: var(--sky); }
 .one-nine h3 { margin-top: .6rem; font-family: var(--font-black); font-size: clamp(1.22rem, 1.8vw, 1.4rem); font-weight: 900; line-height: 1.4; text-wrap: balance; }
+.one-nine h3 .phrase > .words { display: block; }
 .one-nine h3 + p { margin-top: .35rem; color: var(--soft); font-size: 1.05rem; line-height: 1.6; text-wrap: pretty; }
 
 /* 分享縮圖：1200×630，只給 card.mjs 拍照用 */
@@ -96,7 +117,7 @@
   .one-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0; }
   .one-strip > div { padding: .85rem var(--pad) .95rem; border-top: 3px solid var(--ink); border-left: 0; }
   .one-strip > div:nth-child(odd) { border-left: 3px solid var(--ink); }
-  .one-strip > .one-strip__main { grid-column: 1 / -1; grid-template-columns: auto auto; align-items: center; justify-content: start; gap: .9rem; padding: 1rem var(--pad) 1.1rem; border: 0; }
+  .one-strip > .one-strip__main:first-child { grid-column: 1 / -1; grid-template-columns: auto auto; align-items: center; justify-content: start; gap: .9rem; padding: 1rem var(--pad) 1.1rem; border: 0; }
   .one-strip__main dt { order: 1; font-family: var(--font-black); font-size: 1.5rem; font-weight: 900; }
   .one-strip__main dd { font-size: 4.6rem; }
   .one-looks__head, .one-looks__two, .one-see, .one-play { grid-template-columns: minmax(0, 1fr); }
@@ -113,8 +134,12 @@
   .one-nine__bar span { height: 2.4rem; font-size: 1.1rem; }
   .one-nine ol { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
   .one-nine li { display: grid; grid-template-columns: 8.4rem minmax(0, 1fr); gap: 1rem; align-items: start; }
-  .one-nine li > img { border-radius: .7rem; aspect-ratio: 4 / 3; object-fit: cover; object-position: 30% 50%; }
+  .one-nine li > img { border-radius: .6rem; }
   .one-nine li div > p:first-child { margin-top: 0; }
   .one-nine li b { min-width: 1.9rem; height: 1.9rem; font-size: 1.15rem; }
-  .one-nine h3 { margin-top: .4rem; font-size: 1.2rem; }
+  .one-nine h3 { margin-top: .4rem; font-size: 1.18rem; }
+  .one .duo-qa__box label { padding-inline: .2rem; font-size: 1rem; }
+}
+@media (max-width: 23.5rem) {
+  .one-nine li { grid-template-columns: 6.6rem minmax(0, 1fr); gap: .8rem; }
 }

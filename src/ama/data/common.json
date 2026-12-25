@@ -7,7 +7,10 @@
       "who": "工程師出身，教過 700 多人",
       "photo": "cab-cut.webp",
       "alt": "Cab 拿著麥克風講話，一隻手指向旁邊",
-      "size": [1000, 893],
+      "size": [
+        1000,
+        893
+      ],
       "url": "https://cablate.com/about/"
     },
     "dustin": {
@@ -15,27 +18,93 @@
       "who": "沒有程式背景，教了 12 年 GMAT",
       "photo": "dustin-cut.webp",
       "alt": "Dustin 雙手抱胸，對著鏡頭笑",
-      "size": [826, 1100],
+      "size": [
+        826,
+        1100
+      ],
       "url": "https://www.agentcrew.cc/"
     }
   },
   "how": {
     "line": "沒有簡報，／沒有課綱，／【只回答問題】",
     "steps": [
-      { "title": "報名後，寫下你卡在哪", "body": "會前問卷只問兩件事：最想解決什麼、AI 用到什麼程度。" },
-      { "title": "我們兩個先讀過", "body": "會先看你的問卷，當天直接從問題聊起。" },
-      { "title": "當場答，聽不懂就追問", "body": "聽兩個人各自會怎麼做，不懂的地方可以接著問。" }
+      {
+        "title": "報名後，寫下你卡在哪",
+        "body": "會前問卷只問兩件事：最想解決什麼、AI 用到什麼程度。"
+      },
+      {
+        "title": "我們兩個先讀過",
+        "body": "會先看你的問卷，當天直接從問題聊起。"
+      },
+      {
+        "title": "當場答，聽不懂就追問",
+        "body": "聽兩個人各自會怎麼做，不懂的地方可以接著問。"
+      }
     ]
   },
   "faq": [
-    { "on": ["home", "session"], "q": "不會寫程式，聽得懂嗎？", "a": "聽得懂，Dustin 自己就沒有程式背景。不過我們不會從安裝開始教，平常已經在用 AI 的人會比較有收穫。" },
-    { "on": ["replay"], "q": "不會寫程式，看得懂嗎？", "a": "看得懂，Dustin 自己就沒有程式背景，每一題也都配了圖解。平常已經在用 AI、但常常卡住的人最適合；還沒用過 AI、想從安裝學起的話，先別買。" },
-    { "on": ["home", "session"], "q": "沒有特別想問的，也可以來嗎？", "a": "可以。聽別人問，常常也會聽到自己正在煩惱的事。" },
-    { "on": ["home", "session"], "q": "報名後臨時不能到，怎麼辦？", "a": "開始前 6 天內不退費，名額可以轉給別人，或保留到下一場。更早取消可以退款，會扣 150 元金流手續費。寫信到 support@agentcrew.cc 處理。" },
-    { "on": ["replay"], "q": "付款後，多久看得到？", "a": "1 個工作天內會寄到你的信箱，用 Google 帳號登入就能看，可以看 {days} 天。" },
-    { "on": ["home"], "q": "報名和回放怎麼付款？", "a": "按鈕會帶你到 Dustin 的 AgentCrew 網站，在那邊刷卡付款。" },
-    { "on": ["session", "replay"], "q": "怎麼付款？", "a": "按鈕會帶你到 Dustin 的 AgentCrew 網站，在那邊刷卡付款。" },
-    { "on": ["home", "replay"], "q": "回放可以問問題嗎？", "a": "回放只有影片，不含一對一提問和講義。想問自己的狀況，報名下一場比較適合。" }
+    {
+      "on": [
+        "home",
+        "session"
+      ],
+      "q": "不會寫程式，聽得懂嗎？",
+      "a": "聽得懂，Dustin 自己就沒有程式背景。不過我們不會從安裝開始教，平常已經在用 AI 的人會比較有收穫。"
+    },
+    {
+      "on": [
+        "replay"
+      ],
+      "q": "不會寫程式，看得懂嗎？",
+      "a": "看得懂。Dustin 自己就沒有程式背景，每題也都有圖解。平常已經在用 AI、但常常卡住的人最適合。如果還沒用過 AI、想從安裝學起，先別買。"
+    },
+    {
+      "on": [
+        "home",
+        "session"
+      ],
+      "q": "沒有特別想問的，也可以來嗎？",
+      "a": "可以。聽別人問，常常也會聽到自己正在煩惱的事。"
+    },
+    {
+      "on": [
+        "home",
+        "session"
+      ],
+      "q": "報名後臨時不能到，怎麼辦？",
+      "a": "開始前 6 天內不退費，名額可以轉給別人，或保留到下一場。更早取消可以退款，會扣 150 元金流手續費。寫信到 support@agentcrew.cc 處理。"
+    },
+    {
+      "on": [
+        "replay"
+      ],
+      "q": "付款後，多久看得到？",
+      "a": "付款後 1 個工作天內會寄到你的信箱，用 Google 帳號登入就能看，可以看 {days} 天。"
+    },
+    {
+      "on": [
+        "home"
+      ],
+      "q": "報名和回放怎麼付款？",
+      "a": "按鈕會帶你到 Dustin 的 AgentCrew 網站，在那邊刷卡付款。"
+    },
+    {
+      "on": [
+        "session",
+        "replay"
+      ],
+      "q": "怎麼付款？",
+      "a": "按鈕會帶你到 Dustin 的 AgentCrew 網站，在那邊刷卡付款。",
+      "dustin": "按鈕會帶你到付款頁，刷卡付款。"
+    },
+    {
+      "on": [
+        "home",
+        "replay"
+      ],
+      "q": "回放可以問問題嗎？",
+      "a": "回放只有影片，不含一對一提問和講義。想問自己的狀況，報名下一場比較適合。"
+    }
   ],
   "sides": {
     "cab": {
@@ -44,7 +113,8 @@
       "page": "/ama/{slug}/",
       "images": "/images/ama/",
       "videos": "/videos/",
-      "query": "utm_source=cablate&utm_medium=personal_site&utm_campaign=ama_{slug}_{kind}"
+      "query": "utm_source=cablate&utm_medium=personal_site&utm_campaign=ama_{slug}_{kind}",
+      "homeName": "AMA 首頁"
     },
     "dustin": {
       "first": "dustin",
@@ -52,7 +122,8 @@
       "page": "{slug}.html",
       "images": "assets/",
       "videos": "assets/",
-      "query": ""
+      "query": "",
+      "homeName": "AgentCrew 首頁"
     }
   }
 }
