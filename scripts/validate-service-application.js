@@ -90,7 +90,7 @@ expectText(styles, 'font-size: 1rem;', 'mobile form font size');
 for (const name of ['index', 'about', 'expertise', 'courses/index', 'services/enterprise', 'services/handover']) {
   rejectText(read(`src/pages/${name}.astro`), "getServiceApplicationHref('enterprise'", `${name} training route`);
 }
-expectText(read('src/pages/services/enterprise.astro'), 'href={trainingPartner.lineUrl}', 'enterprise partner contact');
+expectText(read('src/pages/services/enterprise.astro'), 'href={partner.lineUrl}', 'enterprise partner contact');
 expectText(application, "option.id !== 'enterprise'", 'enterprise removed from the form');
 for (const service of ['consulting', 'partnerships']) {
   // The speaking and content page was merged into the enterprise page on 2026-12-22.

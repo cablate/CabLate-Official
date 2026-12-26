@@ -1,6 +1,22 @@
 /* 服務頁的色塊海報風：配色和圖卡沿用首頁（home.css，它會自己載入 books.css），這裡只放服務頁自己的版位。 */
 @import './home.css';
 
+/* 企業內訓頁以數位簡報室為主角，整頁換成他們 logo 的藍和橘 */
+.poster.tbr { --pop: #3e559c; --pop-hover: #4c66b3; --pop-deep: #a96a12; --on-pop: #fff; --pop-on-ink: #f6b04e; }
+.poster.tbr .buy--big, .poster.tbr .svc-hero .buy { background: #f6b04e; color: var(--ink); box-shadow: 0 .45rem 0 var(--pop-deep); }
+.poster.tbr .buy--big:hover, .poster.tbr .svc-hero .buy:hover { background: #ffc97d; color: var(--ink); }
+.poster.tbr .svc-hero .tbr-logo { width: min(100%, 21rem); margin-left: -.5rem; }
+.poster.tbr .svc-hero .big { margin-top: 0; }
+.poster.tbr .sheet--pop .big em { color: #ffd08a; }
+.svc-topics.tbr-why li { grid-template-columns: minmax(0, 1fr); padding-block: 1.3rem 1.4rem; }
+.tbr-why li > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: center; gap: .3rem 2rem; }
+.tbr-ask ul { display: grid; gap: 1rem; margin: clamp(1.6rem, 3.2vw, 2.4rem) var(--pad) 0 !important; }
+.tbr-ask li { justify-self: start; max-width: 40rem; padding: .9rem 1.5rem 1rem; border-radius: 1.5rem 1.5rem 1.5rem .3rem; background: #fff; color: var(--ink); font-family: var(--font-black); font-size: clamp(1.2rem, 2.1vw, 1.6rem); font-weight: 900; line-height: 1.45; }
+.tbr-ask li:nth-child(2) { margin-left: clamp(0rem, 6vw, 5rem); }
+.poster .tbr-ask .buy { width: auto; margin: 2rem var(--pad) clamp(2.8rem, 5vw, 4.4rem); }
+@media (max-width: 56rem) { .poster .tbr-ask .buy { width: calc(100% - 2 * var(--pad)); } }
+.tbr-cab { margin-top: 1.2rem !important; }
+
 /* 第一屏：左邊講清楚，右邊一張斜切的現場照 */
 .svc-hero { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); min-height: min(38rem, 80svh); background: var(--pop); color: var(--on-pop); }
 .svc-hero__text { position: relative; z-index: 1; align-self: center; padding: clamp(2.2rem, 4vw, 3.6rem) 0 clamp(2.4rem, 4vw, 3.6rem) var(--pad); }

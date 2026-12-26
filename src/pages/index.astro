@@ -25,7 +25,8 @@ const articles = (await getCollection('articles'))
   .filter((entry) => !entry.data.draft)
   .sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf());
 
-const teamPlans = [['講座', '1–2 小時'], ['實作工作坊', '半日或全日'], ['兩日班或分週導入', '16 小時或分週']];
+const teamPlans = [['主題還沒想好', '可以先問'], ['預算還沒定', '可以先問'], ['需求訪談', '不收費']];
+const logo = trainingPartner.logo;
 const selfPlans = [['AI 工作流健檢', '免費', '/expertise/'], ['課程與手冊', 'NT$1,500 起', '/courses/'], ['專案諮詢', '60 分鐘 NT$5,000', '/services/consulting/']];
 ---
 
@@ -155,6 +156,7 @@ const selfPlans = [['AI 工作流健檢', '免費', '/expertise/'], ['課程與�
 
     <section class="sheet sheet--ink poster-last" aria-labelledby="last">
       <div class="poster-last__text">
+        <img class="tbr-logo" src={logo.src} alt={logo.alt} width={logo.width} height={logo.height} loading="lazy" decoding="async" />
         <BigLine id="last" text={page.last.line} />
         <p class="poster-ask">{page.last.ask.split('／').map((row) => <span>{row.split('＿＿').map((part, index) => <Fragment>{index > 0 && <i aria-label="你的答案"></i>}{part}</Fragment>)}</span>)}</p>
         <p class="sheet__sub">{page.last.body}</p>

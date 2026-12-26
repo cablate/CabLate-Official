@@ -133,8 +133,9 @@ const away = (href: string) => (href.startsWith('http') ? { target: '_blank', re
 
     <section class="sheet sheet--ink half" aria-labelledby="last-title">
       <div class="half__text">
-        <BigLine id="last-title" text="整個部門／【一起上】" />
-        <p class="sheet__sub">練習就用你們自己的工作。開課找數位簡報室，談需求不收費，想找我來上就說一聲「想找 Cab」。</p>
+        <img class="tbr-logo" src={trainingPartner.logo.src} alt={trainingPartner.logo.alt} width={trainingPartner.logo.width} height={trainingPartner.logo.height} loading="lazy" decoding="async" />
+        <BigLine id="last-title"text="整個部門／【一起上】" />
+        <p class="sheet__sub">想幫公司找課，問數位簡報室就好。還沒想清楚也能先問，不收費。</p>
         <a class="buy" href={trainingPartner.lineUrl} target="_blank" rel="noopener" data-analytics-placement="courses_team">用 LINE 問開課 <ArrowRight size={24} aria-hidden="true" /></a>
       </div>
       <img class="half__photo" style="object-position: 48% 50%" src="/images/photos/taichung-smile-1400.webp" alt="Cab 在台中小聚的投影幕前拿著麥克風講話" width="1400" height="897" loading="lazy" decoding="async" />

@@ -1,47 +1,46 @@
 ---
-/** 企業內訓。誰會來：替公司或部門找課的人；他要決定哪一種課適合、像我們這樣的團隊上過嗎、要不要去問。版位在 services.css。
-    2026-12-26 起開課直接聯絡數位簡報室（config/trainingPartner.ts），不走我們的申請表；內容合作才走。首頁連到這頁的 #taught-title。 */
+/** 企業內訓。誰會來：公司想找 AI 課、還沒想清楚要什麼的人；這頁只做一件事，讓他願意先傳 LINE 問數位簡報室。
+    主角是數位簡報室（logo、顏色、數字都用他們的，見 config/trainingPartner.ts），不列課程方案和報價流程，那些由他們談。
+    版位在 services.css。首頁連到這頁的 #taught-title。 */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { ArrowRight } from '@lucide/astro';
 import BigLine from '../../components/BigLine.astro';
 import Phrase from '../../components/Phrase.astro';
 import { getServiceApplicationHref } from '../../config/serviceApplication';
-import { companySessions, personEntity, proofPoints, publicSessions, teachingTopics } from '../../config/authority';
-import { partnerMail, trainingPartner } from '../../config/trainingPartner';
+import { companySessions } from '../../config/authority';
+import { partnerMail, trainingPartner as partner } from '../../config/trainingPartner';
 import '../../styles/services.css';
 
 const contentHref = getServiceApplicationHref('partnerships', 'enterprise_page');
-const [people, sessions, rating, followers] = proofPoints;
 
-const plans = [
-  { name: '講座', length: '1–2 小時', rows: [['適合', '主管想先看看，AI 到底能幫部門做掉哪些事'], ['課中', '現場示範，邊做邊回答問題'], ['人數', '不限'], ['課後', '簡報和後續學習建議']] },
-  { name: '實作工作坊', length: '半日 4 小時，或全日 6–7 小時', rows: [['適合', '大家都有 AI 帳號，卻還是只拿來問問題'], ['課中', '每人一台電腦，做自己平常的工作，現場講評'], ['人數', '15–35 人'], ['課後', '回收作品，給改善建議']] },
-  { name: '兩日班', length: '16 小時，也可以分週上', rows: [['適合', '想挑一段每週都在跑的流程，做到真的能用'], ['課中', '把工作交給 AI，再練習怎麼確認它沒做錯'], ['人數', '看場地和目標'], ['課後', '把做好的東西交接回部門']] },
+const scenes = [
+  { art: 'h1', text: '上次上完課，／現在沒人在用', alt: '上班族坐在筆電前，不知道該打什麼，桌邊堆著上課講義' },
+  { art: 'h2', text: '有人早就會了，／有人還沒登入', alt: '三個學員坐在一起，一個打呵欠、一個跟不上、一個已經做完' },
+  { art: 'h3', text: '老闆叫我找課，／我要從哪問起？', alt: '一個人背著背包，回到長長階梯的最底下' },
 ];
 
-const steps = [
-  ['傳 LINE 說你們要什麼', '講幾句就好，還沒想好主題也能問。'],
-  ['拿課綱和報價', '主題、時數、費用一起看，看完再決定要不要開。'],
-  ['帶著工作來上課', '練習用課前講好的題目，卡住就當場問。'],
-  ['把成果帶回部門', '做好的東西之後誰來用、誰來改，下課前講清楚。'],
+const reasons = [
+  ['業務和工程師，不上同一堂', '教材照部門和工作內容重寫，用你們會遇到的情況來示範。'],
+  ['公司用哪一套，就教哪一套', 'Claude、ChatGPT、Gemini、Microsoft 365 Copilot 都有人教。'],
+  ['下課後卡住，還找得到人', '課後有問答管道，想真的導入公司流程，也能接著往下談。'],
 ];
 
-const firstMessage = [
-  ['「要上課的是＿＿」', '哪個部門、大概幾個人。'],
-  ['「最花時間的是＿＿」', '每個禮拜都在做、做到很煩的那件事。'],
-  ['「想在＿＿月上課」', '還沒定也可以先問檔期。'],
-  ['「想找 Cab」', '想找我來上，就多加這一句。'],
+/** 給不知道怎麼開口的人照抄；是示意的問法，不是客人的留言 */
+const openers = [
+  '「我們有 20 個業務，／想用 AI 寫報價信，／要上多久？」',
+  '「主管想先聽一場，／可以只辦講座嗎？」',
+  '「公司只准用 Copilot，／這樣能上嗎？」',
 ];
 
 const faq = [
-  ['來上課的會是你嗎？', '想找我，訊息裡寫一句「想找 Cab」，日期排得開就是我來。數位簡報室還有其他講師，主題更適合別人的話，他們也會幫你找。'],
-  ['為什麼要找數位簡報室？', '實體課和企業內訓都是我跟他們一起辦的。時間和報價由他們處理，你問一個窗口就好。'],
-  ['同事程度差很多，可以一起上嗎？', '可以先把大家的狀況講出來。差太多的話，分成兩班通常比較好上。'],
-  ['只想辦一場講座，可以嗎？', '可以。想讓大家知道 AI 能做什麼，講座就夠了；希望同事回去真的改掉做事方式，就要留時間讓他們動手。'],
-  ['需要提供公司的內部資料嗎？', '一開始只要講你們在做什麼，請不要傳密碼、Token 或機密原文。上課真的要用到內部檔案，會先講好怎麼用、放在哪裡。'],
+  ['問了就要買嗎？', '不用。需求訪談不收費，聽完覺得不適合也沒關係。'],
+  ['幾個人才能開課？', '沒有硬性下限。數位簡報室的經驗是一個部門 8 到 15 人效果最好，3 人以上的小組也可以談。'],
+  ['可以開發票報公司帳嗎？', '可以開統一發票，抬頭打公司名稱。需要報價單或請購文件也能提供。'],
+  ['可以指定 Cab 來上嗎？', '可以，訊息裡寫一句「想找 Cab」。他們會先跟我對日期和主題，再回覆你能不能排。'],
+  ['需要先給公司的內部資料嗎？', '不用。先講你們在做什麼就好，請不要傳密碼、Token 或機密原文。'],
 ];
 
-const description = '企業 AI 內訓、實作工作坊與講座，練習直接用你們自己的工作。開課、報價與檔期由數位簡報室統一處理，用 LINE 就能問，也可以指定 Cab 來上。';
+const description = '想找企業 AI 內訓、講座或工作坊，直接用 LINE 問數位簡報室。主題還沒想好、預算還沒定也能先問，需求訪談不收費，也可以指定 Cab 來上。';
 
 const serviceJsonLd = {
   '@context': 'https://schema.org',
@@ -51,7 +50,7 @@ const serviceJsonLd = {
   description,
   url: 'https://cablate.com/services/enterprise/',
   image: 'https://cablate.com/og/pages/enterprise.png',
-  provider: personEntity,
+  provider: { '@type': 'Organization', name: partner.name, url: 'https://tbr.digital/', email: partner.email },
   areaServed: 'TW',
 };
 
@@ -65,104 +64,76 @@ const breadcrumbJsonLd = {
 };
 ---
 
-<BaseLayout title="企業 AI 內訓、實作工作坊與講座" description={description} image="/og/pages/enterprise.png" imageAlt="企業 AI 內訓，拿你們的工作來練" imageWidth={1200} imageHeight={630} faq={faq.map(([question, answer]) => ({ question, answer }))}>
+<BaseLayout title="企業 AI 內訓、實作工作坊與講座" description={description} image="/og/pages/enterprise.png" imageAlt="AI 帳號買了，同事還是不會用？用 LINE 問數位簡報室" imageWidth={1200} imageHeight={630} faq={faq.map(([question, answer]) => ({ question, answer }))}>
   <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(serviceJsonLd)} />
   <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbJsonLd)} />
 
-  <article class="sheets poster">
+  <article class="sheets poster tbr">
     <header class="sheet svc-hero">
       <div class="svc-hero__text">
-        <p class="svc-hero__who"><Phrase text={`實體課和企業內訓，／我跟${trainingPartner.name}一起辦`} /></p>
-        <h1 class="big"><span>企業 AI 內訓，</span><span>拿你們的</span><span><em>工作來練</em></span></h1>
-        <p class="sheet__sub">業務帶報價單，會計帶對帳表，工程師帶手上的需求。上課練的，就是你們明天要交的東西。</p>
-        <a class="buy buy--big" href={trainingPartner.lineUrl} target="_blank" rel="noopener" data-analytics-placement="enterprise_hero">用 LINE 問開課 <ArrowRight size={28} aria-hidden="true" /></a>
-        <a class="svc-hero__mail" href={partnerMail}>或寄信到 {trainingPartner.email}</a>
+        <img class="tbr-logo" src={partner.logo.src} alt={partner.logo.alt} width={partner.logo.width} height={partner.logo.height} fetchpriority="high" />
+        <h1 class="big"><span>AI 帳號買了，</span><span>同事還是</span><span><em>不會用</em>？</span></h1>
+        <p class="sheet__sub">跟數位簡報室說說你們的狀況。主題還沒想好、預算還沒定，都可以先問。</p>
+        <a class="buy buy--big" href={partner.lineUrl} target="_blank" rel="noopener" data-analytics-placement="enterprise_hero">用 LINE 問問看 <ArrowRight size={28} aria-hidden="true" /></a>
+        <a class="svc-hero__mail" href={partnerMail}>或寄信到 {partner.email}</a>
       </div>
       <figure class="svc-hero__photo"><img src="/images/photos/class-september.webp" width="1280" height="853" fetchpriority="high" style="object-position: 62% 50%" alt="Cab 拿著麥克風站在台上，對著台下講課" /></figure>
     </header>
     <p class="bar poster-facts">
-      <span><b>{people.value}</b> {people.unit}{people.label}</span>
-      <span><b>{sessions.value}</b> {sessions.unit}{sessions.label}</span>
-      <span>{rating.label} <b>{rating.value}</b> {rating.unit}</span>
-      <span>Threads <b>{followers.value}</b> {followers.unit}追蹤</span>
-      <small>截至 {people.asOf}</small>
+      {partner.facts.map(([value, label]) => <span><b>{value}</b> {label}</span>)}
     </p>
 
-    <section class="sheet" aria-labelledby="plans-title">
-      <div class="svc-top">
-        <BigLine id="plans-title" text="只聽一場，／還是【動手做】？" />
-        <img src="/images/home/sun-d1.webp" alt="講師站在前面，四個上班族打開筆電動手做" width="760" height="760" loading="lazy" decoding="async" />
-      </div>
-      <ul class="svc-plans">
-        {plans.map((plan) => (
-          <li>
-            <h3>{plan.name}</h3>
-            <p>{plan.length}</p>
-            <dl>{plan.rows.map(([term, text]) => <div><dt>{term}</dt><dd>{text}</dd></div>)}</dl>
-          </li>
-        ))}
+    <section class="sheet" aria-labelledby="scenes-title">
+      <div class="sheet__head"><BigLine id="scenes-title" text="你們公司，／【也有人這樣說】？" /></div>
+      <ul class="scenes scenes--talk">
+        {scenes.map((scene) => <li><p><Phrase text={scene.text} /></p><img src={`/images/home/sun-${scene.art}.webp`} alt={scene.alt} width="760" height="760" loading="lazy" decoding="async" /></li>)}
       </ul>
-      <p class="bar svc-bar--pop"><Phrase text="費用看人數、時數和地點，／先問不用錢。" /></p>
+      <p class="bar"><Phrase text="把這句原封不動傳過去，／就可以開始聊了" /></p>
+    </section>
+
+    <section class="sheet sheet--mist" aria-labelledby="why-title">
+      <div class="sheet__head"><BigLine id="why-title" text="為什麼問／【數位簡報室】？" /></div>
+      <ul class="svc-topics tbr-why">
+        {reasons.map(([title, text]) => <li><div><h3><Phrase text={title} /></h3><p>{text}</p></div></li>)}
+      </ul>
     </section>
 
     <section class="sheet sheet--ink" aria-labelledby="taught-title">
       <div class="sheet__head">
-        <BigLine id="taught-title" text="從農會推廣人員，／教到【外商工程師】" />
-        <p class="sheet__sub">客戶名稱不公開，只寫產業和職務。</p>
+        <BigLine id="taught-title" text="我也是／【他們的講師】" />
+        <p class="sheet__sub">我是 Cab，主要教 Claude 和 AI Agent。2026 年秋天，我們兩個月辦了 23 場工作坊，學員做出 490 多件作品。這些團隊我也教過：</p>
       </div>
       <ul class="svc-taught">
-        {companySessions.map((session) => <li><strong><Phrase text={session.audience} /></strong><p>{session.detail}</p><span>{session.format}</span></li>)}
+        {companySessions.slice(0, 4).map((session) => <li><strong><Phrase text={session.audience} /></strong><p>{session.detail}</p><span>{session.format}</span></li>)}
       </ul>
       <details class="svc-public">
-        <summary>再看 {publicSessions.length} 項公開課和講座</summary>
+        <summary>再看 {companySessions.length - 4} 個團隊</summary>
         <ul class="svc-taught">
-          {publicSessions.map((session) => <li><strong><Phrase text={session.title} /></strong><p>{session.detail}</p><span>{session.time}・{session.format}</span></li>)}
+          {companySessions.slice(4).map((session) => <li><strong><Phrase text={session.audience} /></strong><p>{session.detail}</p><span>{session.format}</span></li>)}
         </ul>
       </details>
     </section>
 
-    <section class="sheet sheet--pop" aria-labelledby="topics-title">
-      <div class="sheet__head">
-        <BigLine id="topics-title" text="你們的人／【用到哪了】？" />
-        <p class="sheet__sub">先找到最像你們的那一列。</p>
-      </div>
-      <ul class="svc-topics">
-        {teachingTopics.map((topic) => <li><span>{topic.fit}</span><div><h3>{topic.title}</h3><p>{topic.note}</p></div></li>)}
-      </ul>
+    <section class="sheet sheet--pop tbr-ask" aria-labelledby="ask-title">
+      <div class="sheet__head"><BigLine id="ask-title" text="不知道怎麼問？／【抄一句】就好" /></div>
+      <ul>{openers.map((text) => <li><Phrase text={text} /></li>)}</ul>
+      <a class="buy buy--big" href={partner.lineUrl} target="_blank" rel="noopener" data-analytics-placement="enterprise_ask">打開 LINE 問 <ArrowRight size={28} aria-hidden="true" /></a>
     </section>
 
-    <section class="sheet" aria-labelledby="tell-title">
-      <div class="sheet__head"><BigLine id="tell-title" text="第一則訊息，／【照這樣寫】" /></div>
-      <div class="svc-fit svc-tell">
-        <img src="/images/home/sun-h2.webp" alt="三個學員坐在一起，一個打呵欠、一個跟不上、一個已經做完" width="760" height="760" loading="lazy" decoding="async" />
-        <ul>{firstMessage.map(([title, text]) => <li><strong><Phrase text={title} /></strong><p>{text}</p></li>)}</ul>
-      </div>
-    </section>
-
-    <section class="sheet sheet--mist" aria-labelledby="steps-title">
-      <div class="sheet__head"><BigLine id="steps-title" text="傳出去之後，／【會怎麼進行】" /></div>
-      <ol class="svc-steps">{steps.map(([title, text], index) => <li><b>{index + 1}</b><h3><Phrase text={title} /></h3><p>{text}</p></li>)}</ol>
-    </section>
-
-    <section class="sheet sheet--mist svc-side ask" aria-labelledby="faq-title">
-      <BigLine id="faq-title" text="開課前，／【大家會問】" />
-      <div>{faq.map(([question, answer]) => <details><summary>{question}</summary><p>{answer}</p></details>)}</div>
-    </section>
-
-    <section class="sheet sheet--pop svc-side" aria-labelledby="content-title">
-      <BigLine id="content-title" text="演講、寫稿，／【直接找我】" />
+    <section class="sheet svc-side ask" aria-labelledby="faq-title">
+      <BigLine id="faq-title" text="傳訊息前，／【還在想】的事" />
       <div>
-        <p class="svc-content">社群演講、訪談、寫稿、技術審稿，或需要有人真的把 AI 產品用過一輪再講，這些我自己接。</p>
-        <p><a href={contentHref}>告訴我你想做什麼</a>，附上用途、時程和預算就能開始談。</p>
+        {faq.map(([question, answer]) => <details><summary>{question}</summary><p>{answer}</p></details>)}
+        <p class="tbr-cab">社群演講、訪談和寫稿不用走這裡，<a href={contentHref}>直接找 Cab</a>。</p>
       </div>
     </section>
 
     <section class="sheet sheet--ink poster-last" aria-labelledby="last-title">
       <div class="poster-last__text">
-        <BigLine id="last-title" text="下一堂，／教【你們公司】" />
-        <p class="sheet__sub">開課的事問數位簡報室，談需求不收費。</p>
-        <a class="buy buy--big" href={trainingPartner.lineUrl} target="_blank" rel="noopener" data-analytics-placement="enterprise_final">用 LINE 問開課 <ArrowRight size={28} aria-hidden="true" /></a>
-        <a class="svc-hero__mail" href={trainingPartner.siteUrl} target="_blank" rel="noopener">先看數位簡報室的內訓介紹</a>
+        <img class="tbr-logo" src={partner.logo.src} alt={partner.logo.alt} width={partner.logo.width} height={partner.logo.height} loading="lazy" decoding="async" />
+        <BigLine id="last-title" text="先問一句，／【不用先想好】" />
+        <a class="buy buy--big" href={partner.lineUrl} target="_blank" rel="noopener" data-analytics-placement="enterprise_final">用 LINE 問問看 <ArrowRight size={28} aria-hidden="true" /></a>
+        <a class="svc-hero__mail" href={partner.siteUrl} target="_blank" rel="noopener">看數位簡報室的內訓介紹</a>
       </div>
       <figure class="svc-last__photo"><img src="/images/photos/cablate-speaking-workshop-0627-refined-v1.webp" style="object-position: 62% 30%" alt="Cab 在工作坊現場拿著麥克風講解" width="1122" height="1402" loading="lazy" decoding="async" /></figure>
     </section>

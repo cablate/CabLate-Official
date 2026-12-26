@@ -3,6 +3,8 @@
 @import './books.css';
 .poster { --pop: #ffcb2e; --pop-hover: #ffdc6e; --pop-deep: #a97c00; --on-pop: var(--ink); --pop-on-ink: #ffcb2e; }
 .poster [hidden] { display: none !important; }
+/* 數位簡報室的 logo：首頁、課程、企業內訓共用 */
+.tbr-logo { width: min(100%, 15rem); height: auto; margin-bottom: 1rem; }
 /* 整頁不跟著深色模式變，電子報那塊用的全站顏色也要固定在淺色 */
 .poster { --text-primary: #111; --text-secondary: #4c4c4c; --text-muted: #5c5c5c; --accent-text: #5b3ec4; --surface-elevated: #fff; --surface-input: #fff; --border-strong: #767676; }
 
