@@ -1,14 +1,17 @@
 ---
 /**
- * Resources Page - 免費資源：offers.ts 的每一份各一塊，按鈕連到 /get/<slug>/，在那一頁填 email 當場下載。
+ * Resources Page - 免費資源：offers.ts 的每一份各一屏，按鈕連到 /get/<slug>/，在那一頁填 email 當場下載。
+ * 誰會來：看過貼文或文章、想拿一份東西回去試的人。他要決定拿哪一份，所以封面放大、每份先講它解決什麼。
  * 這頁不放訂閱框：訂閱框一次只能給一份檔案，放在清單上方會讓想要另一份的人拿錯。只想訂閱的人走最下面的電子報連結。
- * 新增資源只要在 offers.ts 加一筆，這頁不用改。
+ * 新增資源在 offers.ts 加一筆，再放一張大封面 public/images/home/<slug>.webp（首頁也用同一張），這頁不用改。
  */
 
 import BaseLayout from '../layouts/BaseLayout.astro';
+import BigLine from '../components/BigLine.astro';
+import Phrase from '../components/Phrase.astro';
 import { ArrowRight } from '@lucide/astro';
 import { offers } from '../config/offers';
-import '../styles/page.css';
+import '../styles/library.css';
 
 const breadcrumbJsonLd = {
   '@context': 'https://schema.org',
@@ -28,52 +31,36 @@ const breadcrumbJsonLd = {
 >
   <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbJsonLd)} />
 
-  <div class="page">
-    <header class="page-hero page-hero--plain">
-      <div>
-        <h1><span>免費 PDF，</span><span>拿回去就能試</span></h1>
-        <p>我把實用的 AI 做法整理成中文 PDF。挑一份你想看的，填 email 就能當場下載。</p>
+  <div class="sheets poster">
+    <header class="sheet lib-hero">
+      <div class="lib-hero__text">
+        <BigLine as="h1" text="免費 PDF，／拿回去／【就能試】" />
+        <p class="sheet__sub">我把實用的 AI 做法整理成中文 PDF。挑一份你想看的，填 email 就能當場下載。</p>
       </div>
+      <div class="lib-hero__art"><img src="/images/home/sun-d3.webp" alt="一個人伸手接住從天上掉下來的小冊子" width="760" height="760" fetchpriority="high" /></div>
     </header>
 
-    <ul class="gifts" aria-label="可以下載的 PDF">
-      {offers.map((offer) => (
-        <li>
-          {offer.cover && <img src={offer.cover.src} alt={offer.cover.alt} width={offer.cover.width} height={offer.cover.height} decoding="async" />}
-          <div>
-            <h2>{offer.name}</h2>
-            <p>{offer.fit}</p>
-            <ul>{offer.points.map((point) => <li>{point}</li>)}</ul>
-            <div class="page-hero__go">
-              <a class="btn btn-primary" href={`/get/${offer.slug}/`}>免費下載 <ArrowRight size={17} aria-hidden="true" /></a>
-              <span>{offer.format}</span>
-            </div>
+    {offers.map((offer) => (
+      <section class="sheet lib-gift" aria-labelledby={`gift-${offer.slug}`}>
+        <div class="lib-gift__cover">{offer.cover && <img src={`/images/home/${offer.slug}.webp`} alt={offer.cover.alt} width="640" height="905" decoding="async" />}</div>
+        <div class="lib-gift__text">
+          <h2 id={`gift-${offer.slug}`}><Phrase text={offer.name.replace('：', '：／')} /></h2>
+          <p>{offer.fit}</p>
+          <ul>{offer.points.map((point) => <li>{point}</li>)}</ul>
+          <div class="lib-gift__go">
+            <a class="buy" href={`/get/${offer.slug}/`}>免費下載 <ArrowRight size={24} aria-hidden="true" /></a>
+            <span>{offer.format}</span>
           </div>
-        </li>
-      ))}
-    </ul>
+        </div>
+      </section>
+    ))}
 
-    <ul class="rows rows--link">
-      <li><a href="/expertise/"><strong>AI 工作流健檢</strong><p>拿一件最近 AI 做壞的事，照五個問題找出先改哪裡。填的內容只留在你的瀏覽器。</p><span>約 3 分鐘</span></a></li>
-      <li><a href="/newsletter/"><strong>AI 實戰電子報</strong><p>我用 AI 遇到的問題、後來的做法，還有新的 PDF，都會寄給你。</p><span>可隨時退訂</span></a></li>
-    </ul>
+    <section class="sheet lib-more sheet--pop" aria-labelledby="more">
+      <BigLine id="more" text="還有兩個／【也是免費的】" />
+      <ul>
+        <li><a href="/expertise/"><strong>AI 工作流健檢</strong><p>拿一件最近 AI 做壞的事，照五個問題找出先改哪裡。填的內容只留在你的瀏覽器。</p><span>約 3 分鐘</span></a></li>
+        <li><a href="/newsletter/"><strong>AI 實戰電子報</strong><p>我用 AI 遇到的問題、後來的做法，還有新的 PDF，都會寄給你。</p><span>可隨時退訂</span></a></li>
+      </ul>
+    </section>
   </div>
 </BaseLayout>
-
-<style>
-  .gifts { display: grid; gap: 1.2rem; }
-  .gifts > li { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: clamp(1.4rem, 3.4vw, 3rem); align-items: center; padding: clamp(1.3rem, 2.8vw, 2.4rem); border-radius: var(--radius-md); background: var(--surface-elevated); }
-  .gifts img { width: 100%; height: auto; border-radius: .35rem; box-shadow: var(--shadow-md); }
-  .gifts h2 { font-size: clamp(1.4rem, 2.2vw, 1.9rem); text-indent: -.5em; }
-  .gifts p { margin-top: .7rem; color: var(--text-secondary); }
-  .gifts li ul { display: grid; gap: .4rem; margin-top: .9rem; }
-  .gifts li li { position: relative; padding-left: 1.1rem; line-height: 1.65; }
-  .gifts li li::before { content: ''; position: absolute; left: .1rem; top: .68em; width: .4rem; height: .4rem; border-radius: 50%; background: var(--accent); }
-  .gifts .page-hero__go span { color: var(--text-muted); }
-
-  @media (max-width: 40rem) {
-    .gifts > li { grid-template-columns: minmax(0, 1fr); }
-    .gifts img { max-width: 11rem; }
-    .gifts h2 { text-indent: 0; }
-  }
-</style>
