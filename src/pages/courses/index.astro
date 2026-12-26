@@ -13,8 +13,8 @@ import '../../styles/inner.css';
 // 價格、章數、購買人數與評價以 CabAI 商品頁為準（2026-12-22 核對）。
 const learning = [
   { id: 'check', when: 'AI 又做壞了，我不知道該改哪裡', title: '免費 AI 工作流健檢', body: '拿那件被做壞的事，回答五個問題，找出先改哪裡。', price: '免費', href: '/expertise/', cta: '開始健檢' },
-  { id: 'live', when: '看影片學不會，想有人在旁邊教', title: '實體課與工作坊', body: '我跟數位簡報室一起辦，帶電腦來，當場做、當場問。想知道下一場什麼時候開，直接傳 LINE 問他們。', price: '看各場公告', href: trainingPartner.lineUrl, cta: '用 LINE 問場次' },
-  { id: 'ama', when: '我的問題很怪，好像沒有課在教', title: 'Cab × Dustin AMA', body: '把問題丟出來，我和 Dustin 各自講會怎麼做，做法常常不一樣。', price: '看各場公告', href: amaHref, cta: '看下一場' },
+  { id: 'live', when: '看影片學不會，想有人在旁邊教', title: '實體課與工作坊', body: '我跟數位簡報室一起辦，帶電腦來，當場做、當場問。想知道下一場什麼時候開，直接傳 LINE 問他們。', price: '各場價格不同', href: trainingPartner.lineUrl, cta: '用 LINE 問場次' },
+  { id: 'ama', when: '我的問題很怪，好像沒有課在教', title: 'Cab × Dustin AMA', body: '把問題丟出來，我和 Dustin 各自講會怎麼做，做法常常不一樣。沒空來現場，也有回放。', price: '每場 NT$1,000', href: amaHref, cta: '看場次和回放' },
   { id: 'agentskill', when: '每開一個新對話，就要重教 AI 一次', title: 'AgentSkill：讓 AI 成為你的協作者', body: '把你怎麼做事、怎麼看對錯寫成 Skill，教過一次，下次它自己照著做。200 多人買過，評價 4.6 / 5。', price: 'NT$1,500', href: withCabAiAttribution(siteConfig.cabAi.agentSkillUrl, 'courses_agentskill'), cta: '看課程，可免費試看' },
   { id: 'handbook', when: 'Claude Code 每天開著，額度老是不夠用', title: 'Claude Code 深度工程手冊', body: '設定、記憶、Skill、Hook、Harness，卡在哪就翻到哪。18 章、46 堂，放在旁邊邊做邊查。', price: 'NT$5,999', href: withCabAiAttribution(siteConfig.cabAi.handbookUrl, 'courses_handbook'), cta: '看手冊，可免費試看' },
 ];

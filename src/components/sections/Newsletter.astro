@@ -1,11 +1,12 @@
 ---
 import KitForm from '../common/KitForm.astro';
+import BigLine from '../BigLine.astro';
 import { siteConfig } from '../../config/siteConfig';
 ---
 
 <section class="newsletter-section" id="newsletter" aria-labelledby="newsletter-title">
   <div class="newsletter-text">
-    <h2 id="newsletter-title">Cab 的 AI 實戰電子報</h2>
+    <BigLine id="newsletter-title" text="有新做法，／【就寄給你】" />
     <p class="newsletter-copy">{siteConfig.newsletter.promise}{siteConfig.newsletter.cadence}</p>
   </div>
 
@@ -24,20 +25,10 @@ import { siteConfig } from '../../config/siteConfig';
     gap: clamp(1.5rem, 4vw, 3rem);
   }
 
-  .newsletter-text h2 {
-    margin: 0;
-    font-family: var(--font-serif);
-    color: var(--text-primary);
-    font-size: clamp(1.55rem, 2.4vw, 2rem);
-    line-height: 1.28;
-    letter-spacing: -.025em;
-    text-wrap: balance;
-  }
-
   .newsletter-copy {
     margin: .65rem 0 0;
     color: var(--text-secondary);
-    font-size: .95rem;
+    font-size: 1.05rem;
     line-height: 1.72;
     text-wrap: pretty;
   }
@@ -65,8 +56,5 @@ import { siteConfig } from '../../config/siteConfig';
       gap: 1.25rem;
     }
 
-    .newsletter-text h2 {
-      font-size: clamp(1.25rem, 5vw, 1.5rem);
-    }
   }
 </style>

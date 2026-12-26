@@ -67,14 +67,14 @@ export const teachingTopics = [
 ] as const;
 
 /** 公開的開源工具；星數一起更新，日期寫在 openSourceAsOf */
-export const openSourceAsOf = '2026-12-22';
+export const openSourceAsOf = '2026-12-27';
 export const openSource = [
-  { title: 'mcp-google-map', stars: 515, body: '讓 Claude 這類 AI 直接用 Google Maps 查地點、算路線、排行程。', href: 'https://github.com/cablate/mcp-google-map' },
+  { title: 'mcp-google-map', stars: 520, body: '讓 Claude 這類 AI 直接用 Google Maps 查地點、算路線、排行程。', href: 'https://github.com/cablate/mcp-google-map' },
   { title: 'banini-tracker', stars: 396, body: '讓 AI 分析社群貼文、即時推播，再拿後來的股價對答案。', href: 'https://github.com/cablate/banini-tracker' },
-  { title: 'claude-code-research', stars: 191, body: '拆解 Claude Code 和 Agent SDK 怎麼運作的研究筆記。', href: 'https://github.com/cablate/claude-code-research' },
+  { title: 'claude-code-research', stars: 192, body: '拆解 Claude Code 和 Agent SDK 怎麼運作的研究筆記。', href: 'https://github.com/cablate/claude-code-research' },
   { title: 'Claude-Code-Board', stars: 157, body: '用看板畫面操作 Claude Code。', href: 'https://github.com/cablate/Claude-Code-Board' },
   { title: 'llm-atomic-wiki', stars: 156, body: '照 Karpathy 的 LLM Wiki 做法實際跑過一輪，整理出來的版本。', href: 'https://github.com/cablate/llm-atomic-wiki' },
-  { title: 'model-relay', stars: 119, body: '讓 Claude Code 換模型、分派子代理，額度用完自動切換。', href: 'https://github.com/cablate/model-relay' },
+  { title: 'model-relay', stars: 121, body: '讓 Claude Code 換模型、分派子代理，額度用完自動切換。', href: 'https://github.com/cablate/model-relay' },
 ] as const;
 
 /** Threads 原句；逐字引用，附日期與貼文 */

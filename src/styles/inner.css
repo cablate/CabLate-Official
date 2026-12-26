@@ -91,7 +91,6 @@
 .check { --accent: #111; --accent-text: #111; --accent-hover: #3a3a3a; --bg-muted: #ececec; --font-serif: var(--font-black); --radius-sm: 0; --radius-md: 0; --gap: 0; --status-error: #a3180b; --status-error-bg: #fff1ef; --status-error-border: #a3180b; --status-warning: #7a4a00; }
 .check .workflow-check h2 { font-family: var(--font-black); font-size: clamp(1.9rem, 4vw, 3rem); font-weight: 900; letter-spacing: -.03em; line-height: 1.22; }
 .check .workflow-check .section-label { justify-self: start; width: fit-content; margin-bottom: .7rem; padding: .1rem .8rem .2rem; background: var(--pop); color: var(--ink); font-family: var(--font-black); font-size: 1.08rem; font-weight: 900; }
-.check .workflow-check .first-layer .section-label { background: var(--ink); color: #fff; }
 .check .workflow-check textarea { border: 2px solid var(--ink); background: #fff; }
 .check .workflow-check .worksheet-heading { padding: clamp(2.6rem, 5vw, 4rem) var(--pad) 0; }
 .check .workflow-check .task-sheet { padding: 0 var(--pad) clamp(2.4rem, 4.6vw, 3.6rem); }
@@ -105,8 +104,8 @@
 .check .workflow-check :is(.choice-row, .layer-selector) input:hover + span { background: #fff3c9; color: var(--ink); }
 .check .workflow-check :is(.choice-row, .layer-selector) input:checked + span { background: var(--ink); color: var(--pop); }
 .check .workflow-check .first-layer { padding: clamp(2.6rem, 5vw, 4rem) var(--pad); background: var(--pop); }
-.check.sheet .workflow-check .first-layer > div > p:last-child { color: var(--ink); }
-.check .workflow-check .first-layer .section-label { color: #fff; }
+.check.sheet .workflow-check .first-layer { --text-secondary: var(--ink); }
+.check.sheet .workflow-check .first-layer p.section-label { background: var(--ink); color: #fff; }
 .check .workflow-check .result-builder { padding: clamp(2.6rem, 5vw, 4rem) var(--pad); }
 .check .workflow-check .result-panel { padding: clamp(2.4rem, 4.6vw, 3.6rem) var(--pad); }
 .check .workflow-check .result-panel pre { border: 2px solid var(--ink); }
@@ -139,6 +138,7 @@
 }
 @media (max-width: 51.25rem) {
   .check .workflow-check .layer-check { padding-left: 0; }
-  .check .workflow-check .layer-check__number { display: none; }
+  .check .workflow-check .layer-check__number { top: 1.5rem; display: grid; width: 2.1rem; height: 2.1rem; font-size: 1.2rem; }
+  .check.sheet .workflow-check .layer-check legend { padding-left: 2.9rem; }
   .check .workflow-check .choice-row span { gap: 0; font-size: 1rem; }
 }

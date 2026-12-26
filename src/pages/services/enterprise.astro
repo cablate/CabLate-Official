@@ -14,9 +14,9 @@ import '../../styles/services.css';
 const contentHref = getServiceApplicationHref('partnerships', 'enterprise_page');
 
 const scenes = [
-  { art: 'h1', text: '上次上完課，／現在沒人在用', alt: '上班族坐在筆電前，不知道該打什麼，桌邊堆著上課講義' },
-  { art: 'h2', text: '有人早就會了，／有人還沒登入', alt: '三個學員坐在一起，一個打呵欠、一個跟不上、一個已經做完' },
-  { art: 'h3', text: '老闆叫我找課，／我要從哪問起？', alt: '一個人背著背包，回到長長階梯的最底下' },
+  { art: 'a', text: '上次上完課，／現在沒人在用', alt: '空會議室的投影幕還亮著，桌上三台筆電都闔著，一個人攤開雙手站在旁邊' },
+  { art: 'b', text: '有人早就會了，／有人還沒登入', alt: '兩張並排的辦公桌，一個人已經做完在喝咖啡，隔壁的文件堆到快倒下來' },
+  { art: 'c', text: '老闆叫我找課，／我要從哪問起？', alt: '上班族拿著電話筒抓頭，桌上攤著好幾本課程型錄，主管雙手抱胸站在後面' },
 ];
 
 const reasons = [
@@ -86,7 +86,7 @@ const breadcrumbJsonLd = {
     <section class="sheet" aria-labelledby="scenes-title">
       <div class="sheet__head"><BigLine id="scenes-title" text="你們公司，／【也有人這樣說】？" /></div>
       <ul class="scenes scenes--talk">
-        {scenes.map((scene) => <li><p><Phrase text={scene.text} /></p><img src={`/images/home/sun-${scene.art}.webp`} alt={scene.alt} width="760" height="760" loading="lazy" decoding="async" /></li>)}
+        {scenes.map((scene) => <li><p><Phrase text={scene.text} /></p><img src={`/images/partners/scene-${scene.art}.webp`} alt={scene.alt} width="760" height="760" loading="lazy" decoding="async" /></li>)}
       </ul>
       <p class="bar"><Phrase text="把這句原封不動傳過去，／就可以開始聊了" /></p>
     </section>

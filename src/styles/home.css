@@ -129,9 +129,10 @@
 .poster-last figure::before { content: ''; position: absolute; inset: 0; background: var(--pop); clip-path: polygon(24% 0, 100% 0, 100% 100%, 0 100%); }
 .poster-last figure img { position: absolute; bottom: 0; left: 52%; width: auto; max-width: none; height: 82%; transform: translateX(-46%); }
 
-.poster-letter { padding: clamp(2rem, 4vw, 3rem) var(--pad); }
+.poster-letter { --btn-primary-bg: #111; --btn-primary-border: #111; --btn-primary-hover-bg: #3a3a3a; --accent: #a97c00; padding: clamp(2.6rem, 5vw, 4rem) var(--pad); }
+.poster .poster-letter .big { font-size: clamp(2.2rem, 4.4vw, 3.4rem); }
+.poster-letter .kit-form .btn-primary { border-radius: 999px; box-shadow: none; }
 .poster .scenes--talk p { padding-inline: .5rem; font-size: clamp(1.1rem, 1.8vw, 1.5rem); }
-.poster .poster-letter .newsletter-text h2 { font-family: var(--font-black); font-weight: 900; }
 
 @media (max-width: 56rem) {
   .poster .home-hero .big { font-size: clamp(2.3rem, 11.6vw, 4rem); }

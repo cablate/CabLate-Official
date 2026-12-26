@@ -154,6 +154,8 @@ const selfPlans = [['AI 工作流健檢', '免費', '/expertise/'], ['課程與�
       <a class="poster-more" href="/articles/">看全部 {articles.length} 篇文章</a>
     </section>
 
+    <div class="sheet poster-letter"><Newsletter /></div>
+
     <section class="sheet sheet--ink poster-last" aria-labelledby="last">
       <div class="poster-last__text">
         <img class="tbr-logo" src={logo.src} alt={logo.alt} width={logo.width} height={logo.height} loading="lazy" decoding="async" />
@@ -164,8 +166,6 @@ const selfPlans = [['AI 工作流健檢', '免費', '/expertise/'], ['課程與�
       </div>
       <figure><img src="/images/home/cab-wave-color.webp" alt="Cab 拿著麥克風，一隻手比向旁邊" width="1000" height="893" loading="lazy" decoding="async" /></figure>
     </section>
-
-    <div class="sheet poster-letter"><Newsletter /></div>
   </article>
   {next && <script is:inline data-astro-rerun set:html={run} />}
 </BaseLayout>
