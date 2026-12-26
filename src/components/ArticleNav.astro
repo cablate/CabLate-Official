@@ -41,7 +41,7 @@ const next = [...sameTopic, ...byTags].slice(0, 4);
 
 {next.length > 0 && (
   <nav class="article-nav" aria-labelledby="article-nav-heading">
-    <h2 id="article-nav-heading">{topic ? `也卡在「${topic.ask}」？` : '接著看'}</h2>
+    <h2 id="article-nav-heading">{topic ? `接著看：${topic.ask}` : '接著看'}</h2>
     <ul>
       {next.map((entry) => (
         <li>
