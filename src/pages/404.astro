@@ -1,6 +1,9 @@
 ---
+/** 誰會來：點到舊連結的人。他要決定：原本要找的東西還在不在，接下來去哪一頁。 */
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { ArrowRight } from '@lucide/astro';
 import { siteConfig } from '../config/siteConfig';
+import '../styles/inner.css';
 
 const reportHref = `mailto:${siteConfig.contactEmail}?subject=${encodeURIComponent('CabLate 失效連結')}`;
 ---
@@ -8,26 +11,25 @@ const reportHref = `mailto:${siteConfig.contactEmail}?subject=${encodeURICompone
 <BaseLayout title="找不到頁面" description="這個頁面目前不存在。" noSEO={true}>
   <title slot="head">找不到頁面 | CabLate</title>
   <meta slot="head" name="robots" content="noindex, follow" />
-  <div class="not-found-page">
-    <section class="not-found-card paper-card paper-card--clip" aria-labelledby="not-found-title">
-      <div class="not-found-code" aria-hidden="true">404</div>
-      <div class="paper-card__inner">
-        <p class="section-label">找不到頁面</p>
-        <h1 id="not-found-title">這一頁不見了</h1>
-        <p>如果你是從舊的課程、商品或文章連結進來，內容可能搬家了或暫時下架。可以先回首頁看看，或告訴我是哪個連結壞了。</p>
-        <a class="btn btn-primary" href="/">回首頁</a>
-        <nav aria-label="其他選擇">
-          <span>其他選擇：</span>
-          <a href="/expertise/">免費 AI 健檢</a>
-          <span aria-hidden="true">｜</span>
-          <a href="/courses/">課程與手冊</a>
-          <span aria-hidden="true">｜</span>
-          <a href="/services/enterprise/">企業內訓</a>
-          <span aria-hidden="true">｜</span>
-          <a href={reportHref} data-broken-link-report>回報失效連結</a>
-        </nav>
+  <div class="sheets poster inner">
+    <section class="sheet sheet--pop in-lost" aria-labelledby="not-found-title">
+      <div class="in-lost__text">
+        <p class="poster-tag">404 找不到頁面</p>
+        <h1 id="not-found-title" class="big"><span>這一頁</span><span><em>不見了</em></span></h1>
+        <p class="sheet__sub">如果你是從舊的課程、商品或文章連結進來，內容可能搬家了或暫時下架。</p>
+        <a class="buy buy--ink" href="/">回首頁 <ArrowRight size={24} aria-hidden="true" /></a>
       </div>
+      <img src="/images/ama/w2.webp" alt="一個人站在岔路口抓著頭，路標上的箭頭指向六個不同方向" width="760" height="760" fetchpriority="high" />
     </section>
+    <nav class="sheet" aria-label="其他選擇">
+      <ul class="in-rows in-rows--go">
+        <li><a href="/expertise/"><strong>免費 AI 健檢</strong><p>AI 一直做錯，先找出該改哪裡</p><span><ArrowRight size={22} aria-hidden="true" /></span></a></li>
+        <li><a href="/courses/"><strong>課程與手冊</strong><p>看你遇到什麼問題，再挑適合的</p><span><ArrowRight size={22} aria-hidden="true" /></span></a></li>
+        <li><a href="/services/enterprise/"><strong>企業內訓</strong><p>替團隊找課，先看怎麼上</p><span><ArrowRight size={22} aria-hidden="true" /></span></a></li>
+        <li><a href="/articles/"><strong>文章</strong><p>想找哪一篇，從這裡翻</p><span><ArrowRight size={22} aria-hidden="true" /></span></a></li>
+        <li><a href={reportHref} data-broken-link-report><strong>回報失效連結</strong><p>寫信告訴我是哪個連結壞了</p><span><ArrowRight size={22} aria-hidden="true" /></span></a></li>
+      </ul>
+    </nav>
   </div>
 </BaseLayout>
 
@@ -43,21 +45,3 @@ const reportHref = `mailto:${siteConfig.contactEmail}?subject=${encodeURICompone
   initializeBrokenLinkReport();
   document.addEventListener('astro:page-load', initializeBrokenLinkReport);
 </script>
-
-<style>
-  .not-found-page { width: min(100%, 70rem); margin-inline: auto; padding-block: 1rem 2rem; }
-  .not-found-card { display: grid; grid-template-columns: minmax(8rem, .35fr) minmax(0, 1fr); }
-  .not-found-code { display: grid; place-items: center; border-right: 1px solid var(--border); color: var(--accent-text); font-family: var(--font-mono); font-size: clamp(1.6rem, 3.5vw, 2.4rem); font-weight: 700; writing-mode: vertical-rl; letter-spacing: .2em; }
-  .not-found-card .paper-card__inner { display: grid; align-content: center; justify-items: start; padding: clamp(1.75rem, 4vw, 3rem); }
-  .not-found-card h1 { max-width: 12em; margin: 0; font-family: var(--font-serif); font-size: clamp(1.85rem, 3vw, 2.45rem); letter-spacing: -0.025em; line-height: 1.25; }
-  .not-found-card p:not(.section-label) { max-width: 42rem; margin: 1rem 0; color: var(--text-secondary); font-size: 0.95rem; line-height: 1.75; }
-  .not-found-card nav { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: 1.25rem; color: var(--text-muted); font-size: .88rem; }
-  .not-found-card nav a { color: var(--accent-text); text-decoration: underline; text-underline-offset: .2em; }
-  @media (max-width: 600px) {
-    .not-found-page { padding-block: 0; }
-    .not-found-card { grid-template-columns: 3rem minmax(0, 1fr); }
-    .not-found-code { font-size: 1.2rem; }
-    .not-found-card .paper-card__inner { padding: 1.75rem 1.15rem 2rem; }
-    .not-found-card .btn { width: 100%; }
-  }
-</style>
