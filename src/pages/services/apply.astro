@@ -1,10 +1,13 @@
 ---
+/** 申請表單。誰會來：看完服務頁、已經想聯絡的人；他要決定的是現在就寫，還是先放著，所以一眼要看到「幾題、之後會怎樣、會不會扣款」。
+    欄位與送出流程由 validate-service-application.js 看守，版位在 services-forms.css。 */
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { Copy, Send, ShieldCheck } from '@lucide/astro';
 import { siteConfig } from '../../config/siteConfig';
 import { serviceApplicationOptions, serviceApplicationVersion } from '../../config/serviceApplication';
 import '../../styles/service-application.css';
+import '../../styles/services-forms.css';
 
 const serviceCopy = Object.fromEntries(serviceApplicationOptions.map((option) => [option.id, {
   label: option.label,
@@ -24,9 +27,9 @@ const publishedArticleSlugs = (await getCollection('articles')).filter((entry) =
   title="AI 內訓、專案諮詢與合作邀約"
   description="想安排 AI 企業內訓、邀請 Cab 擔任講師，或找人一起看看卡住的專案？簡單填寫你的需求，我會親自閱讀，回覆適合的合作方式或 60 分鐘付費諮詢安排。"
 >
-  <article class="application-page paper-page">
-    <div class="application-shell application-stage">
-      <header class="application-hero">
+  <article class="application-page sheets poster apply">
+      <header class="sheet svc-hero apply-hero">
+        <div class="svc-hero__text">
         <div class="application-selected-service" data-selected-service hidden>
           <label for="selected-service-control">
             <span>選擇合作方式</span>
@@ -42,23 +45,25 @@ const publishedArticleSlugs = (await getCollection('articles')).filter((entry) =
           </div>
         </div>
 
-        <div>
-          <p class="section-label" data-hero-label></p>
-          <h1 class="display-heading" data-hero-title><span class="heading-phrase">告訴我你想做什麼，</span><span class="heading-phrase">我來看看怎麼幫忙</span></h1>
-          <p data-hero-description>想替團隊安排課程、找我一起看專案，或有其他合作想法，都可以從這裡開始。細節還沒想好，就先說說目前的情況。</p>
+        <p class="apply-label" data-hero-label></p>
+        <h1 class="big" data-hero-title><span>告訴我你想做什麼，</span><span>我來看看</span><span><em>怎麼幫忙</em></span></h1>
+        <p class="sheet__sub" data-hero-description>想替團隊安排課程、找我一起看專案，或有其他合作想法，都可以從這裡開始。細節還沒想好，就先說說目前的情況。</p>
         </div>
+        <figure class="svc-hero__photo"><img src="/images/photos/class-september.webp" width="1280" height="853" fetchpriority="high" alt="Cab 拿著麥克風講課，側身看向台下" /></figure>
+      </header>
+
+      <section class="sheet application-form-card apply-body" aria-labelledby="application-form-title">
+      <div class="apply-side">
+        <header>
+          <p class="apply-label" data-form-label></p>
+          <h2 class="big" id="application-form-title" data-form-title><span>先留幾項</span><span>基本資料</span></h2>
+          <p data-form-description>留下名字和 Email，再回答兩個問題就好。其他細節可以之後慢慢談。</p>
+        </header>
         <aside aria-labelledby="application-next-title">
           <h2 id="application-next-title" data-next-title>每份申請，我都會親自看</h2>
           <p><span data-next-first-step>看完之後，我會用 Email 跟你說接下來可以怎麼做。</span><span data-application-response></span><span>需要補充的地方，我會再問你。</span></p>
         </aside>
-      </header>
-
-      <section class="application-form-card" aria-labelledby="application-form-title">
-      <header>
-        <p class="section-label" data-form-label></p>
-        <h2 id="application-form-title" data-form-title>先留幾項基本資料</h2>
-        <p data-form-description>留下名字和 Email，再回答兩個問題就好。其他細節可以之後慢慢談。</p>
-      </header>
+      </div>
 
       <form
         id="service-application-form"
@@ -181,14 +186,14 @@ const publishedArticleSlugs = (await getCollection('articles')).filter((entry) =
         </noscript>
 
         <div class="application-submit">
-          <button class="btn btn-primary" type="submit"><span data-submit-label>送出申請</span> <Send size={18} aria-hidden="true" /></button>
+          <button class="buy buy--big" type="submit"><span data-submit-label>送出申請</span> <Send size={18} aria-hidden="true" /></button>
           <p data-submit-note>送出不會自動扣款，也不會保留時段。我會先看過你的需求，確認適合後，再回覆付款或討論安排。</p>
         </div>
       </form>
 
       <section id="application-ready" class="application-ready" aria-labelledby="application-ready-title" aria-live="polite" hidden>
         <div tabindex="-1" data-ready-focus>
-          <p class="section-label" data-ready-label>申請已送出</p>
+          <p class="apply-label" data-ready-label>申請已送出</p>
           <h2 id="application-ready-title" data-ready-title>收到了，我會親自看你的需求</h2>
           <p data-ready-message>接下來我會透過 Email 聯絡你，告訴你適合的合作方式，以及怎麼繼續。</p>
           <p class="application-ready__email">我會回覆到這個 Email：<strong data-ready-email></strong></p>
@@ -204,10 +209,9 @@ const publishedArticleSlugs = (await getCollection('articles')).filter((entry) =
           </div>
           <p id="application-copy-status" class="application-ready__copy-status" data-copy-lead-id-status role="status" aria-live="polite"></p>
         </div>
-        <a class="btn btn-ghost" href="/articles/">先看看我的 AI 實戰文章</a>
+        <a class="buy" href="/articles/">先看看我的 AI 實戰文章</a>
       </section>
       </section>
-    </div>
   </article>
 </BaseLayout>
 
@@ -328,14 +332,22 @@ const publishedArticleSlugs = (await getCollection('articles')).filter((entry) =
       responseNote: string;
       applicationCopy: ApplicationCopy | null;
     }>;
+    // 大標一行一個 span，文案裡用「／」換行；第一屏的最後一行加黑底
+    const titleText = (title: HTMLElement | null) => [...(title?.children ?? [])].map((row) => row.textContent).join('／');
+    const setTitle = (title: HTMLElement | null, text: string, highlightLast = false) => title?.replaceChildren(...text.split('／').map((line, index, all) => {
+      const row = document.createElement('span');
+      const target = highlightLast && index === all.length - 1 ? row.appendChild(document.createElement('em')) : row;
+      target.textContent = line;
+      return row;
+    }));
     const defaultApplicationCopy: ApplicationCopy = {
       heroLabel: heroLabel?.textContent?.trim() ?? '',
-      heroTitle: heroTitle?.textContent?.trim() ?? '',
+      heroTitle: titleText(heroTitle),
       heroDescription: heroDescription?.textContent?.trim() ?? '',
       nextTitle: nextTitle?.textContent?.trim() ?? '',
       nextFirstStep: nextFirstStep?.textContent?.trim() ?? '',
       formLabel: formLabel?.textContent?.trim() ?? '',
-      formTitle: formTitle?.textContent?.trim() ?? '',
+      formTitle: titleText(formTitle),
       formDescription: formDescription?.textContent?.trim() ?? '',
       submitLabel: submitLabel?.textContent?.trim() ?? '送出申請',
       submitNote: submitNote?.textContent?.trim() ?? '',
@@ -365,12 +377,12 @@ const publishedArticleSlugs = (await getCollection('articles')).filter((entry) =
 
     const applyApplicationCopy = (copy: ApplicationCopy) => {
       if (heroLabel) heroLabel.textContent = copy.heroLabel;
-      if (heroTitle) heroTitle.textContent = copy.heroTitle;
+      setTitle(heroTitle, copy.heroTitle, true);
       if (heroDescription) heroDescription.textContent = copy.heroDescription;
       if (nextTitle) nextTitle.textContent = copy.nextTitle;
       if (nextFirstStep) nextFirstStep.textContent = copy.nextFirstStep;
       if (formLabel) formLabel.textContent = copy.formLabel;
-      if (formTitle) formTitle.textContent = copy.formTitle;
+      setTitle(formTitle, copy.formTitle);
       if (formDescription) formDescription.textContent = copy.formDescription;
       if (submitNote) submitNote.textContent = copy.submitNote;
       currentSubmitLabel = copy.submitLabel;
