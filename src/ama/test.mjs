@@ -153,6 +153,27 @@ test('3. 開始前一分鐘還能報名，開始那一刻就關', () => {
   assert.deepEqual([start - MINUTE, start, start + MINUTE].map((now) => runInBrowser(session.start, now)), [['open'], ['none'], ['none']], '頁面早就產好，打開時也要照當下時間');
 });
 
+/** 用假的頁面跑 run.js，看連去 Dustin 站的網址變成什麼 */
+function linksAfter(search, hrefs) {
+  const links = hrefs.map((href) => ({ href }));
+  vm.runInNewContext(readFileSync(new URL('./run.js', import.meta.url), 'utf8'), {
+    URL, URLSearchParams, location: { search }, setTimeout: () => {},
+    document: { querySelector: (query) => (query === '[data-ama]' ? { dataset: {}, hasAttribute: () => false } : null), querySelectorAll: (query) => (query.startsWith('a[href^="https://www.agentcrew.cc/"') ? links : []) },
+  });
+  return links.map((link) => link.href);
+}
+
+test('來源跟著帶去 Dustin 站：只收乾淨的 utm_content，其他參數不動', () => {
+  const before = ['https://www.agentcrew.cc/a?utm_source=cablate&utm_medium=personal_site&utm_campaign=ama_1223_replay#buy'];
+  assert.deepEqual(linksAfter('?utm_content=17901409689654626', before), ['https://www.agentcrew.cc/a?utm_source=cablate&utm_medium=personal_site&utm_campaign=ama_1223_replay&utm_content=17901409689654626#buy']);
+  for (const bad of ['', '?utm_content=', '?utm_content=%3Cscript%3E', '?utm_content=a%20b', `?utm_content=${'1'.repeat(41)}`, '?utm_source=x']) assert.deepEqual(linksAfter(bad, before), before, bad);
+});
+
+test('回放頁每一題都有自己的錨點，文章才連得到那一題', () => {
+  const { body } = page(played);
+  assert.deepEqual([...body.matchAll(/<li id="q(\d+)">/g)].map(([, number]) => Number(number)), played.replay.chapters.list.map((_, index) => index + 1));
+});
+
 test('4. 兩邊的日期、時間、價格、名額、題目、分鐘數一樣', () => {
   for (const [item, key] of [[session, 'session'], [played, 'replay']]) {
     // 大標本來就可以不同，先換成同一份，其他數字就該一個不差

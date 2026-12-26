@@ -5,6 +5,10 @@
 
 import { getCollection, render } from 'astro:content';
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { amaSessions } from '../../config/ama';
+import { articleNext } from '../../config/articleNext';
+import { articleNextProblems } from '../../config/articleNextCheck';
+import { offers } from '../../config/offers';
 
 // 取得所有文章
 export async function getStaticPaths() {
@@ -12,6 +16,14 @@ export async function getStaticPaths() {
 
   // 過濾掉草稿
   const publishedArticles = articles.filter(entry => !entry.data.draft);
+
+  // 文章、題號或 PDF 打錯，建置就停下來說是哪一篇
+  const wrong = articleNextProblems(articleNext, {
+    articles: publishedArticles.map((entry) => entry.id),
+    sessions: amaSessions,
+    offers: offers.map((offer) => offer.slug),
+  });
+  if (wrong.length) throw new Error(`src/config/articleNext.ts 有地方填錯：\n- ${wrong.join('\n- ')}`);
 
   return publishedArticles.map(entry => ({
     params: { slug: entry.id },

@@ -91,6 +91,9 @@
 .one-nine__bar span:first-child { border-radius: .8rem 0 0 .8rem; }
 .one-nine__bar span:last-child { border-radius: 0 .8rem .8rem 0; }
 .one-nine ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.8rem, 3vw, 2.6rem) clamp(1rem, 2vw, 1.7rem); padding: clamp(1.6rem, 3vw, 2.2rem) var(--pad) 0; }
+/* 文章會直接連到某一題（#q2）：上面留一點空，圖加框，三題並排時才看得出是哪一題 */
+.one-nine li { scroll-margin-top: 1.5rem; }
+.one-nine li:target > img { outline: 5px solid var(--sun); }
 .one-nine li > img { width: 100%; border-radius: .9rem; background: #0b0d11; }
 .one-nine li div > p:first-child { display: flex; align-items: center; justify-content: space-between; margin-top: .8rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .one-nine li b { display: grid; place-items: center; min-width: 2.3rem; height: 2.3rem; border-radius: .6rem; background: var(--sun); font-family: var(--font-black); font-size: 1.35rem; font-weight: 900; line-height: 1; }

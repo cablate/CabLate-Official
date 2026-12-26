@@ -9,8 +9,10 @@ import BaseLayout from './BaseLayout.astro';
 import SEO from '../components/SEO.astro';
 import ArticleNav from '../components/ArticleNav.astro';
 import ArticleEnd from '../components/ArticleEnd.astro';
+import ArticleNext from '../components/ArticleNext.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 import KitForm from '../components/common/KitForm.astro';
+import { articleNext } from '../config/articleNext';
 import { getOffer } from '../config/offers';
 import { formatDate } from '../utils/format';
 
@@ -120,7 +122,8 @@ const breadcrumbJsonLd = {
               </div>
             )}
 
-            <ArticleEnd category={entry.data.category} tags={entry.data.tags} />
+            <ArticleNext slug={entry.id} />
+            <ArticleEnd category={entry.data.category} tags={entry.data.tags} offer={getOffer(articleNext[entry.id]?.gift)} />
             <ArticleNav currentSlug={entry.id} />
           </div>
 
@@ -775,7 +778,7 @@ const breadcrumbJsonLd = {
     font-family: var(--font-mono);
     font-size: 0.76rem;
     font-weight: 600;
-    color: var(--text-muted);
+    color: var(--text-secondary);
     letter-spacing: 0.04em;
   }
 

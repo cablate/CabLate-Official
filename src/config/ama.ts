@@ -27,6 +27,8 @@ export const amaSessions = Object.entries(files).map(complete).sort((a, b) => Da
 export const pageHref = (session: AmaSession) => `${amaHref}${session.slug}/`;
 const withReplay = amaSessions.filter((session) => session.replay !== null);
 export const latestReplay = withReplay[0] ?? null;
+/** 選單「看回放」：直接到最新一場的回放頁，還沒有回放就先到專區首頁 */
+export const latestReplayHref = latestReplay ? pageHref(latestReplay) : amaHref;
 /** 還沒開始的場次裡，最近的那一場 */
 export const upcoming = amaSessions.filter((session) => isOpen(session)).at(-1) ?? null;
 
@@ -53,6 +55,19 @@ export const replays = withReplay.flatMap((session) => (session.replay ? [{
   url: session.replay.buy,
   page: pageHref(session),
 }] : []));
+
+/** 網站首頁「AMA 問答」那一列。next 是下一場開始前的字，沒有下一場就是 null；rest 只講回放，不提日期 */
+const replayInfo = latestReplay?.replay ? { name: nth(latestReplay), topic: latestReplay.topic, minutes: latestReplay.replay.minutes } : null;
+export const amaRow = {
+  next: nextSession && {
+    closesAt: nextSession.closesAt,
+    terms: `線上 ${nextSession.length} 分鐘`,
+    fit: `直接問我和 Dustin。下一場 ${nextSession.md}（${nextSession.short}）${nextSession.from}，主題是${nextSession.topic}。${replayInfo ? `${replayInfo.name}有回放可以看。` : ''}`,
+  },
+  rest: replayInfo
+    ? { terms: `${replayInfo.minutes} 分鐘回放`, fit: `${replayInfo.name}有回放可以看，我和 Dustin 一起答「${replayInfo.topic}」。` }
+    : { terms: '線上問答', fit: '帶著卡住的問題，直接問我和 Dustin。' },
+};
 
 /** 首頁的片段、「同一題，兩種答案」和參加者的話，各自拿最新一場有放的 */
 const answersFrom = withReplay.find((session) => session.replay?.answers);

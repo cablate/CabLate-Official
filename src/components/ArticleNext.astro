@@ -1,0 +1,122 @@
+---
+/**
+ * 文章讀完接的同題小塊：AMA 回放的某一題，或下一場 AMA。
+ * 哪一篇接什麼在 src/config/articleNext.ts；沒設定的文章什麼都不出現。
+ * 價格、題數、日期都從 src/ama/data/ 來，這裡不寫死。
+ */
+import { amaSessions, pageHref } from '../config/ama';
+import { articleNext } from '../config/articleNext';
+import { han, isOpen, nth, when } from '../ama/page.mjs';
+import run from '../ama/run.js?raw';
+
+interface Props {
+  slug: string;
+}
+
+const entry = articleNext[Astro.props.slug];
+const session = entry?.kind ? amaSessions.find((item) => item.slug === entry.session) : undefined;
+const price = (value: number) => `NT$${value.toLocaleString('en-US')}`;
+
+function build() {
+  if (!entry?.kind || !session) return null;
+  if (entry.kind === 'replay') {
+    if (!session.replay) return null;
+    const { chapters, minutes, price: cost } = session.replay;
+    return {
+      image: { src: chapters.list[entry.question - 1].image, width: 800, height: 450 },
+      href: `${pageHref(session)}#q${entry.question}`,
+      // 點過去是付費回放的介紹，寫「看怎麼答」會讓人以為免費看得到答案
+      link: `看${nth(session)}回放介紹`,
+      fact: `${nth(session)} AMA 回放 ${price(cost)}，${han(chapters.list.length)}題 ${minutes} 分鐘`,
+      closesAt: undefined,
+    };
+  }
+  // 已經開始的場次，建置時就不放；建好之後才開始的，由 run.js 在瀏覽器裡收掉
+  if (!session.session || !isOpen(session)) return null;
+  const { md, short, from, length } = when(session);
+  return {
+    image: { src: session.session.looks.image, width: 760, height: 760 },
+    href: pageHref(session),
+    link: '看這場可以問什麼',
+    fact: `${nth(session)} AMA ${md}（${short}）${from} 線上直播，${length} 分鐘，${price(session.session.price)}`,
+    closesAt: session.start,
+  };
+}
+const block = build();
+---
+
+{block && entry?.kind && (
+  <section class="article-next" aria-labelledby="article-next-title" data-ama={block.closesAt && 'article'} data-closes-at={block.closesAt} data-ama-state={block.closesAt && 'open'}>
+    <img src={`/images/ama/${block.image.src}`} alt="" width={block.image.width} height={block.image.height} loading="lazy" decoding="async" />
+    <div>
+      <h2 id="article-next-title">{entry.line}</h2>
+      <p>{entry.body}</p>
+      <a href={block.href} data-analytics-placement={`article_next_${entry.kind}`}>{block.link}</a>
+      <p class="article-next__fact">{block.fact}</p>
+    </div>
+  </section>
+)}
+{block?.closesAt && <script is:inline data-astro-rerun set:html={run} />}
+
+<style>
+  .article-next {
+    display: grid;
+    grid-template-columns: 14rem minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: center;
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+
+  /* 上面的 grid 會蓋過瀏覽器的 hidden，時間到要真的收起來 */
+  .article-next[hidden] {
+    display: none;
+  }
+
+  .article-next img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-sm);
+  }
+
+  .article-next h2 {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: clamp(1.15rem, 2.2vw, 1.32rem);
+    font-weight: 700;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+
+  .article-next p {
+    margin: 0.35rem 0 0;
+    color: var(--text-secondary);
+    line-height: 1.68;
+    text-wrap: pretty;
+  }
+
+  .article-next a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--accent-text);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  .article-next .article-next__fact {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.88rem;
+  }
+
+  @media (max-width: 640px) {
+    .article-next {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
+  }
+</style>

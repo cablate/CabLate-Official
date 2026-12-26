@@ -1,249 +1,168 @@
 ---
+/** 首頁：色塊海報風，跟賣書頁、AMA 同一套圖卡（books.css）。配色和首頁自己的版位在 home.css，字在 config/home.ts。 */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
-import Newsletter from '../components/sections/Newsletter.astro';
-import Facts from '../components/common/Facts.astro';
 import { ArrowRight } from '@lucide/astro';
-import { siteConfig } from '../config/siteConfig';
-import { companySessions, threadsQuotes } from '../config/authority';
+import BigLine from '../components/BigLine.astro';
+import Phrase from '../components/Phrase.astro';
+import Newsletter from '../components/sections/Newsletter.astro';
+import run from '../ama/run.js?raw';
+import { amaHref, amaRow, nextSession as next } from '../config/ama';
+import { proofPoints, threadsQuotes } from '../config/authority';
+import { booksHref, formatDay, formatPrice, onSale } from '../config/books';
+import { homePage as page } from '../config/home';
 import { offers } from '../config/offers';
-import { amaHref } from '../config/ama';
-import { booksHref, formatPrice, onSale } from '../config/books';
+import { siteConfig } from '../config/siteConfig';
+import '../styles/home.css';
 
-const publishedArticles = (await getCollection('articles'))
+const [people, sessions, , followers] = proofPoints; // 課程評價放在賣課的頁面
+const art = (name: string) => `/images/home/sun-${name}.webp`;
+const enterprise = '/services/enterprise/';
+
+const book = onSale[0];
+const quote = threadsQuotes.find((item) => item.postId === 'DX60sO6FOfY') ?? threadsQuotes[0];
+const articles = (await getCollection('articles'))
   .filter((entry) => !entry.data.draft)
   .sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf());
-const recentArticles = publishedArticles.slice(0, 4);
 
-// 首頁只有這一段講「怎麼找我」：團隊一邊、個人一邊，名稱、一句話、長度或價格各一格。
-const teamPlans = [
-  { name: '講座', fit: '讓主管和同仁知道，手上的工作有哪些可以交給 AI。', terms: '1–2 小時', href: '/services/enterprise/' },
-  { name: '實作工作坊', fit: '每人帶電腦，直接拿自己平常的工作來練。', terms: '半日或全日', href: '/services/enterprise/' },
-  { name: '兩日班或分週導入', fit: '從零做出能用的成果，或挑一段工作流程試做。', terms: '16 小時或分週', href: '/services/enterprise/' },
-];
-const selfPlans = [
-  { name: 'AI 工作流健檢', fit: '拿一件最近 AI 做壞的事，照五個問題找出先改哪裡。', terms: '免費', href: '/expertise/' },
-  { name: '電子書', fit: `${onSale[0].title}一年半的脆經營，整理成一本書。`, terms: `${onSale[0].preorder ? '預購 ' : ''}${formatPrice(onSale[0].price)}`, href: booksHref },
-  { name: '課程與手冊', fit: 'AgentSkill 課程和 Claude Code 手冊，都有免費試看。', terms: 'NT$1,500 起', href: '/courses/' },
-  { name: 'AMA 問答', fit: '帶著卡住的問題，直接問我和 Dustin。', terms: '線上 90 分鐘', href: amaHref },
-  { name: '專案諮詢', fit: '專案卡住了，用 60 分鐘一起找出問題，決定下一步。', terms: 'NT$5,000', href: '/services/consulting/' },
-];
-
-// 左邊是常見的情況，右邊是我怎麼處理。成績數字只在下一段「教過這些人」出現，這裡不重複。
-const fixes = [
-  { problem: '課堂上會做，回去卻用不上', title: '直接拿自己的工作來練', body: '開課前先收需求，拿你們平常遇到的問題設計課程。' },
-  { problem: '每個人程度不同，光聽看不出來', title: '讓每個人都動手', body: '我用自己開發的互動系統 Synora 收作業，當場就看得到大家做到哪裡、哪裡要再講一次。' },
-  { problem: '下課後又得從頭摸索', title: '把課堂成果帶回去用', body: '課堂上就開始做自己的工作，課後回收作品和心得，給你們下一步的建議。' },
-];
-
-const featuredSessions = companySessions.slice(0, 6);
-
-// 只在標點後換行，不讓詞從中間斷開。
-const phrases = (text: string) => text.split(/(?<=[，？。』])/).filter(Boolean);
-const quote = threadsQuotes.find((item) => item.postId === 'DX60sO6FOfY') ?? threadsQuotes[0];
+const teamPlans = [['講座', '1–2 小時'], ['實作工作坊', '半日或全日'], ['兩日班或分週導入', '16 小時或分週']];
+const selfPlans = [['AI 工作流健檢', '免費', '/expertise/'], ['課程與手冊', 'NT$1,500 起', '/courses/'], ['專案諮詢', '60 分鐘 NT$5,000', '/services/consulting/']];
 ---
 
-<BaseLayout title="CabLate｜AI 企業內訓、講座與 Claude Code" description="Cab 是工程師出身的 AI 講師，從農會推廣人員教到外商工程團隊，每天自己用 Claude Code 工作。企業內訓、講座、工作坊都拿學員自己的工作來練，也接專案諮詢。" image="/og/pages/home.png" imageAlt="CabLate：AI 課上完，大家真的有用在工作上嗎？" imageWidth={1200} imageHeight={630}>
-  <div class="home">
-    <section class="hero" aria-labelledby="home-title">
-      <div class="hero__text">
-        <h1 id="home-title"><span>AI 課上完，</span><span>大家真的有</span><span>用在工作上嗎？</span></h1>
-        <p class="hero__who"><span>我是 Cab，工程師出身的 AI 講師，</span><span>從農會推廣人員教到外商工程團隊。</span></p>
-        <p>我每天用 Claude Code 工作，也教大家怎麼把手上的工作交給 AI，讓這次做對的方法，下次還能用。</p>
-        <div class="hero__go">
-          <a class="btn btn-primary" href="/services/enterprise/">邀請我上課或內訓 <ArrowRight size={18} aria-hidden="true" /></a>
-          <a class="more" href="#free">先拿免費 PDF</a>
+<BaseLayout title="CabLate｜AI 企業內訓、講座與 Claude Code" description="Cab 是工程師出身的 AI 講師，從農會推廣人員教到外商工程團隊，每天自己用 Claude Code 工作。企業內訓、講座、工作坊都拿學員自己的工作來練，也接專案諮詢。" image="/images/home/share.jpg" imageAlt="Cab 拿著麥克風講課，旁邊寫著：AI 課上完，大家真的有用在工作上嗎？" imageWidth={1200} imageHeight={630}>
+  <article class="sheets poster" data-ama="row" data-closes-at={next?.closesAt}>
+    <header class="sheet home-hero">
+      <div class="home-hero__text">
+        <p class="home-hero__who">{page.hero.who}</p>
+        <h1 class="big"><span>AI 課上完，</span><span>大家真的有</span><span><em>用在工作上</em>嗎？</span></h1>
+        <p class="sheet__sub">{page.hero.sub.split(/(?<=，)/).map((part) => <span>{part}</span>)}</p>
+        <div class="home-hero__go">
+          <a class="buy buy--big" href={enterprise}>{page.hero.go} <ArrowRight size={28} aria-hidden="true" /></a>
+          <a class="hero__more" href="#free">{page.hero.more}</a>
         </div>
       </div>
-      <figure class="hero__photos">
-        <img src="/images/photos/cablate-speaking-ai-meetup-april-refined-v1.webp" alt="Cab 在 AI 小聚現場分享 AI 協作與工作流程" width="1122" height="1402" fetchpriority="high" />
-        <img src="/images/photos/cablate-speaking-workshop-0627-refined-v1.webp" alt="Cab 在工作坊現場與學員拆解實作問題" width="1122" height="1402" fetchpriority="low" />
+      <figure class="home-hero__stage">
+        <span class="home-hero__a"><img src="/images/photos/cablate-speaking-ai-meetup-april-refined-v1.webp" alt="Cab 在 AI 小聚現場講課" width="1122" height="1402" fetchpriority="high" /></span>
+        <span class="home-hero__b"><img src="/images/photos/cablate-speaking-workshop-0627-refined-v1.webp" alt="Cab 在工作坊現場拿著麥克風講解" width="1122" height="1402" fetchpriority="high" /></span>
+        <img class="home-hero__art" src={art('crowd')} alt="五個上班族都有同一本講義，有人拿來蓋泡麵、有人拿來睡覺，只有最右邊那位真的照著做" width="1536" height="337" fetchpriority="high" />
       </figure>
-      <Facts />
-    </section>
+    </header>
+    <p class="bar poster-facts">
+      <span><b>{people.value}</b> {people.unit}{people.label}</span>
+      <span><b>{sessions.value}</b> {sessions.unit}{sessions.label}</span>
+      <span>Threads <b>{followers.value}</b> {followers.unit}追蹤</span>
+    </p>
 
-    <section class="doors" aria-labelledby="doors-title">
-      <h2 id="doors-title"><span>想讓團隊用起來，</span><span>還是自己先學？</span></h2>
-      <div class="door door--team">
-        <h3>替團隊安排課程</h3>
-        <ul>
-          {teamPlans.map((plan) => (
-            <li><a href={plan.href}><strong>{plan.name}</strong><span>{plan.terms}</span><p>{plan.fit}</p></a></li>
-          ))}
-        </ul>
-      </div>
-      <div class="door">
-        <h3>自己先學</h3>
-        <ul>
-          {selfPlans.map((plan) => (
-            <li><a href={plan.href}><strong>{plan.name}</strong><span>{plan.terms}</span><p>{plan.fit}</p></a></li>
-          ))}
-        </ul>
-      </div>
-    </section>
-
-    <section class="fixes" aria-labelledby="fixes-title">
-      <img src="/images/photos/taichung-room-bright.webp" width="1500" height="1130" loading="lazy" decoding="async" alt="教室後方看過去，聽眾對著投影幕，Cab 站在前面講解" />
-      <div>
-        <h2 id="fixes-title"><span>想讓大家回去用得上，</span><span>我會這樣教</span></h2>
-        <ul>
-          {fixes.map((item) => (
-            <li><span>常見：{item.problem}</span><strong>{item.title}</strong><p>{item.body}</p></li>
-          ))}
-        </ul>
-        <p class="fixes__note">每一場都由我親自設計、親自上課。</p>
-      </div>
-    </section>
-
-    <section class="taught" aria-labelledby="taught-title">
-      <header>
-        <h2 id="taught-title"><span>這一年，</span><span>我教過這些人</span></h2>
-        <p>從沒寫過程式的人，到每天都在開發系統的工程師。</p>
-      </header>
-      <ul>
-        {featuredSessions.map((session) => (
-          <li><strong>{session.audience}</strong><p>{session.detail}</p><span>{session.format}</span></li>
-        ))}
+    <section class="sheet" aria-labelledby="after-class">
+      <div class="sheet__head"><BigLine id="after-class" text={page.after.line} /></div>
+      <ul class="scenes scenes--talk">
+        {page.after.scenes.map((scene) => <li><p><Phrase text={scene.text} /></p><img src={art(scene.art)} alt={scene.alt} width="760" height="760" loading="lazy" decoding="async" /></li>)}
       </ul>
-      <a class="more" href="/services/enterprise/#taught-title">看更多授課案例</a>
+      <p class="bar"><Phrase text={page.after.bar} /></p>
     </section>
 
-    <section class="said" aria-label="我在 Threads 寫過的一句">
-      <blockquote>
-        <p>{phrases(quote.text).map((part) => <span>{part}</span>)}</p>
+    <section class="sheet sheet--mist poster-teach" aria-labelledby="teach">
+      <div class="poster-teach__top">
+        <BigLine id="teach" text={page.teach.line} />
+        <img src={art('d4')} alt="一個人走出教室，手上的箱子裝著筆電和流程圖" width="760" height="760" loading="lazy" decoding="async" />
+      </div>
+      <ol>{page.teach.steps.map((step) => <li><b>{step.when}</b><h3>{step.title}</h3><p>{step.body}</p></li>)}</ol>
+      <p class="bar"><Phrase text={page.teach.note} /></p>
+    </section>
+
+    <section class="sheet sheet--ink" aria-labelledby="taught">
+      <div class="sheet__head"><BigLine id="taught" text={page.taught.line} /></div>
+      <ul class="poster-cases">{page.taught.cases.map((item) => <li><strong><Phrase text={item.got} /></strong><p>{item.who}</p><small>{item.how}</small></li>)}</ul>
+      <a class="poster-more" href={`${enterprise}#taught-title`}>{page.taught.more}</a>
+    </section>
+
+    <section class="sheet half poster-quote" aria-label="我在 Threads 寫過的一句">
+      <blockquote class="half__text">
+        <p>{`「${quote.text}」`.split(/(?<=[，』])/).map((part) => <span>{part}</span>)}</p>
         <a href={`${siteConfig.threadsUrl}/post/${quote.postId}`} target="_blank" rel="noopener">我在 Threads 寫過的一句，<time datetime={quote.date}>{quote.date}</time></a>
       </blockquote>
-      <img src="/images/photos/taichung-reminders-bright.webp" width="1500" height="1000" loading="lazy" decoding="async" alt="Cab 站在投影幕旁，講他怎麼把提醒留給 AI" />
+      <img class="half__photo" src="/images/photos/taichung-reminders-bright.webp" alt="Cab 站在投影幕旁，講他怎麼把提醒留給 AI" width="1500" height="1000" loading="lazy" decoding="async" />
     </section>
 
-    <div class="take">
-      <section class="free" id="free" aria-labelledby="free-title">
-        <h2 id="free-title">先拿一份回去看</h2>
-        <p>我把實用的 AI 做法整理成 PDF，填 email 就能當場免費下載。</p>
-        <ul>
-          {offers.map((offer) => (
-            <li>
-              <a href={`/get/${offer.slug}/`}>
-                {offer.cover && <img src={offer.cover.src} alt="" width={offer.cover.width} height={offer.cover.height} loading="lazy" decoding="async" />}
-                <strong>{offer.name}</strong>
-                <span>{offer.format}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <section class="writing" aria-labelledby="writing-title">
-        <h2 id="writing-title">最近卡過的問題</h2>
-        <ul>
-          {recentArticles.map((article) => <li><a href={`/articles/${article.id}/`}>{phrases(article.data.title).map((part) => <span>{part}</span>)}</a></li>)}
-        </ul>
-        <a class="more" href="/articles/">看全部 {publishedArticles.length} 篇文章</a>
-      </section>
-    </div>
-
-    <section class="last" aria-labelledby="last-title">
-      <div>
-        <h2 id="last-title"><span>還沒決定課程內容？</span><span>先聊聊</span></h2>
-        <p>跟我說你們平常在做什麼、希望上完課有什麼改變。先聊需求，不收費，我會親自回覆。</p>
-        <a class="btn btn-primary" href="/services/enterprise/">談企業內訓或工作坊 <ArrowRight size={17} aria-hidden="true" /></a>
+    <section class="sheet" aria-labelledby="doors">
+      <div class="sheet__head"><BigLine id="doors" text={page.doors.line} /></div>
+      <div class="poster-doors">
+        <div>
+          <img src={art('d1')} alt="講師站在前面，四個上班族打開筆電動手做" width="760" height="760" loading="lazy" decoding="async" />
+          <h3>{page.doors.team.name}</h3>
+          <ul>{teamPlans.map(([name, terms]) => <li><strong>{name}</strong><span>{terms}</span></li>)}</ul>
+          <a class="buy" href={enterprise}>{page.doors.team.go} <ArrowRight size={24} aria-hidden="true" /></a>
+        </div>
+        <div>
+          <img src={art('d2')} alt="一個人坐在抱枕上用筆電，開心地握拳" width="760" height="760" loading="lazy" decoding="async" />
+          <h3>{page.doors.self.name}</h3>
+          <ul>{selfPlans.map(([name, terms, href]) => <li><a href={href}><strong>{name}</strong></a><span>{terms}</span></li>)}</ul>
+          <a class="buy buy--ink" href="/courses/">{page.doors.self.go} <ArrowRight size={24} aria-hidden="true" /></a>
+        </div>
       </div>
     </section>
 
-    <div class="letter"><Newsletter /></div>
-  </div>
+    <section class="sheet sheet--pop" aria-labelledby="shop">
+      <div class="sheet__head"><BigLine id="shop" text={book.preorder ? page.shop.line : page.shop.lineAfter} /></div>
+      <div class="poster-shop">
+        <div>
+          <img class="poster-shop__book" src={book.cover.src} alt={book.cover.alt} width="600" height="800" loading="lazy" decoding="async" />
+          <div>
+            <p class="poster-tag">{page.shop.book.tag}{book.preorder && '預購'}</p>
+            <h3><Phrase text={book.title} /></h3>
+            <p>{page.shop.book.pitch}</p>
+            <p class="price"><small>NT$</small>{book.price.toLocaleString('en-US')}</p>
+            {book.list && book.until && <p>原價 <s>{formatPrice(book.list)}</s>，預購到 {formatDay(book.until)}</p>}
+            <a class="buy buy--ink" href={booksHref}>{page.shop.book.go}</a>
+          </div>
+        </div>
+        <div>
+          {next && <p class="poster-shop__day" data-ama-state="open"><span>{next.weekday}</span><b>{next.month}/{next.day}</b><span>{next.time}</span></p>}
+          <p class="poster-shop__day" data-ama-state="none" hidden={!!next}><b>AMA</b></p>
+          <div>
+            <p class="poster-tag">{page.shop.ama.tag}</p>
+            {next && <h3 data-ama-state="open"><Phrase text={`${next.topic}，卡在哪？`} /></h3>}
+            <h3 data-ama-state="none" hidden={!!next}>Cab × Dustin AMA</h3>
+            {next && <p data-ama-state="open">{page.shop.ama.pitch}只收 {next.seats} 位。</p>}
+            {next && <p class="price" data-ama-state="open"><small>NT$</small>{next.price.toLocaleString('en-US')}</p>}
+            {next && <a class="buy buy--ink" data-ama-state="open" href={`${amaHref}#next`}>{page.shop.ama.go}</a>}
+            <p data-ama-state="none" hidden={!!next}>{amaRow.rest.fit}</p>
+            <a class="buy buy--ink" data-ama-state="none" hidden={!!next} href={amaHref}>{page.shop.ama.rest}</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sheet poster-free" id="free" aria-labelledby="free-title">
+      <div class="poster-free__text">
+        <BigLine id="free-title" text={page.free.line} />
+        <p class="sheet__sub">{page.free.sub}</p>
+        <img src={art('d3')} alt="一個人伸手接住從天上掉下來的小冊子" width="760" height="760" loading="lazy" decoding="async" />
+      </div>
+      <ul>
+        {offers.map((offer) => offer.cover && (
+          <li><a href={`/get/${offer.slug}/`}><img src={`/images/home/${offer.slug}.webp`} alt={offer.cover.alt} width="640" height="905" loading="lazy" decoding="async" /><strong>{offer.name}</strong><span>{offer.format}</span></a></li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="sheet sheet--mist poster-writing" aria-labelledby="writing">
+      <BigLine id="writing" text={page.writing.line} />
+      <ul>{articles.slice(0, 4).map((article) => <li><a href={`/articles/${article.id}/`}><Phrase text={article.data.title} /> <ArrowRight size={26} aria-hidden="true" /></a></li>)}</ul>
+      <a class="poster-more" href="/articles/">看全部 {articles.length} 篇文章</a>
+    </section>
+
+    <section class="sheet sheet--ink poster-last" aria-labelledby="last">
+      <div class="poster-last__text">
+        <BigLine id="last" text={page.last.line} />
+        <p class="poster-ask">{page.last.ask.split('／').map((row) => <span>{row.split('＿＿').map((part, index) => <Fragment>{index > 0 && <i aria-label="你的答案"></i>}{part}</Fragment>)}</span>)}</p>
+        <p class="sheet__sub">{page.last.body}</p>
+        <a class="buy buy--big" href={enterprise}>{page.last.go} <ArrowRight size={28} aria-hidden="true" /></a>
+      </div>
+      <figure><img src="/images/home/cab-wave-color.webp" alt="Cab 拿著麥克風，一隻手比向旁邊" width="1000" height="893" loading="lazy" decoding="async" /></figure>
+    </section>
+
+    <div class="sheet poster-letter"><Newsletter /></div>
+  </article>
+  {next && <script is:inline data-astro-rerun set:html={run} />}
 </BaseLayout>
-
-<style>
-  .home { --gap: clamp(3rem, 5vw, 4.5rem); width: min(calc(100% - 2rem), 70rem); display: grid; gap: var(--gap); margin-inline: auto; padding-block: clamp(1.25rem, 2.6vw, 2.25rem) 3.5rem; }
-  .home > * { min-width: 0; }
-  .home ul { margin: 0; padding: 0; list-style: none; }
-  .home p { margin: 0; text-wrap: pretty; }
-  .home h1, .home h2 { margin: 0; color: var(--text-primary); font-family: var(--font-serif); font-weight: 700; letter-spacing: -.02em; line-height: 1.25; }
-  .home h2 { font-size: clamp(1.7rem, 2.7vw, 2.4rem); }
-  .home h1 span, .home h2 span, .hero__who span, .said time, .said blockquote span, .writing li span { display: inline-block; }
-  .home a { color: inherit; text-decoration: none; }
-  .home a.btn-primary { color: #fff; white-space: nowrap; }
-  .home .more { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--accent-text); font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .4em; }
-  .home .more:hover { color: var(--accent-hover); }
-
-  .hero { display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr); gap: clamp(1.25rem, 2.4vw, 2.25rem) clamp(1.5rem, 3.4vw, 3.25rem); align-items: center; }
-  .hero h1 { font-size: clamp(2.5rem, 4.9vw, 4.1rem); line-height: 1.18; }
-  .hero p { margin-top: .75rem; color: var(--text-secondary); font-size: 1.06rem; line-height: 1.75; }
-  .hero .hero__who { margin-top: 1.1rem; color: var(--accent-text); font-size: 1.2rem; font-weight: 700; line-height: 1.6; }
-  .hero__go { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.5rem; margin-top: 1.4rem; }
-  .hero__photos { display: grid; grid-template-columns: 1.22fr 1fr; gap: .75rem; margin: 0; align-items: end; }
-  .hero__photos img { width: 100%; height: clamp(17rem, 34vw, 28rem); object-fit: cover; border-radius: var(--radius-md); }
-  .hero__photos img:last-child { height: clamp(14rem, 28vw, 23rem); object-position: 62% 30%; }
-  .hero :global(.facts) { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1.9rem; margin: 0; color: var(--text-primary); font-size: 1rem; }
-  .hero :global(.facts b) { font-family: var(--font-serif); font-size: 1.35rem; color: var(--accent-text); }
-  .hero :global(.facts small) { color: var(--text-muted); font-size: .82rem; }
-
-  .doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem clamp(1rem, 1.8vw, 1.6rem); }
-  .doors > h2 { grid-column: 1 / -1; }
-  .door { padding: clamp(1.3rem, 2.3vw, 2rem); border-radius: var(--radius-md); background: var(--surface-elevated); }
-  .door--team { background: var(--surface-dark); color: var(--surface-dark-text); }
-  .door h3 { margin: 0 0 .5rem; font-size: 1.05rem; color: var(--accent-text); }
-  .door--team h3 { color: var(--accent-bright); }
-  .door a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .1rem 1rem; align-items: baseline; padding-block: .75rem; }
-  .door strong { font-size: 1.22rem; line-height: 1.4; }
-  .door span { font-weight: 700; font-size: .98rem; }
-  .door p { grid-column: 1 / -1; color: var(--text-secondary); line-height: 1.65; }
-  .door--team p { color: var(--surface-dark-muted); }
-  .door a:hover strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .3em; }
-
-  .fixes { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1fr); gap: clamp(1.4rem, 3.2vw, 3rem); align-items: stretch; }
-  .fixes > img { width: 100%; height: 100%; min-height: 20rem; object-fit: cover; object-position: 58% 50%; border-radius: var(--radius-md); }
-  .fixes ul { display: grid; gap: 1.15rem; margin-top: 1.3rem; }
-  .fixes li span { color: var(--accent-text); font-size: .98rem; }
-  .fixes strong { display: block; margin-top: .1rem; font-size: 1.22rem; line-height: 1.5; }
-  .fixes li p { color: var(--text-secondary); line-height: 1.7; }
-  .fixes .fixes__note { margin-top: 1.3rem; font-weight: 700; }
-
-  .taught header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: .4rem 2rem; margin-bottom: 1rem; }
-  .taught header p { color: var(--text-secondary); }
-  .taught li { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) auto; gap: .2rem 1.5rem; align-items: baseline; padding: .85rem 1.1rem; }
-  .taught li:nth-child(odd) { background: var(--surface-elevated); border-radius: var(--radius-sm); }
-  .taught strong { font-size: 1.05rem; line-height: 1.5; }
-  .taught li p { color: var(--text-secondary); line-height: 1.65; }
-  .taught li span { color: var(--text-muted); font-size: .92rem; text-align: right; }
-  .taught .more { margin-top: .4rem; padding-inline: 1.1rem; }
-
-  .said { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); border-radius: var(--radius-md); overflow: hidden; background: var(--bg-muted); }
-  .said blockquote { align-self: center; margin: 0; padding: clamp(1.5rem, 3.4vw, 3rem); }
-  .said blockquote p { font-family: var(--font-serif); font-weight: 700; font-size: clamp(1.35rem, 2.1vw, 1.85rem); line-height: 1.6; color: var(--text-primary); }
-  .said a { display: inline-block; margin-top: .9rem; color: var(--accent-text); text-decoration: underline; text-underline-offset: .3em; }
-  .said img { width: 100%; height: 100%; max-height: 23rem; object-fit: cover; object-position: 70% 30%; }
-
-  .take { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap) clamp(1.6rem, 3.6vw, 3.5rem); }
-  .free > p { margin-top: .4rem; color: var(--text-secondary); }
-  .free ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; margin-top: 1.1rem; }
-  .free img { width: 100%; height: auto; border-radius: .35rem; box-shadow: var(--shadow-md); }
-  .free strong { display: block; margin-top: .8rem; line-height: 1.5; }
-  .free li span { color: var(--accent-text); font-size: .92rem; font-weight: 700; }
-  .free a:hover strong { text-decoration: underline; text-underline-offset: .3em; }
-  .writing ul { display: grid; gap: .55rem; margin-block: 1rem .6rem; }
-  .writing li a { display: block; padding-block: .5rem; font-size: 1.12rem; font-weight: 700; line-height: 1.6; }
-  .writing li:first-child a { font-family: var(--font-serif); font-size: clamp(1.35rem, 2vw, 1.7rem); line-height: 1.5; }
-  .writing li a:hover { color: var(--accent-text); }
-
-  .last { padding: clamp(1.6rem, 4vw, 3.25rem); border-radius: var(--radius-md); background: var(--surface-dark); color: var(--surface-dark-text); }
-  .last > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem 2rem; align-items: center; }
-  .last h2 { color: inherit; }
-  .last p { color: var(--surface-dark-muted); max-width: 34rem; }
-  .last .btn { grid-column: 2; grid-row: 1 / 3; }
-  .home .last a.btn-primary { background: var(--surface-elevated); color: var(--text-primary); }
-  .letter { padding-inline: clamp(0rem, 1vw, 1rem); }
-
-  @media (max-width: 56rem) {
-    .hero, .doors, .fixes, .said, .take { grid-template-columns: minmax(0, 1fr); }
-    .hero__photos img { height: 58vw; }
-    .hero__photos img:last-child { height: 48vw; }
-    .hero :global(.facts) { gap: .1rem 1.4rem; }
-    .fixes > img { min-height: 0; aspect-ratio: 1.45; }
-    .taught li { grid-template-columns: minmax(0, 1fr); padding: .8rem 1rem; }
-    .taught li span { text-align: left; }
-    .said img { order: -1; aspect-ratio: 1.5; }
-    .last > div { grid-template-columns: minmax(0, 1fr); }
-    .last .btn { grid-column: 1; grid-row: auto; justify-self: start; margin-top: .8rem; }
-  }
-</style>

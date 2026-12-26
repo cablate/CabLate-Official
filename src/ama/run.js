@@ -1,7 +1,18 @@
-// AMA 每一頁共用：開始時間一到，報名自動換成看回放；播放鈕；倒數；手機底部的購買列。
+// AMA 每一頁共用：開始時間一到，報名自動換成看回放；播放鈕；倒數；手機底部的購買列；把來源帶去 Dustin 站。
 (() => {
   const root = document.querySelector('[data-ama]');
   if (!root) return;
+
+  // 從脆文留言點進來，網址會帶 utm_content（哪一則）；連去 Dustin 站的按鈕跟著帶，才知道是哪一則帶來的。
+  // 只收英數、底線和 -，其他一律丟掉；只看當下的網址，不存任何東西。
+  const content = new URLSearchParams(location.search).get('utm_content') || '';
+  if (/^[0-9A-Za-z_-]{1,40}$/.test(content)) {
+    document.querySelectorAll('a[href^="https://www.agentcrew.cc/"]').forEach((link) => {
+      const url = new URL(link.href);
+      url.searchParams.set('utm_content', content);
+      link.href = url.href;
+    });
+  }
 
   const end = Date.parse(root.dataset.closesAt || '');
   // 本機預覽才有 data-preview：網址加 ?state=none 可以看「時間過了」的樣子

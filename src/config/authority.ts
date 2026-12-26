@@ -1,4 +1,4 @@
-import { amaHref } from './ama';
+import { amaHref, latestReplayHref } from './ama';
 import { booksHref } from './books';
 import { siteConfig, withCabAiAttribution } from './siteConfig';
 
@@ -95,7 +95,7 @@ export const primaryNavigationGroups = [
     items: [
       { label: 'AMA 首頁', href: amaHref },
       { label: '下一場', href: `${amaHref}#next` },
-      { label: '看回放', href: `${amaHref}#replay` },
+      { label: '看回放', href: latestReplayHref },
     ],
   },
   {

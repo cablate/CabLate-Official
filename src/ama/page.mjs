@@ -53,7 +53,9 @@ export const when = ({ start, end }) => {
   return { month, day, md: `${month}/${day}`, short, weekday: `星期${short}`, from, time: `${from}–${to}`, length, night };
 };
 
-export const nth = (item) => `第${NUMBERS[item.number - 1] ?? item.number}場`;
+/** 十以內寫國字，超過就用數字 */
+export const han = (number) => NUMBERS[number - 1] ?? String(number);
+export const nth = (item) => `第${han(item.number)}場`;
 export const isReplay = (item) => Boolean(item.replay);
 export const isOpen = (item, now = Date.now()) => !isReplay(item) && now < Date.parse(item.start);
 
@@ -303,7 +305,7 @@ ${latest ? `
   <section class="sheet one-nine" aria-labelledby="nine">
     <div class="sheet__head">${big(chapters.line, { id: 'nine' })}<p class="sheet__sub">${words(chapters.sub)}</p></div>
     <div class="one-nine__bar" aria-hidden="true">${join(list, (chapter) => `<span style="flex-grow:${chapter.length}">${chapter.number}</span>`)}</div>
-    <ol>${join(list, (chapter) => `<li><img src="${image(chapter.image)}" alt="" width="800" height="450" loading="lazy" decoding="async"><div><p><b>${chapter.number}</b><span>${chapter.minutes} 分鐘</span></p><h3>${phrase(chapter.title)}</h3><p>${words(chapter.body)}</p></div></li>`)}</ol>
+    <ol>${join(list, (chapter) => `<li id="q${chapter.number}"><img src="${image(chapter.image)}" alt="" width="800" height="450" loading="lazy" decoding="async"><div><p><b>${chapter.number}</b><span>${chapter.minutes} 分鐘</span></p><h3>${phrase(chapter.title)}</h3><p>${words(chapter.body)}</p></div></li>`)}</ol>
   </section>
 ${answers ? `
   <section class="sheet sheet--mist duo-qa" aria-labelledby="answers">

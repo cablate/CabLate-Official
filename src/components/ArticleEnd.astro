@@ -4,13 +4,16 @@
  */
 
 import KitForm from './common/KitForm.astro';
+import { getOffer, type Offer } from '../config/offers';
 
 interface Props {
   category?: string;
   tags?: string[];
+  /** 這一篇送哪份 PDF；在 articleNext.ts 用 gift 指定，沒寫就是預設那份 */
+  offer?: Offer;
 }
 
-const { category = '', tags = [] } = Astro.props;
+const { category = '', tags = [], offer = getOffer() } = Astro.props;
 const topicBlob = `${category} ${tags.join(' ')}`.toLowerCase();
 const isClaudeOrHarness =
   topicBlob.includes('claude') ||
@@ -28,7 +31,8 @@ const courseLabel = isClaudeOrHarness
       <h2 id="article-end-title">下一個 AI 卡點，寫好先寄給你</h2>
       <!-- 文末入口句。文案正本：文章桌 出口/網站/資源中心/.回稿/資源中心文案.md 第 6 段 (b) -->
       <p>我會把值得反覆參考的 AI 觀念與實戰做法整理到<a href="/resources/" data-analytics-placement="resource_hub_end">資源中心</a>，訂閱電子報就能免費下載，之後有新資源也會寄給你。</p>
-      <KitForm />
+      <p class="article-end__gift">免費下載{offer.name}</p>
+      <KitForm offer={offer} />
       <p class="article-end__fine"><a href="/privacy/">資料怎麼用</a></p>
     </div>
 
@@ -79,6 +83,11 @@ const courseLabel = isClaudeOrHarness
     color: var(--text-secondary);
     font-size: 0.94rem;
     line-height: 1.68;
+  }
+
+  .article-end .article-end__gift {
+    color: var(--text-primary);
+    font-weight: 700;
   }
 
   .article-end .article-end__fine {
