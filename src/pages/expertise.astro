@@ -1,10 +1,12 @@
 ---
+/** 誰會來：剛被 AI 做壞一件事、正要自己重做的人。他要決定：現在花三分鐘檢查值不值得，做完先改哪裡。 */
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import BigLine from '../components/BigLine.astro';
 import WorkflowDiagnostic from '../components/sections/WorkflowDiagnostic.astro';
 import { ArrowDown, ArrowRight } from '@lucide/astro';
 import { getServiceApplicationHref } from '../config/serviceApplication';
-import '../styles/page.css';
+import '../styles/inner.css';
 
 // 標題直接讀文章本身，文章改名這裡會跟著改。
 const articles = await getCollection('articles');
@@ -40,41 +42,41 @@ const breadcrumbJsonLd = {
 >
   <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbJsonLd)} />
 
-  <article class="page">
-    <header class="page-hero page-hero--plain" aria-labelledby="expertise-title">
-      <div>
-        <h1 id="expertise-title"><span>AI 一直做錯？</span><span>先找出問題在哪裡</span></h1>
-        <p>想一件最近交給 AI、最後卻得自己重做的事。花約 3 分鐘回答五個問題，找出最值得先改的地方。</p>
-        <div class="page-hero__go">
+  <article class="sheets poster inner">
+    <header class="sheet sheet--ink in-hero" aria-labelledby="expertise-title">
+      <div class="in-hero__text">
+        <h1 id="expertise-title" class="big"><span>AI 一直做錯？</span><span>先找出<em>問題在哪裡</em></span></h1>
+        <p class="sheet__sub">想一件最近交給 AI、最後卻得自己重做的事。花約 3 分鐘回答五個問題，找出最值得先改的地方。</p>
+        <div class="in-hero__go">
           <a
-            class="btn btn-primary"
+            class="buy"
             href="#workflow-check"
             aria-label="開始免費健檢，檢查一件 AI 做壞的事"
             data-diagnostic-start
           >
-            開始免費健檢 <ArrowDown size={18} aria-hidden="true" />
+            開始免費健檢 <ArrowDown size={24} aria-hidden="true" />
           </a>
-          <span>不用留聯絡資料，填的內容只留在這個分頁。</span>
+          <span>不用留聯絡資料</span>
         </div>
       </div>
+      <figure class="in-hero__pic in-hero__pic--art"><img src="/images/ama/p2.webp" alt="一個人拿著扳手，無奈地看著冒煙的小機器人" width="760" height="760" fetchpriority="high" /></figure>
     </header>
+    <p class="bar in-facts">只看五個地方：任務、資料、工具、進度、驗收</p>
 
-    <WorkflowDiagnostic />
+    <div class="sheet check"><WorkflowDiagnostic /></div>
 
-    <section aria-labelledby="diagnostic-next-title">
-      <div class="page-head"><h2 id="diagnostic-next-title">做完健檢，接下來呢？</h2></div>
-      <ul class="rows rows--link">
+    <section class="sheet sheet--ink" aria-labelledby="diagnostic-next-title">
+      <div class="in-head"><BigLine id="diagnostic-next-title" text="做完健檢，／【接下來呢】？" /></div>
+      <ul class="in-rows">
         {nextSteps.map((step) => (
-          <li><a href={step.href} data-analytics-placement="expertise_next"><strong>{step.when}</strong><p>{step.body}</p><span class="go">{step.cta} <ArrowRight size={15} aria-hidden="true" /></span></a></li>
+          <li><a href={step.href} data-analytics-placement="expertise_next"><strong>{step.when}</strong><p>{step.body}</p><span>{step.cta} <ArrowRight size={18} aria-hidden="true" /></span></a></li>
         ))}
       </ul>
-      <p class="page-text cases">想看我平常怎麼查問題，可以讀〈<a href={cases[0].href}>{cases[0].title}</a>〉和〈<a href={cases[1].href}>{cases[1].title}</a>〉。</p>
+      <p class="in-note">想看我平常怎麼查問題，可以讀〈<a href={cases[0].href}>{cases[0].title}</a>〉和〈<a href={cases[1].href}>{cases[1].title}</a>〉。</p>
     </section>
   </article>
 </BaseLayout>
 
 <style>
-  .page-hero__go span { color: var(--text-muted); }
-  .rows .go { display: inline-flex; align-items: center; gap: .3rem; color: var(--accent-text); font-weight: 700; }
-  .cases { margin-top: 1.1rem; padding-inline: 1.1rem; }
+  .in-note a { color: inherit; font-weight: 700; }
 </style>

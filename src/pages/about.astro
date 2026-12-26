@@ -1,13 +1,15 @@
 ---
+/** 誰會來：在脆上看過我、或公司正在找講師的人。他要決定：這個人靠不靠得住，要不要找他談。 */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { ArrowRight } from '@lucide/astro';
-import Facts from '../components/common/Facts.astro';
-import { authorityProfile, openSource, openSourceAsOf, personEntity } from '../config/authority';
+import { ArrowRight, Star } from '@lucide/astro';
+import BigLine from '../components/BigLine.astro';
+import { authorityProfile, openSource, openSourceAsOf, personEntity, proofPoints } from '../config/authority';
 import { siteConfig } from '../config/siteConfig';
 import { getServiceApplicationHref } from '../config/serviceApplication';
-import '../styles/page.css';
+import '../styles/inner.css';
 
 const applyHref = getServiceApplicationHref('enterprise', 'about_page');
+const [people, sessions, rating, followers] = proofPoints;
 
 const personJsonLd = {
   '@context': 'https://schema.org',
@@ -49,6 +51,13 @@ const timeline = [
   ['2025', '6 月離職，全職做 CabLate。7 月第一次受邀分享，10 月自辦第一場講座，200 多人報名。'],
   ['2026', '開始替不同產業的團隊上 AI 課，從農會推廣人員、建材業業務，教到外商和媒體集團的工程團隊。'],
 ];
+
+// 說法取自 Cab 自己寫的自我介紹，數字讀 authority.ts
+const doing = [
+  { name: '替企業上內訓', body: '不同領域、不同程度的團隊都教，課程照他們的工作安排。', href: '/services/enterprise/', go: '看內訓怎麼上' },
+  { name: '辦 AI 課程', body: '跟合作單位一起舉辦各種 AI 課程，也做了線上課和手冊。', href: '/courses/', go: '看課程與手冊' },
+  { name: '經營自媒體', body: `做了一年多，Threads 上有 ${followers.value.replace('+', '多')}人追蹤，所以自媒體行銷這塊我也有經驗。`, href: siteConfig.threadsUrl, go: '去 Threads 看' },
+];
 ---
 
 <BaseLayout title="關於 Cab（CabLate）｜從全端工程師到 AI 企業內訓與 Claude Code 講師" description="Cab（CabLate）非本科轉職工程師，做過政府標案系統，現在全職研究 Claude Code、Agent 和 Skill，教企業內訓、寫課、做開源工具。" image="/og/pages/about.png" imageAlt="關於 Cab：工程師出身的 AI 講師" imageWidth={1200} imageHeight={630}>
@@ -56,70 +65,72 @@ const timeline = [
   <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbJsonLd)} />
   <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(videoJsonLd)} />
 
-  <article class="page">
-    <header class="page-hero">
-      <div>
-        <h1><span>我是 Cab，</span><span>工程師出身的</span> <span>AI 講師</span></h1>
-        <p>我每天用 Claude Code 處理自己的工作，也跟不同單位合作，替各種產業的團隊設計 AI 課程。</p>
-        <p>同一份工作，哪些地方值得交給 AI，哪些自己做還比較快？我擅長的就是判斷這些，還有讓人跟 AI 一起把事情做好。</p>
-        <div class="page-hero__go">
-          <a class="btn btn-primary" href={applyHref} data-analytics-placement="about_hero">邀請我上課或合作 <ArrowRight size={18} aria-hidden="true" /></a>
-          <a class="more" href="#public-output-title">看我的開源作品</a>
+  <article class="sheets poster inner">
+    <header class="sheet sheet--ink in-hero">
+      <div class="in-hero__text">
+        <BigLine as="h1" text="我是 Cab，／工程師出身的／【AI 講師】" />
+        <p class="sheet__sub">同一份工作，哪些地方值得交給 AI，哪些自己做還比較快？我擅長的就是判斷這些，還有讓人跟 AI 一起把事情做好。</p>
+        <div class="in-hero__go">
+          <a class="buy" href={applyHref} data-analytics-placement="about_hero">邀請我上課或合作 <ArrowRight size={24} aria-hidden="true" /></a>
+          <a class="in-link" href="#public-output-title">看我的開源作品</a>
         </div>
       </div>
-      <img src="/images/photos/taichung-talk-portrait.webp" width="1400" height="1444" fetchpriority="high" style="object-position: 50% 25%" alt="Cab 拿著麥克風在台中小聚講課" />
-      <Facts />
+      <figure class="in-hero__pic"><img src="/images/photos/taichung-talk-portrait.webp" width="1400" height="1444" fetchpriority="high" style="object-position: 42% 20%" alt="Cab 拿著麥克風在台中小聚講課" /></figure>
     </header>
+    <p class="bar in-facts">
+      <span><b>{people.value}</b> {people.unit}{people.label}</span>
+      <span><b>{sessions.value}</b> {sessions.unit}{sessions.label}</span>
+      <span>{rating.label} <b>{rating.value}</b> {rating.unit}</span>
+      <small>截至 {people.asOf}</small>
+    </p>
 
-    <div class="pair">
-      <section class="page-text" aria-labelledby="story-title">
-        <h2 id="story-title"><span>功能能跑，</span><span>還不算做完</span></h2>
+    <section class="sheet in-text" aria-labelledby="story-title">
+      <div>
+        <BigLine id="story-title" text="功能能跑，／【還不算做完】" />
         <p>剛開始寫程式時，我也以為功能寫完就好了。後來做比較大的系統才發現，畫面看起來正常，資料卻可能對不起來。換個人來接手，甚至不知道該從哪裡查起。</p>
-        <p>現在用 AI 做事，我也用同樣的標準來看。這次做對了，下次還做不做得出來？換個人來用，接不接得住？我設計課程、做產品，在意的都是這兩件事。</p>
-      </section>
-      <section aria-labelledby="path-title">
-        <h2 id="path-title">怎麼走到這裡</h2>
-        <ul class="path">{timeline.map(([time, text]) => <li><strong>{time}</strong><p>{text}</p></li>)}</ul>
-      </section>
-    </div>
-
-    <section aria-labelledby="public-output-title">
-      <div class="page-head">
-        <h2 id="public-output-title"><span>我的開源作品，</span><span>都在 GitHub</span></h2>
-        <p>程式碼、文件和更新紀錄都公開。星數截至 {openSourceAsOf}。</p>
+        <p>現在我每天用 Claude Code 處理自己的工作，也用同樣的標準來看。這次做對了，下次還做不做得出來？換個人來用，接不接得住？我設計課程、做產品，在意的都是這兩件事。</p>
       </div>
-      <ul class="rows rows--link">
-        {openSource.map((item) => <li><a href={item.href} target="_blank" rel="noopener"><strong>{item.title}</strong><p>{item.body}</p><span>{item.stars} 顆星</span></a></li>)}
+      <img src="/images/ama/w1.webp" alt="一個人坐在筆電前抱著頭，被四面八方飛來的網頁和紙張包圍" width="760" height="760" loading="lazy" decoding="async" />
+    </section>
+
+    <section class="sheet sheet--mist" aria-labelledby="path-title">
+      <div class="in-head"><BigLine id="path-title" text="怎麼【走到這裡】" /></div>
+      <ol class="in-path">{timeline.map(([time, text]) => <li><strong>{time}</strong><p>{text}</p></li>)}</ol>
+    </section>
+
+    <section class="sheet sheet--pop" aria-labelledby="doing-title">
+      <div class="in-head"><BigLine id="doing-title" text="現在，／我主要做【這三件事】" /></div>
+      <ul class="in-rows">
+        {doing.map((item) => <li><a href={item.href} target={item.href.startsWith('http') ? '_blank' : undefined} rel={item.href.startsWith('http') ? 'noopener' : undefined}><strong>{item.name}</strong><p>{item.body}</p><span>{item.go} <ArrowRight size={18} aria-hidden="true" /></span></a></li>)}
       </ul>
     </section>
 
-    <section class="video" aria-labelledby="about-video-title">
-      <a href="https://youtu.be/rgyuQNXyYvc" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/rgyuQNXyYvc/hqdefault.jpg" alt="YouTube 影片：我們早就在接觸 Harness 了，誰跟你說這是新東西？" width="480" height="360" loading="lazy" /></a>
+    <section class="sheet sheet--ink" aria-labelledby="public-output-title">
+      <div class="in-head">
+        <BigLine id="public-output-title" text="我的開源作品，／【都在 GitHub】" />
+        <p>程式碼、文件和更新紀錄都公開。星數截至 {openSourceAsOf}。</p>
+      </div>
+      <ul class="in-rows">
+        {openSource.map((item) => <li><a href={item.href} target="_blank" rel="noopener"><strong>{item.title}</strong><p>{item.body}</p><span><Star size={18} aria-hidden="true" /> {item.stars} 顆星</span></a></li>)}
+      </ul>
+    </section>
+
+    <section class="sheet in-text in-text--video" aria-labelledby="about-video-title">
+      <a class="in-video" href="https://youtu.be/rgyuQNXyYvc" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/rgyuQNXyYvc/hqdefault.jpg" alt="YouTube 影片：我們早就在接觸 Harness 了，誰跟你說這是新東西？" width="480" height="360" loading="lazy" /></a>
       <div>
-        <h2 id="about-video-title">想先聽聽我怎麼講？</h2>
+        <BigLine id="about-video-title" text="想先聽聽／【我怎麼講】？" />
         <p>〈我們早就在接觸 Harness 了，誰跟你說這是新東西？〉</p>
-        <a class="more" href="https://youtu.be/rgyuQNXyYvc" target="_blank" rel="noopener">去 YouTube 看</a>
-        <p>平常的想法多半寫在 <a class="more" href={siteConfig.threadsUrl} target="_blank" rel="noopener">Threads</a></p>
+        <a class="in-link" href="https://youtu.be/rgyuQNXyYvc" target="_blank" rel="noopener">去 YouTube 看</a>
       </div>
     </section>
 
-    <section class="page-last" aria-labelledby="last-title">
-      <h2 id="last-title"><span>有什麼</span><span>想一起做的？</span></h2>
-      <p>想找我上課、討論手上的專案，或一起做內容，都可以先聊需求，不收費。</p>
-      <a class="btn btn-primary" href={applyHref} data-analytics-placement="about_final">告訴我你想做什麼 <ArrowRight size={17} aria-hidden="true" /></a>
+    <section class="sheet sheet--ink poster-last" aria-labelledby="last-title">
+      <div class="poster-last__text">
+        <BigLine id="last-title" text="有什麼／【想一起做的】？" />
+        <p class="sheet__sub">想找我上課、討論手上的專案，或一起做內容，都可以先聊需求，不收費。</p>
+        <a class="buy buy--big" href={applyHref} data-analytics-placement="about_final">告訴我你想做什麼 <ArrowRight size={28} aria-hidden="true" /></a>
+      </div>
+      <figure><img src="/images/home/cab-wave-color.webp" alt="Cab 拿著麥克風，一隻手比向旁邊" width="1000" height="893" loading="lazy" decoding="async" /></figure>
     </section>
   </article>
 </BaseLayout>
-
-<style>
-  .path { display: grid; gap: .9rem; }
-  .path li { display: grid; grid-template-columns: 4rem minmax(0, 1fr); gap: 1rem; }
-  .path strong { color: var(--accent-text); font-family: var(--font-serif); font-size: 1.15rem; line-height: 1.6; }
-  .path p { color: var(--text-secondary); line-height: 1.7; }
-  .video { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(1.4rem, 3.2vw, 3rem); align-items: center; }
-  .video img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-md); }
-  .video h2 { font-size: clamp(1.4rem, 2.2vw, 1.9rem); }
-  .video p { margin-top: .6rem; color: var(--text-secondary); }
-
-  @media (max-width: 56rem) { .video { grid-template-columns: minmax(0, 1fr); } }
-</style>
