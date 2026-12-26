@@ -31,13 +31,13 @@ export default defineConfig({
         !page.includes('/confirm-subscription/') &&
         !page.includes('/subscribe/') &&
         !page.includes('/services/apply/') &&
+        !page.includes('/services/handover/') &&
         !page.includes('/404'),
       serialize: (item) => {
         const lastmod = articleLastmod.get(item.url);
-        // Articles keep their real edit date; core pages (services, courses,
-        // about…) have no article date, so fall back to build time — every
-        // sitemap entry still carries a valid lastmod.
-        return { ...item, lastmod: lastmod || new Date().toISOString() };
+        // Only articles have a real edit date. Google trusts lastmod only when it is
+        // accurate, so pages without one carry none instead of the build time.
+        return lastmod ? { ...item, lastmod } : item;
       },
     }),
   ],

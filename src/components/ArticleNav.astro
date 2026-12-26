@@ -1,10 +1,12 @@
 ---
 /**
- * ArticleNav - 上一篇 / 下一篇文章導航
- * 依 publishDate 降序排列，找出目前文章的前後篇
+ * ArticleNav - 讀完接著看的四篇
+ * 前三篇照 src/config/articleTopics.ts 的分區往下接（繞一圈，每篇被連到的次數才平均，不會只連到熱門那幾篇），
+ * 不足三篇或第四篇由標籤最像的補上。最後連回文章列表的同一區。
  */
 
 import { getCollection } from 'astro:content';
+import { articleTopics } from '../config/articleTopics';
 
 interface Props {
   currentSlug: string;
@@ -12,88 +14,93 @@ interface Props {
 
 const { currentSlug } = Astro.props;
 
-const allArticles = await getCollection('articles');
-const sorted = allArticles
-  .filter(a => !a.data.draft)
+const published = (await getCollection('articles'))
+  .filter((entry) => !entry.data.draft)
   .sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf());
 
-const currentArticle = sorted.find(a => a.id === currentSlug);
-const currentTags = new Set(currentArticle?.data.tags ?? []);
-const currentCategory = currentArticle?.data.category ?? '';
+const current = published.find((entry) => entry.id === currentSlug);
+const currentTags = new Set(current?.data.tags ?? []);
 
-const related = sorted
-  .filter(a => a.id !== currentSlug)
-  .map(a => {
-    const sharedTags = (a.data.tags ?? []).filter(t => currentTags.has(t)).length;
-    const sameCategory = a.data.category === currentCategory ? 1 : 0;
-    return {
-      entry: a,
-      score: sharedTags * 10 + sameCategory * 3,
-    };
-  })
-  .sort((a, b) => b.score - a.score || b.entry.data.publishDate.valueOf() - a.entry.data.publishDate.valueOf());
+const topic = articleTopics.find(({ slugs }) => slugs.includes(currentSlug));
+const at = topic?.slugs.indexOf(currentSlug) ?? -1;
+const sameTopic = topic
+  ? [...topic.slugs.slice(at + 1), ...topic.slugs.slice(0, at)].flatMap((slug) => published.find((entry) => entry.id === slug) ?? []).slice(0, 3)
+  : [];
 
-const prevArticle = related[0]?.entry ?? null;
-const nextArticle = related[1]?.entry ?? null;
+const byTags = published
+  .filter((entry) => entry.id !== currentSlug && !sameTopic.includes(entry))
+  .map((entry) => ({
+    entry,
+    score: (entry.data.tags ?? []).filter((tag) => currentTags.has(tag)).length * 10 + (entry.data.category === current?.data.category ? 3 : 0),
+  }))
+  .sort((a, b) => b.score - a.score)
+  .map(({ entry }) => entry);
+
+const next = [...sameTopic, ...byTags].slice(0, 4);
 ---
 
-{(prevArticle || nextArticle) && (
-  <nav class="article-nav" aria-label="延伸拆解文章">
-    <div class="article-nav-inner">
-      {prevArticle ? (
-        <a href={`/articles/${prevArticle.id}/`} class="article-nav-item article-nav-prev">
-          <span class="article-nav-label">延伸拆解 · {prevArticle.data.category}</span>
-          <span class="article-nav-title">{prevArticle.data.title}</span>
-        </a>
-      ) : (
-        <div class="article-nav-item article-nav-placeholder"></div>
-      )}
-      {nextArticle ? (
-        <a href={`/articles/${nextArticle.id}/`} class="article-nav-item article-nav-next">
-          <span class="article-nav-label">延伸拆解 · {nextArticle.data.category}</span>
-          <span class="article-nav-title">{nextArticle.data.title}</span>
-        </a>
-      ) : (
-        <div class="article-nav-item article-nav-placeholder"></div>
-      )}
-    </div>
+{next.length > 0 && (
+  <nav class="article-nav" aria-labelledby="article-nav-heading">
+    <h2 id="article-nav-heading">{topic ? `也卡在「${topic.ask}」？` : '接著看'}</h2>
+    <ul>
+      {next.map((entry) => (
+        <li>
+          <a href={`/articles/${entry.id}/`} class="article-nav-item">{entry.data.title}</a>
+        </li>
+      ))}
+    </ul>
+    <a class="article-nav-all" href={topic ? `/articles/#${topic.id}` : '/articles/'}>{topic ? '看這一區全部文章' : '看全部文章'}</a>
   </nav>
 )}
 
 <style>
   .article-nav {
     margin-top: 2.4rem;
+    padding-top: 1.4rem;
     border-top: 4px solid var(--text-primary);
   }
 
-  .article-nav-item {
-    display: grid;
-    gap: 0.2rem;
-    padding: 0.95rem 0 1.05rem;
-    border-bottom: 1px solid var(--border-strong);
-    text-decoration: none;
+  .article-nav h2 {
+    margin: 0 0 0.6rem;
+    font-family: var(--font-sans);
+    font-size: clamp(1.3rem, 2.6vw, 1.6rem);
+    font-weight: 800;
+    line-height: 1.4;
+    color: var(--text-primary);
+    text-wrap: balance;
   }
 
-  .article-nav-item:hover .article-nav-title {
+  .article-nav ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .article-nav-item {
+    display: block;
+    padding: 0.95rem 0 1.05rem;
+    border-bottom: 1px solid var(--border-strong);
+    color: var(--text-primary);
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.55;
+    text-decoration: none;
+    text-wrap: pretty;
+  }
+
+  .article-nav-item:hover {
     text-decoration: underline;
     text-decoration-thickness: 2px;
     text-underline-offset: 0.3em;
   }
 
-  .article-nav-placeholder {
-    display: none;
-  }
-
-  .article-nav-label {
-    font-size: 0.95rem;
-    color: var(--text-muted);
-  }
-
-  .article-nav-title {
-    font-size: 1.125rem;
+  .article-nav-all {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-top: 0.5rem;
+    color: var(--accent-text);
     font-weight: 700;
-    color: var(--text-primary);
-    line-height: 1.55;
-    text-wrap: pretty;
+    text-underline-offset: 0.3em;
   }
 </style>

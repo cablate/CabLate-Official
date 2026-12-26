@@ -20,6 +20,10 @@ export const personEntity = {
   name: 'Cab',
   alternateName: 'CabLate',
   url: authorityProfile.authorUrl,
+  image: 'https://cablate.com/images/photos/cablate-portrait-real-v1.webp',
+  jobTitle: 'AI 講師',
+  description: authorityProfile.shortBio,
+  knowsAbout: ['Claude Code', 'AI Agent', 'Agent Skill', 'Vibe Coding', '企業 AI 內訓'],
   sameAs: authorityProfile.sameAs,
 } as const;
 

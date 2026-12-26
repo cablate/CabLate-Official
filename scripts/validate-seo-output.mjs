@@ -80,6 +80,38 @@ const apply = readFileSync(join(dist, 'services/apply/index.html'), 'utf8');
 assert(/<meta name="robots" content="noindex/i.test(apply), 'services/apply: form page must be noindex');
 assert(!sitemap.includes('/services/apply/'), 'services/apply: form page must not be in the sitemap');
 
+// A page that asks not to be indexed must not be listed in the sitemap, and indexable pages need their own title and description.
+const seen = { title: new Map(), description: new Map() };
+const inbound = new Map();
+for (const file of walk(dist).filter((path) => path.endsWith('index.html'))) {
+  const route = `/${relative(dist, file).replaceAll('\\', '/').replace(/index\.html$/, '')}`;
+  const html = readFileSync(file, 'utf8');
+  if (isRedirectStub(html)) continue;
+  if (/<meta name="robots" content="noindex/i.test(html)) {
+    assert(!sitemap.includes(`<loc>https://cablate.com${route}</loc>`), `${route}: noindex page is listed in the sitemap`);
+    continue;
+  }
+  const canonical = html.match(/<link rel="canonical" href="https:\/\/cablate\.com([^"]*)"/)?.[1];
+  assert(canonical, `${route}: missing canonical`);
+  if (canonical === route) {
+    for (const [kind, pattern] of [['title', /<title>([^<]*)<\/title>/], ['description', /<meta name="description" content="([^"]*)"/]]) {
+      const value = html.match(pattern)?.[1] ?? '';
+      assert(value, `${route}: missing ${kind}`);
+      assert(!seen[kind].has(value), `${route}: same ${kind} as ${seen[kind].get(value)}`);
+      seen[kind].set(value, route);
+    }
+  }
+  if (/^\/articles\/[^/]+\/$/.test(route)) {
+    inbound.set(route, inbound.get(route) ?? 0);
+    for (const target of new Set([...html.matchAll(/href="(\/articles\/[^/"#?]+\/)/g)].map(([, href]) => href))) {
+      if (target !== route) inbound.set(target, (inbound.get(target) ?? 0) + 1);
+    }
+  }
+}
+for (const [route, count] of inbound) assert(count >= 3, `${route}: only ${count} other article(s) link here; add it to src/config/articleTopics.ts`);
+const headers = readFileSync(join(dist, '_headers'), 'utf8');
+assert(/lauren-tan-let-ai-work\.pdf\r?\n\s+X-Robots-Tag: noindex/.test(headers), '_headers: the Lauren PDF must stay out of search so readers reach the article');
+
 const jsonLdTypes = (html) => {
   const found = new Set();
   const visit = (node) => {

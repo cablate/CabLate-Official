@@ -40,7 +40,7 @@ const faq = [
   ['需要先給公司的內部資料嗎？', '不用。先講你們在做什麼就好，請不要傳密碼、Token 或機密原文。'],
 ];
 
-const description = '想找企業 AI 內訓、講座或工作坊，直接用 LINE 問數位簡報室。主題還沒想好、預算還沒定也能先問，需求訪談不收費，也可以指定 Cab 來上。';
+const description = '找企業 AI 內訓講師、講座或工作坊，直接用 LINE 問數位簡報室。Claude、ChatGPT、Gemini、Microsoft 365 Copilot 都有人教，教材照部門重寫，需求訪談不收費，也能指定 Cab 來上。';
 
 const serviceJsonLd = {
   '@context': 'https://schema.org',
@@ -64,7 +64,7 @@ const breadcrumbJsonLd = {
 };
 ---
 
-<BaseLayout title="企業 AI 內訓、實作工作坊與講座" description={description} image="/og/pages/enterprise.png" imageAlt="AI 帳號買了，同事還是不會用？用 LINE 問數位簡報室" imageWidth={1200} imageHeight={630} faq={faq.map(([question, answer]) => ({ question, answer }))}>
+<BaseLayout title="企業 AI 內訓、工作坊與講座｜Claude、ChatGPT、Copilot 都能上"description={description} image="/og/pages/enterprise.png" imageAlt="AI 帳號買了，同事還是不會用？用 LINE 問數位簡報室" imageWidth={1200} imageHeight={630} faq={faq.map(([question, answer]) => ({ question, answer }))}>
   <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(serviceJsonLd)} />
   <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbJsonLd)} />
 

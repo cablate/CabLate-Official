@@ -1,9 +1,19 @@
+/* 英數和中文分兩個檔：多數頁面只有「CabLate」用這個字，就只下載英數那一小檔 */
+@font-face {
+  font-family: 'CabLate Serif';
+  src: url('/fonts/cablate-serif-latin-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0-7E;
+}
 @font-face {
   font-family: 'CabLate Serif';
   src: url('/fonts/cablate-serif-700.woff2') format('woff2');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+7F-10FFFF;
 }
 
 :root {

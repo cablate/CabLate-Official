@@ -7,7 +7,9 @@ import { dirname, join, relative, resolve } from 'node:path';
 import subsetFont from 'subset-font';
 
 const FONTS = [
-  { source: 'assets/fonts/NotoSerifTC-Bold.woff2', output: '/fonts/cablate-serif-700.woff2', maxBytes: 400 * 1024, uses: () => true },
+  // Most pages use the serif only for the "CabLate" wordmark, so ASCII is its own small file (unicode-range in base.css).
+  { source: 'assets/fonts/NotoSerifTC-Bold.woff2', output: '/fonts/cablate-serif-latin-700.woff2', maxBytes: 40 * 1024, uses: () => true, keep: (character) => character <= '~' },
+  { source: 'assets/fonts/NotoSerifTC-Bold.woff2', output: '/fonts/cablate-serif-700.woff2', maxBytes: 400 * 1024, uses: () => true, keep: (character) => character > '~' },
   { source: 'assets/fonts/NotoSansTC-Black.woff2', output: '/fonts/cablate-black-900.woff2', maxBytes: 300 * 1024, uses: (path) => /^((index|404)\.html$|(books|ama|services|about|courses|expertise|articles|resources|newsletter|subscribe)[\\/])/.test(path), read: (path, html) => /^articles[\\/][^\\/]+[\\/]index\.html$/.test(path) ? (html.match(/<h1[\s\S]*?<\/h1>|<h2 id="article-end-title"[\s\S]*?<\/h2>/g) ?? []).join('') : html },
 ];
 
@@ -18,10 +20,10 @@ const walk = (dir) => readdirSync(dir).flatMap((name) => {
 });
 const files = walk(dist).filter((path) => /\.(html|js)$/.test(path));
 
-for (const { source, output, maxBytes, uses, read = (_path, html) => html } of FONTS) {
+for (const { source, output, maxBytes, uses, read = (_path, html) => html, keep = () => true } of FONTS) {
   const characters = new Set();
   for (const file of files.filter((path) => uses(relative(dist, path)))) {
-    for (const character of read(relative(dist, file), readFileSync(file, 'utf8'))) characters.add(character);
+    for (const character of read(relative(dist, file), readFileSync(file, 'utf8'))) if (keep(character)) characters.add(character);
   }
 
   const font = await subsetFont(readFileSync(resolve(source)), [...characters].join(''), { targetFormat: 'woff2' });

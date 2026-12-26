@@ -6,9 +6,14 @@
  * 2. Standalone `![caption](src)` images -> <figure> + <figcaption>
  * 3. Fenced code blocks -> chrome wrapper (language label + copy button)
  * 4. Tables -> horizontally scrollable region with a11y label
+ * 5. Local images -> width/height (no layout jump) and lazy loading after the first one
  *
  * Hand-rolled hast walk (no unist-util-visit dependency).
  */
+
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import sharp from 'sharp';
 
 const CALLOUT_TYPES = {
   NOTE: { kind: 'note', title: '重點' },
@@ -201,8 +206,24 @@ function toInlineKitSlots(tree) {
   });
 }
 
+const collectImages = (node) => (node.tagName === 'img' ? [node] : (node.children ?? []).flatMap(collectImages));
+
+async function sizeImages(tree) {
+  const images = collectImages(tree);
+  await Promise.all(images.map(async (img, index) => {
+    img.properties.decoding = 'async';
+    if (index > 0) img.properties.loading = 'lazy';
+    const src = decodeURI(String(img.properties.src ?? '')).split('?')[0];
+    const path = join(process.cwd(), 'public', src);
+    if (!src.startsWith('/') || src.endsWith('.svg') || !existsSync(path)) return;
+    const { width, height } = await sharp(path).metadata();
+    Object.assign(img.properties, { width, height });
+  }));
+}
+
 export function rehypeArticleEnhance() {
-  return (tree, file) => {
+  return async (tree, file) => {
+    await sizeImages(tree);
     transform(tree);
     toInlineKitSlots(tree);
     insertResourceHubNote(tree, file);
