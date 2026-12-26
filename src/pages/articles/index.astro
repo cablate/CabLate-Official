@@ -1,23 +1,31 @@
 ---
+/**
+ * 文章列表。誰會來：在 Threads 或搜尋看過一篇、手上正好卡在某個地方的人。他要決定先看哪一篇，
+ * 所以先讓他挑「我卡在哪」，再看那一區的標題。分區寫在 src/config/articleTopics.ts。
+ */
 import { getCollection } from 'astro:content';
+import { ArrowRight } from '@lucide/astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import BigLine from '../../components/BigLine.astro';
+import Phrase from '../../components/Phrase.astro';
+import { articleTopics } from '../../config/articleTopics';
 import { personEntity } from '../../config/authority';
-import '../../styles/page.css';
+import '../../styles/library.css';
 
 const allArticles = await getCollection('articles');
 const publishedArticles = allArticles
   .filter((entry) => !entry.data.draft)
   .sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf());
 
-// 最新三篇附一句說明，其餘只列標題和日期。
-const newest = publishedArticles.slice(0, 3);
-const older = publishedArticles.slice(3);
-const categoryCounts = publishedArticles.reduce<Record<string, number>>((acc, entry) => {
-  acc[entry.data.category] = (acc[entry.data.category] ?? 0) + 1;
-  return acc;
-}, {});
-const categories = Object.keys(categoryCounts);
-const day = (date: Date) => date.toISOString().slice(0, 10).replaceAll('-', '.');
+const newest = publishedArticles[0];
+const placed = new Set(articleTopics.flatMap((topic) => topic.slugs));
+const topics = [
+  ...articleTopics.map((topic) => ({ ...topic, entries: topic.slugs.flatMap((slug) => publishedArticles.find((entry) => entry.id === slug) ?? []) })),
+  { id: 'others', ask: '其他文章', line: '其他／【文章】', entries: publishedArticles.filter((entry) => !placed.has(entry.id)) },
+].filter((topic) => topic.entries.length > 0);
+const tones = ['', 'sheet--mist', 'sheet--ink'];
+// 照台灣日期顯示，半夜發的文章才不會少一天
+const day = (date: Date) => date.toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' }).replaceAll('-', '.');
 
 const breadcrumbJsonLd = {
   '@context': 'https://schema.org',
@@ -51,104 +59,43 @@ const pageDescription = `CabLate 關於 Harness Engineering、Context Engineerin
   <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbJsonLd)} />
   <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(collectionJsonLd)} />
 
-  <div class="page">
-    <header class="page-hero page-hero--plain">
-      <div>
-        <h1><span>我用 AI 卡過的問題，</span><span>和後來的做法</span></h1>
-        <p>用 Claude Code 和 Agent SDK 做事時遇到的問題，還有後來找到的原因和做法，目前 {publishedArticles.length} 篇。</p>
+  <div class="sheets poster">
+    <header class="sheet lib-hero">
+      <div class="lib-hero__text">
+        <BigLine as="h1" text="我用 AI／【卡過的問題】，／和後來的做法" />
+        <p class="sheet__sub">目前 {publishedArticles.length} 篇。你現在卡在哪？</p>
+        <nav class="lib-asks" aria-label="照問題找文章">
+          {topics.map((topic) => <a href={`#${topic.id}`}>{topic.ask}</a>)}
+        </nav>
       </div>
+      <div class="lib-hero__art"><img src="/images/home/sun-h1.webp" alt="上班族坐在筆電前，不知道該打什麼，桌邊堆著上課講義" width="760" height="760" fetchpriority="high" /></div>
     </header>
+    {newest && <a class="lib-new" href={`/articles/${newest.id}/`}><b>最新一篇</b><span>{newest.data.title}</span></a>}
 
-    <div>
-      {categories.length > 1 && (
-        <div class="articles-filters" role="group" aria-label="依主題篩選文章">
-          <button type="button" class="is-active" data-category-filter="all" aria-pressed="true">全部 {publishedArticles.length}</button>
-          {categories.map((category) => <button type="button" data-category-filter={category} aria-pressed="false">{category} {categoryCounts[category]}</button>)}
-        </div>
-      )}
+    {topics.map((topic, index) => (
+      <section class:list={['sheet', 'lib-topic', tones[index % tones.length]]} id={topic.id} aria-labelledby={`${topic.id}-title`}>
+        <BigLine id={`${topic.id}-title`} text={topic.line} />
+        <ul>
+          {topic.entries.map((entry) => (
+            <li>
+              <a href={`/articles/${entry.id}/`}>
+                <h3><Phrase text={entry.data.title} /></h3>
+                <p><time datetime={entry.data.publishDate.toISOString()}>{day(entry.data.publishDate)}</time>{entry.data.readingTime && `，${entry.data.readingTime} 分鐘讀完`}</p>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
 
-      <ul class="newest">
-        {newest.map((entry) => (
-          <li data-article-category={entry.data.category}>
-            <a href={`/articles/${entry.id}/`}><h2>{entry.data.title}</h2><p>{entry.data.description}</p><time datetime={entry.data.publishDate.toISOString()}>{day(entry.data.publishDate)}</time></a>
-          </li>
-        ))}
-      </ul>
+    {publishedArticles.length === 0 && <p class="sheet lib-last">這裡還沒有公開文章。</p>}
 
-      <ul class="older">
-        {older.map((entry) => (
-          <li data-article-category={entry.data.category}>
-            <a href={`/articles/${entry.id}/`}><h2>{entry.data.title}</h2><time datetime={entry.data.publishDate.toISOString()}>{day(entry.data.publishDate)}</time></a>
-          </li>
-        ))}
-      </ul>
-
-      {publishedArticles.length === 0 && <p>這裡還沒有公開文章。</p>}
-    </div>
-
-    <section class="page-last" aria-labelledby="last-title">
-      <h2 id="last-title">有新文章就寄給你</h2>
-      <p>我用 AI 遇到的問題、後來的做法，有新的 PDF、課程或講座也會寄給你。</p>
-      <a class="btn btn-primary" href="/newsletter/">免費訂閱電子報</a>
+    <section class="sheet sheet--pop lib-last" aria-labelledby="last-title">
+      <div>
+        <BigLine id="last-title" text="有新文章／【就寄給你】" />
+        <p class="sheet__sub">我用 AI 遇到的問題、後來的做法，有新的 PDF、課程或講座也會寄給你。</p>
+      </div>
+      <a class="buy" href="/newsletter/">免費訂閱電子報 <ArrowRight size={24} aria-hidden="true" /></a>
     </section>
   </div>
-
-  <script is:inline>
-    (function () {
-      function initArticleFilter() {
-        var filterRoot = document.querySelector('.articles-filters');
-        if (!filterRoot || filterRoot.dataset.ready === '1') return;
-        filterRoot.dataset.ready = '1';
-
-        var buttons = Array.from(filterRoot.querySelectorAll('[data-category-filter]'));
-        var items = Array.from(document.querySelectorAll('[data-article-category]'));
-
-        buttons.forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            var selected = btn.getAttribute('data-category-filter') || 'all';
-            buttons.forEach(function (b) {
-              var active = b === btn;
-              b.classList.toggle('is-active', active);
-              b.setAttribute('aria-pressed', active ? 'true' : 'false');
-            });
-            items.forEach(function (item) {
-              var cat = item.getAttribute('data-article-category');
-              item.hidden = selected !== 'all' && cat !== selected;
-            });
-          });
-        });
-      }
-
-      initArticleFilter();
-      document.addEventListener('astro:page-load', initArticleFilter);
-    })();
-  </script>
 </BaseLayout>
-
-<style>
-  .articles-filters { display: flex; flex-wrap: wrap; gap: .3rem 1.6rem; margin-bottom: 1.2rem; }
-  .articles-filters button { min-height: 2.75rem; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--text-secondary); font: inherit; font-size: 1rem; cursor: pointer; }
-  .articles-filters button:hover { color: var(--accent-text); }
-  .articles-filters button.is-active { border-color: var(--accent); color: var(--accent-text); font-weight: 700; }
-  [data-article-category][hidden] { display: none; }
-
-  .newest a, .older a { color: inherit; text-decoration: none; }
-  .newest { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
-  .newest li { border-radius: var(--radius-md); background: var(--surface-elevated); }
-  .newest a { display: flex; flex-direction: column; height: 100%; padding: clamp(1.2rem, 2vw, 1.7rem); }
-  .newest h2 { font-size: 1.32rem; line-height: 1.5; }
-  .newest p { display: -webkit-box; margin-block: .7rem 1rem; overflow: hidden; color: var(--text-secondary); line-height: 1.7; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
-  .newest time { margin-top: auto; }
-  time { color: var(--text-muted); font-size: .92rem; font-variant-numeric: tabular-nums; }
-
-  .older { margin-top: 1.6rem; }
-  .older a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem 1.5rem; align-items: baseline; padding: .8rem 1.1rem; }
-  .older li:nth-child(odd) { border-radius: var(--radius-sm); background: var(--surface-elevated); }
-  .older h2 { font-family: var(--font-sans); font-size: 1.08rem; letter-spacing: 0; line-height: 1.6; }
-  .newest a:hover h2, .older a:hover h2 { color: var(--accent-text); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .25em; }
-
-  @media (max-width: 56rem) {
-    .newest { grid-template-columns: minmax(0, 1fr); }
-    .older a { grid-template-columns: minmax(0, 1fr); padding-inline: 1rem; }
-  }
-</style>

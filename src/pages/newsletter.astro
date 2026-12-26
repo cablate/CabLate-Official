@@ -1,12 +1,21 @@
 ---
 /**
  * Newsletter Page - 站內導覽與頁尾的電子報入口
+ * 誰會來：看完一篇文章、想知道還有沒有下一篇的人。他要決定值不值得留 email，所以先看會收到什麼，再看我平常寫什麼。
  * 與 /subscribe/ 共用 NewsletterCard；/subscribe/ 是站外分享用的無邊框版本。
  */
 
+import { getCollection } from 'astro:content';
+import { ArrowRight } from '@lucide/astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import BigLine from '../components/BigLine.astro';
+import Phrase from '../components/Phrase.astro';
 import NewsletterCard from '../components/common/NewsletterCard.astro';
 import { siteConfig } from '../config/siteConfig';
+
+const articles = (await getCollection('articles'))
+  .filter((entry) => !entry.data.draft)
+  .sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf());
 
 const breadcrumbJsonLd = {
   '@context': 'https://schema.org',
@@ -27,23 +36,19 @@ const breadcrumbJsonLd = {
   imageHeight={630}
 >
   <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbJsonLd)} />
-  <div class="newsletter-page">
-    <NewsletterCard />
-  </div>
+  <NewsletterCard>
+    <section class="sheet sheet--mist poster-writing" aria-labelledby="letter-sample">
+      <BigLine id="letter-sample" text="先看看我／【都在寫什麼】" />
+      <ul>{articles.slice(0, 4).map((article) => <li><a href={`/articles/${article.id}/`}><Phrase text={article.data.title} /> <ArrowRight size={26} aria-hidden="true" /></a></li>)}</ul>
+      <a class="poster-more" href="/articles/">看全部 {articles.length} 篇文章</a>
+    </section>
+    <section class="sheet sheet--ink half letter-who" aria-labelledby="letter-who">
+      <div class="half__text">
+        <BigLine id="letter-who" text="寫信的人／【是我，Cab】" />
+        <p>工程師出身的 AI 講師，從農會推廣人員教到外商工程團隊，每天自己用 Claude Code 工作。</p>
+        <a class="poster-more" href="/about/">我的經歷</a>
+      </div>
+      <img class="half__photo" src="/images/photos/taichung-reminders-bright.webp" alt="Cab 站在投影幕旁，講他怎麼把提醒留給 AI" width="1500" height="1000" loading="lazy" decoding="async" />
+    </section>
+  </NewsletterCard>
 </BaseLayout>
-
-<style>
-  .newsletter-page {
-    display: grid;
-    place-items: center;
-    min-height: calc(100vh - 14rem);
-    padding: 2rem 1rem;
-  }
-
-  @media (max-width: 600px) {
-    .newsletter-page {
-      min-height: calc(100vh - 10rem);
-      padding: 1.5rem .75rem 2.5rem;
-    }
-  }
-</style>

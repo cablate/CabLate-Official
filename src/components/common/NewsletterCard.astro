@@ -1,94 +1,41 @@
 ---
 /**
- * NewsletterCard - /newsletter/ 與 /subscribe/ 共用的訂閱卡片
+ * NewsletterCard - /newsletter/ 與 /subscribe/ 共用的第一屏：左邊寫會收到什麼，右邊直接填 email。
+ * 色塊海報風，跟首頁同一套（library.css）。/newsletter/ 會在下面用 slot 再接幾屏。
  */
 
-import { Check } from '@lucide/astro';
 import KitForm from './KitForm.astro';
+import BigLine from '../BigLine.astro';
+import { getOffer } from '../../config/offers';
+import '../../styles/library.css';
 
 const takeaways = [
   '我平常用 AI 遇到哪些問題，後來怎麼解決',
   '哪些工作值得交給 AI，哪些自己做比較快',
   '有新的免費 PDF、課程或講座，也會寄給你',
 ];
+// 送出後 KitForm 當場給的就是這一份，換禮物只改 offers.ts
+const gift = getOffer();
 ---
 
-<section class="newsletter-card paper-card paper-card--clip" aria-labelledby="newsletter-card-title">
-  <div class="paper-card__inner newsletter-card__inner">
-    <h1 id="newsletter-card-title">Cab 的 AI 實戰電子報</h1>
-    <ul class="newsletter-card__takeaways" aria-label="你會收到">
-      {takeaways.map((item) => <li><Check size={16} aria-hidden="true" />{item}</li>)}
-    </ul>
-    <KitForm />
-    <p class="newsletter-card__reassurance"><a href="/privacy/">資料怎麼用</a></p>
-  </div>
-</section>
-
-<style>
-  .newsletter-card {
-    width: min(100%, 36rem);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface-elevated);
-    background-image: none;
-    box-shadow: var(--shadow-md);
-    filter: none;
-  }
-
-  .newsletter-card__inner {
-    display: grid;
-    gap: 1.4rem;
-    padding: clamp(2rem, 4vw, 3rem) clamp(1.5rem, 4vw, 2.75rem);
-    text-align: center;
-  }
-
-  .newsletter-card h1 {
-    margin: 0;
-    color: var(--text-primary);
-    font-family: var(--font-serif);
-    font-size: clamp(1.75rem, 2.8vw, 2.25rem);
-    font-weight: 700;
-    letter-spacing: -.025em;
-    line-height: 1.25;
-    text-wrap: balance;
-  }
-
-  .newsletter-card__takeaways {
-    display: grid;
-    gap: .5rem;
-    width: fit-content;
-    margin: 0 auto;
-    padding: 0;
-    list-style: none;
-    text-align: left;
-  }
-
-  .newsletter-card__takeaways li {
-    display: flex;
-    align-items: flex-start;
-    gap: .5rem;
-    color: var(--text-secondary);
-    font-size: .95rem;
-    line-height: 1.65;
-  }
-
-  .newsletter-card__takeaways :global(svg) {
-    flex: none;
-    margin-top: .3rem;
-    color: var(--accent-text);
-  }
-
-  .newsletter-card__reassurance {
-    margin: 0;
-    color: var(--text-muted);
-    font-family: var(--font-sans);
-    font-size: .82rem;
-    font-weight: 500;
-  }
-
-  .newsletter-card__reassurance a {
-    color: var(--accent-text);
-    text-decoration: underline;
-    text-underline-offset: .2em;
-  }
-</style>
+<div class="sheets poster letter">
+  <section class="sheet lib-hero" aria-labelledby="newsletter-card-title">
+    <div class="lib-hero__text">
+      <BigLine as="h1" id="newsletter-card-title" text="Cab 的／AI 實戰／【電子報】" />
+      <ul class="letter-get" aria-label="你會收到">
+        {takeaways.map((item) => <li>{item}</li>)}
+      </ul>
+    </div>
+    <div class="letter-form">
+      {gift.cover && (
+        <div class="letter-gift">
+          <img src={gift.cover.src} alt={gift.cover.alt} width={gift.cover.width} height={gift.cover.height} decoding="async" />
+          <p>訂閱完，當場就能下載這份 {gift.format}<strong>{gift.name}</strong></p>
+        </div>
+      )}
+      <KitForm />
+      <p class="letter-privacy"><a href="/privacy/">資料怎麼用</a></p>
+    </div>
+  </section>
+  <slot />
+</div>

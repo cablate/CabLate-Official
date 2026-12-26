@@ -1,13 +1,14 @@
 // Writes each heading font as a woff2 holding only the characters the built site can display.
 // Text injected by scripts counts too, so every HTML and JS file in dist/ feeds the serif character set.
-// The black sans is only used on the poster-style pages listed below, so it is fed by those pages alone.
+// The black sans is used on the poster pages, so it is fed by those pages alone. Article pages only use it
+// for the title and the newsletter heading at the end, so only those two headings are read from them.
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import subsetFont from 'subset-font';
 
 const FONTS = [
   { source: 'assets/fonts/NotoSerifTC-Bold.woff2', output: '/fonts/cablate-serif-700.woff2', maxBytes: 400 * 1024, uses: () => true },
-  { source: 'assets/fonts/NotoSansTC-Black.woff2', output: '/fonts/cablate-black-900.woff2', maxBytes: 300 * 1024, uses: (path) => /^((index|404)\.html$|(books|ama|services|about|courses|expertise)[\\/])/.test(path) },
+  { source: 'assets/fonts/NotoSansTC-Black.woff2', output: '/fonts/cablate-black-900.woff2', maxBytes: 300 * 1024, uses: (path) => /^((index|404)\.html$|(books|ama|services|about|courses|expertise|articles|resources|newsletter|subscribe)[\\/])/.test(path), read: (path, html) => /^articles[\\/][^\\/]+[\\/]index\.html$/.test(path) ? (html.match(/<h1[\s\S]*?<\/h1>|<h2 id="article-end-title"[\s\S]*?<\/h2>/g) ?? []).join('') : html },
 ];
 
 const dist = resolve(process.argv[2] ?? 'dist');
@@ -17,10 +18,10 @@ const walk = (dir) => readdirSync(dir).flatMap((name) => {
 });
 const files = walk(dist).filter((path) => /\.(html|js)$/.test(path));
 
-for (const { source, output, maxBytes, uses } of FONTS) {
+for (const { source, output, maxBytes, uses, read = (_path, html) => html } of FONTS) {
   const characters = new Set();
   for (const file of files.filter((path) => uses(relative(dist, path)))) {
-    for (const character of readFileSync(file, 'utf8')) characters.add(character);
+    for (const character of read(relative(dist, file), readFileSync(file, 'utf8'))) characters.add(character);
   }
 
   const font = await subsetFont(readFileSync(resolve(source)), [...characters].join(''), { targetFormat: 'woff2' });

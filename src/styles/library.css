@@ -1,0 +1,100 @@
+/* 文章列表、免費資源、電子報共用：配色和圖卡沿用首頁（home.css），這裡只放這幾頁自己的版位。
+   home.css 要從這裡載入，順序才不會被打包打亂。 */
+@import './home.css';
+
+.lib-hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); background: #fff; }
+.lib-hero__text { align-self: stretch; display: grid; align-content: center; padding: clamp(2rem, 4vw, 3.4rem) var(--pad); background: var(--pop); color: var(--on-pop); }
+.poster .lib-hero .big { font-size: clamp(2.4rem, 5vw, 4.2rem); }
+.poster .lib-hero .big em { display: inline-block; padding: .02em .1em .08em .08em; margin: 0 .04em 0 -.06em; line-height: 1.1; background: var(--ink); color: var(--pop-on-ink); }
+.lib-hero__art { display: grid; place-items: center; padding: 1.4rem; }
+.lib-hero__art img { width: min(100%, 26rem); }
+
+/* 第一屏底下那條：最新一篇 */
+.lib-new { display: flex; justify-content: center; align-items: center; gap: .2rem 1rem; min-height: 4rem; padding: .8rem var(--pad); background: var(--ink); color: #fff; font-weight: 700; line-height: 1.5; }
+.lib-new b { flex: none; color: var(--pop-on-ink); }
+.sheets .lib-new { text-decoration: none; }
+.lib-new:hover span { text-decoration: underline; text-underline-offset: .3em; }
+
+/* 文章：先挑問題，再挑文章 */
+.lib-asks { display: flex; flex-wrap: wrap; gap: .1rem 1.5rem; margin-top: 1.1rem !important; }
+.lib-asks a { display: inline-flex; align-items: center; min-height: 2.75rem; color: inherit; font-weight: 700; }
+.lib-topic { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); gap: 1.2rem clamp(1.4rem, 3.4vw, 3rem); padding: clamp(2.4rem, 5vw, 4rem) var(--pad); scroll-margin-top: 1rem; }
+.poster .lib-topic .big { font-size: clamp(2rem, 3.4vw, 2.8rem); }
+.lib-topic li { border-top: 2px solid #b9b9b9; }
+.lib-topic li:first-child { border-top: 4px solid currentcolor; }
+.lib-topic li a { display: grid; gap: .1rem; padding: .85rem 0 .95rem; color: inherit; text-decoration: none; }
+.lib-topic li h3 { font-family: var(--font-sans); font-size: clamp(1.1rem, 1.6vw, 1.22rem); font-weight: 700; letter-spacing: 0; line-height: 1.55; text-wrap: pretty; }
+.lib-topic li p { color: var(--soft); font-size: 1rem; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.lib-topic li a:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .3em; }
+.lib-topic.sheet--ink li { border-color: #4a4a4a; }
+.lib-topic.sheet--ink li:first-child { border-color: var(--pop); }
+.lib-topic.sheet--ink li p { color: #c9c9c9; }
+
+/* 收尾：一句話加一顆按鈕 */
+.lib-last { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.4rem 2rem; padding: clamp(2.6rem, 5vw, 4rem) var(--pad); }
+.poster .lib-last .big { font-size: clamp(2.1rem, 4.2vw, 3.4rem); }
+.lib-last .buy { background: var(--ink); color: #fff; }
+.lib-last .buy:hover { background: #3a3a3a; }
+
+/* 免費 PDF：一份一屏，封面放大，左右輪流 */
+.lib-gift { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+.lib-gift__cover { display: grid; place-items: center; padding: clamp(1.8rem, 4vw, 3.2rem); background: var(--mist); }
+.lib-gift__cover img { width: min(100%, 21rem); box-shadow: 0 .8rem 2rem rgb(0 0 0 / .3); }
+.lib-gift__text { align-self: center; padding: clamp(2rem, 4vw, 3.4rem) var(--pad); }
+.lib-gift h2 { font-family: var(--font-black); font-size: clamp(1.7rem, 3vw, 2.5rem); font-weight: 900; letter-spacing: -.02em; line-height: 1.3; }
+.lib-gift h2 .phrase { margin-left: -.5em; }
+.lib-gift__text > p { margin-top: .9rem; text-wrap: pretty; }
+.lib-gift__text ul { display: grid; gap: .5rem; margin-top: 1.1rem; }
+.lib-gift__text li { position: relative; padding-left: 1.6rem; font-weight: 700; line-height: 1.6; }
+.lib-gift__text li::before { content: ''; position: absolute; top: .42em; left: .2rem; width: .42rem; height: .78rem; border: solid var(--ink); border-width: 0 3px 3px 0; transform: rotate(42deg); }
+.lib-gift__go { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.2rem; margin-top: 1.6rem; font-weight: 700; }
+@media (min-width: 56.01rem) {
+  .lib-gift:nth-of-type(odd) { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .lib-gift:nth-of-type(odd) .lib-gift__cover { order: 1; }
+}
+.lib-gift:nth-of-type(odd) .lib-gift__cover { background: var(--ink); }
+
+.lib-more { padding: clamp(2.6rem, 5vw, 4rem) var(--pad); }
+.poster .lib-more .big { font-size: clamp(2.1rem, 4.2vw, 3.4rem); }
+.lib-more ul { margin-top: 1.5rem; border-top: 4px solid var(--ink); }
+.lib-more li { border-bottom: 2px solid #b9b9b9; }
+.lib-more li a { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) auto; align-items: center; gap: .1rem 1.5rem; padding: 1rem 0 1.1rem; color: inherit; text-decoration: none; }
+.lib-more li strong { font-family: var(--font-black); font-size: 1.35rem; font-weight: 900; line-height: 1.4; }
+.lib-more li p { line-height: 1.6; }
+.lib-more li span { color: var(--soft); font-size: 1rem; }
+.lib-more li a:hover strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .25em; }
+
+/* 電子報：左邊會收到什麼，右邊直接填 */
+.letter .lib-hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+.letter-get { display: grid; gap: .7rem; margin-top: 1.5rem !important; }
+.letter-get li { position: relative; padding-left: 1.8rem; font-size: 1.15rem; font-weight: 700; line-height: 1.6; }
+.letter-get li::before { content: ''; position: absolute; top: .4em; left: .25rem; width: .45rem; height: .85rem; border: solid var(--ink); border-width: 0 3px 3px 0; transform: rotate(42deg); }
+.letter-form { display: grid; align-content: center; gap: 1.2rem; padding: clamp(2rem, 4vw, 3.4rem) clamp(1.5rem, 3.4vw, 3rem); }
+.letter-gift { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 1.2rem; align-items: center; }
+.letter-gift img { box-shadow: 0 .5rem 1.2rem rgb(0 0 0 / .28); }
+.letter-gift p { line-height: 1.55; }
+.letter-gift strong { display: block; margin-top: .2rem; font-size: 1.2rem; line-height: 1.5; }
+.letter-privacy { font-size: 1rem; }
+.letter-privacy a { display: inline-flex; align-items: center; min-height: 2.75rem; color: inherit; }
+.letter { --btn-primary-bg: #111; --btn-primary-border: #111; --btn-primary-hover-bg: #3a3a3a; --accent: #a97c00; }
+.letter .kit-form .btn-primary { border-radius: 999px; box-shadow: none; }
+.letter .kit-form .btn-primary:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.letter .kit-form :is(label, .kit-form__note) { font-size: .95rem; }
+.letter-who .half__photo { object-position: 78% 30%; }
+.letter-who p { margin-top: 1rem; text-wrap: pretty; }
+.poster .letter-who .big { font-size: clamp(2.1rem, 4vw, 3.2rem); }
+.letter-who .poster-more { justify-self: start; }
+
+@media (max-width: 56rem) {
+  .lib-hero, .letter .lib-hero, .lib-topic, .lib-gift { grid-template-columns: minmax(0, 1fr); }
+  .poster .lib-hero .big { font-size: clamp(2.3rem, 11.4vw, 4rem); }
+  .lib-hero__art { padding: .8rem; }
+  .lib-hero__art img { width: min(62%, 16rem); }
+  .lib-asks { display: grid; gap: 0; }
+  .lib-new { display: grid; justify-content: start; }
+  .lib-gift__cover img { width: min(62%, 15rem); }
+  .lib-gift__text { padding-bottom: 2.8rem; }
+  .lib-gift__go { justify-content: center; }
+  .lib-more li a { grid-template-columns: minmax(0, 1fr); }
+  .lib-last .buy { width: 100%; }
+}

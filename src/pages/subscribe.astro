@@ -1,6 +1,7 @@
 ---
 /**
  * Subscribe Landing Page - 站外分享用的無邊框訂閱頁
+ * 誰會來：從貼文或私訊的連結點進來，多半用手機。他只要決定填不填 email，所以只有一屏，沒有選單。
  * 站內導覽與頁尾走 /newsletter/；本頁 canonical 指回 /newsletter/。
  */
 
@@ -33,8 +34,8 @@ const pageDescription = `Cab 的電子報。${siteConfig.newsletter.promise}${si
 
   <div class="subscribe-wrapper">
     <nav class="subscribe-top-nav" aria-label="返回首頁">
-      <a href="/" class="subscribe-back-btn">
-        <ArrowLeft size={16} aria-hidden="true" />
+      <a href="/">
+        <ArrowLeft size={18} aria-hidden="true" />
         <span>CabLate</span>
       </a>
     </nav>
@@ -44,46 +45,31 @@ const pageDescription = `Cab 的電子報。${siteConfig.newsletter.promise}${si
 
 <style>
   .subscribe-wrapper {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    min-height: 88vh;
-    padding: 1.5rem 1rem 2rem;
+    padding-block: .5rem 2rem;
   }
 
   .subscribe-top-nav {
-    width: min(100%, 36rem);
-    margin-bottom: 1.5rem;
+    width: min(100%, 76rem);
+    margin-inline: auto;
+    padding-inline: 1rem;
   }
 
-  .subscribe-back-btn {
+  .subscribe-top-nav a {
     display: inline-flex;
     align-items: center;
     gap: .4rem;
-    padding: .4rem .75rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    background: color-mix(in srgb, var(--bg-soft) 85%, transparent);
-    color: var(--text-secondary);
-    font-family: var(--font-mono);
-    font-size: .78rem;
+    min-height: 3.25rem;
+    color: var(--text-primary);
     font-weight: 700;
     text-decoration: none;
-    transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
   }
 
-  .subscribe-back-btn:hover {
-    border-color: var(--accent);
-    background: var(--accent-subtle);
-    color: var(--accent-text);
-    transform: translateX(-2px);
+  .subscribe-top-nav a:hover {
+    text-decoration: underline;
+    text-underline-offset: .3em;
   }
 
-  @media (max-width: 600px) {
-    .subscribe-wrapper {
-      min-height: 82vh;
-      padding: 1.5rem .75rem 2.5rem;
-    }
+  @media (max-width: 56rem) {
+    .subscribe-wrapper { padding-block: 0; }
   }
 </style>
