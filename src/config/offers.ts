@@ -14,6 +14,12 @@ export interface Offer {
   name: string;
   /** 形式，例如「27 頁中文 PDF」「Claude Code skill（zip）」 */
   format: string;
+  /** 領取頁第一眼的大標（寫法見 BigLine.astro），一行不超過八個字 */
+  hook: string;
+  /** 領取頁「翻開看看」：images/gifts/<slug>-inside-1～3.webp 各是哪一頁 */
+  inside: string[];
+  /** 領取頁封面後面的底色：黃封面不要再放黃底 */
+  stage: 'pop' | 'mist';
   /** 一句話：它解決什麼問題 */
   summary: string;
   /** 資源中心那一列用的一句話：適合誰 */
@@ -43,6 +49,9 @@ export const offers: Offer[] = [
     slug: 'lauren-tan-let-ai-work',
     name: '《讓 AI 值得放手：Lauren Tan 的方法》',
     format: '27 頁中文 PDF',
+    hook: '哪些工作，／【能放手給 AI】',
+    inside: ['從盯著看到放手，分四個階段', '同一個錯再出現，先改哪裡', '寫文章、做簡報怎麼套用'],
+    stage: 'pop',
     summary: '讓 AI 更難犯錯，學會判斷哪些工作可以交給它，不用自己從頭盯到尾。',
     fit: '事情交給 AI 之後，自己卻還得從頭到尾盯著？這份教你怎麼降低出錯的機會，判斷哪些工作可以放心交給它。',
     insideTitle: '怎麼減少 AI 出錯的機會？',
@@ -79,6 +88,9 @@ export const offers: Offer[] = [
     slug: 'beyond-prompts-ai-agent',
     name: '《比提示詞更重要的事：AI Agent 的核心協作心法》',
     format: '26 頁中文 PDF',
+    hook: '教過 AI 的事，／【不用再教一遍】',
+    inside: ['哪些能查證、哪些要自己判斷', '提醒要留在哪三個地方', '一句話裡，有哪些沒交代清楚'],
+    stage: 'mist',
     summary: '學會怎麼把工作交給 AI、檢查成果，並把做對的方法留下來，下次不用重新教。',
     fit: '昨天才教過 AI 的事，今天又要教一遍？這份教你怎麼把做對過的方法留下來，讓它下次照著做。',
     insideTitle: '這份 PDF 可以幫你改善哪些事？',

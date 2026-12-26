@@ -188,6 +188,15 @@ for (const file of walk(dist).filter((path) => /\.(html|txt|xml)$/.test(path))) 
   }
 }
 
+// Kit can only return to one address, so that page hands over every file the /get/ pages promise.
+const confirmed = readFileSync(join(dist, 'confirm-subscription/index.html'), 'utf8');
+for (const slug of readdirSync(join(dist, 'get'))) {
+  const page = readFileSync(join(dist, 'get', slug, 'index.html'), 'utf8');
+  const promised = page.match(/data-kit-reward[\s\S]*?href="(\/downloads\/[^"]+)"/)?.[1];
+  assert(promised && existsSync(join(dist, promised)), `/get/${slug}/: the file it hands over is missing`);
+  assert(promised && confirmed.includes(`href="${promised}"`), `/confirm-subscription/: does not offer ${promised}`);
+}
+
 const llmsPath = join(dist, 'llms.txt');
 const llms = existsSync(llmsPath) ? readFileSync(llmsPath, 'utf8') : '';
 assert(llms.length > 0, 'llms.txt: dynamic endpoint output must exist in dist');

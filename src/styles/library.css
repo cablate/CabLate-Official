@@ -85,7 +85,89 @@
 .poster .letter-who .big { font-size: clamp(2.1rem, 4vw, 3.2rem); }
 .letter-who .poster-more { justify-self: start; }
 
+/* 攤開的 PDF */
+.fan { display: grid; place-items: center; overflow: hidden; }
+.fan--pop { background: var(--pop); }
+.fan--mist { background: var(--mist); }
+.fan__pages { position: relative; width: min(56%, 17rem); }
+.fan__pages img { width: 100%; box-shadow: 0 .7rem 1.8rem rgb(0 0 0 / .3); }
+.fan__pages img:not(:last-child) { position: absolute; inset: 0; }
+.fan__pages img:nth-child(1) { transform: translate(26%, 5%) rotate(10deg); }
+.fan__pages img:nth-child(2) { transform: translate(8%, 1%) rotate(4deg); }
+.fan__pages img:last-child { position: relative; transform: translateX(-20%) rotate(-4deg); }
+
+/* 領取頁：左邊一句話和 email 框，右邊攤開的 PDF。送出後大標換成下載 */
+.claim { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; min-height: 36rem; }
+.claim .fan { grid-area: 1 / 2 / -1 / 3; padding: 2.5rem 1rem; }
+.claim__pitch { grid-row: 2; padding: 2.4rem var(--pad) 0; }
+.poster .claim .big { font-size: clamp(2.5rem, 4.6vw, 3.9rem); }
+.claim .big small { display: block; margin-bottom: .9rem; font-family: var(--font-sans); font-size: 1.05rem; font-weight: 700; letter-spacing: 0; line-height: 1.6; }
+.claim__form { grid-row: 3; padding: 1.1rem var(--pad) 2.4rem; }
+.claim__summary { margin-bottom: 1.3rem !important; font-weight: 700; }
+.claim__privacy { font-size: .95rem; }
+.claim__privacy a { display: inline-flex; align-items: center; min-height: 2.75rem; color: inherit; }
+.claim__source { color: #c9c9c9; font-size: 1rem; }
+.poster .claim__form { --claim-button: var(--pop); --claim-button-text: var(--ink); --text-primary: #fff; --text-secondary: #d6d6d6; --text-muted: #d6d6d6; --accent: #ffcb2e; --btn-primary-bg: var(--pop); --btn-primary-border: var(--pop); --btn-primary-hover-bg: var(--pop-hover); }
+.claim .kit-form__form .btn-primary { min-height: 3.5rem; border-radius: 999px; box-shadow: none; color: var(--ink); font-family: var(--font-black); font-size: 1.15rem; font-weight: 900; }
+.claim .kit-form__form .btn-primary:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.claim .kit-form__form .kit-form__input { min-height: 3.5rem; color: var(--ink); }
+.claim .kit-form__form .kit-form__input::placeholder { color: #6b6b6b; opacity: 1; }
+.claim .kit-form :is(label, .kit-form__note, .kit-form__disclosure) { font-size: .95rem; }
+.claim:has([data-claimed]) :is(.claim__pitch, .claim__summary, .claim__privacy) { display: none; }
+.claim .kit-form__reward .kit-form__ready { font-family: var(--font-black); font-size: clamp(2.5rem, 4.6vw, 3.9rem); font-weight: 900; letter-spacing: -.035em; line-height: 1.17; }
+.claim .kit-form__reward .kit-form__ready span { display: block; }
+.claim .kit-form__reward .kit-form__ready span:last-child { color: var(--pop-on-ink); }
+.claim .kit-form__reward .kit-form__download { min-height: 5rem; font-family: var(--font-black); font-size: clamp(1.45rem, 2.3vw, 1.75rem); font-weight: 900; box-shadow: 0 .45rem 0 var(--pop-deep); }
+
+.claim-look { padding: clamp(2.6rem, 5vw, 4rem) var(--pad); }
+.poster .claim-look .big { font-size: clamp(2.2rem, 4.6vw, 3.6rem); }
+.claim-look ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2.6vw, 2rem); margin-top: 1.8rem; }
+.claim-look li { display: grid; gap: .9rem; align-content: start; }
+.claim-look li img { width: 100%; box-shadow: 0 .6rem 1.6rem rgb(0 0 0 / .2); }
+.claim-look li strong { line-height: 1.5; text-wrap: balance; }
+
+.claim-points { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); align-items: center; gap: clamp(1.4rem, 4vw, 3.4rem); padding: clamp(2.6rem, 5vw, 4rem) var(--pad); }
+.claim-points h2 { font-family: var(--font-black); font-size: clamp(1.7rem, 3vw, 2.4rem); font-weight: 900; letter-spacing: -.02em; line-height: 1.3; text-wrap: balance; word-break: auto-phrase; }
+.claim-points img { width: min(100%, 18rem); margin-top: 1.2rem; }
+.claim-points ol { counter-reset: point; border-top: 4px solid var(--ink); }
+.claim-points li { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); align-items: baseline; padding: 1.15rem 0 1.25rem; border-bottom: 2px solid #b9b9b9; font-size: clamp(1.12rem, 1.6vw, 1.25rem); font-weight: 700; line-height: 1.65; text-wrap: pretty; }
+.claim-points li::before { counter-increment: point; content: counter(point); font-family: var(--font-black); font-size: 1.9rem; font-weight: 900; line-height: 1; }
+
+/* 確認信回來：所有資源一次給 */
+.claim-done { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: center; padding: 1.4rem var(--pad); }
+.poster .claim-done .big { font-size: clamp(2.5rem, 5vw, 4.2rem); }
+.claim-done > img { width: min(100%, 15rem); margin-inline: auto; }
+.claim-all { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.claim-all li { display: grid; grid-template-rows: auto 1fr; background: #fff; }
+.claim-all li + li { border-left: 4px solid var(--ink); }
+.claim-all .fan { padding: 1.8rem 1rem 2rem; }
+.claim-all .fan__pages { width: min(40%, 10rem); }
+.claim-all__text { display: flex; flex-direction: column; align-items: start; padding: 1.6rem clamp(1.4rem, 3.4vw, 2.6rem) 2.2rem; }
+.claim-all h2 { font-family: var(--font-black); font-size: clamp(1.5rem, 2.5vw, 2rem); font-weight: 900; letter-spacing: -.02em; line-height: 1.3; }
+.claim-all p { margin: .5rem 0 1.3rem; }
+.claim-all .buy { width: 100%; margin-top: auto; }
+
 @media (max-width: 56rem) {
+  .claim { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; min-height: 0; }
+  .claim > * { grid-area: auto !important; }
+  .claim__pitch { padding: 1.5rem var(--pad) 1.2rem; }
+  .poster .claim .big, .claim .kit-form__reward .kit-form__ready { font-size: clamp(2.1rem, 10.6vw, 3.6rem); }
+  .claim .big small { margin-bottom: .5rem; font-size: 1rem; line-height: 1.5; }
+  .claim .fan { height: 11.5rem; place-items: start center; padding: 1.4rem 1rem 0; }
+  .claim .fan__pages { width: 9.5rem; }
+  .claim__form { padding: 1.1rem var(--pad) 1.4rem; }
+  .claim__summary { display: none; }
+  .claim-look ul { grid-template-columns: repeat(3, 72%); overflow-x: auto; margin-inline: calc(var(--pad) * -1); padding: 0 var(--pad) 1.4rem; scroll-snap-type: x proximity; scroll-padding-left: var(--pad); }
+  .claim-look li { scroll-snap-align: start; }
+  .claim-points { grid-template-columns: minmax(0, 1fr); }
+  .claim-points img { display: none; }
+  .claim-done { grid-template-columns: minmax(0, 1fr) 6.5rem; padding: 1.4rem var(--pad); }
+  .poster .claim-done .big { font-size: clamp(2.1rem, 10vw, 3.4rem); white-space: nowrap; }
+  .claim-done > img { margin-inline: 0; }
+  .claim-all { grid-template-columns: minmax(0, 1fr); }
+  .claim-all li + li { border: 0; }
+  .claim-all .fan { padding-block: 1.2rem 1.4rem; }
+  .claim-all .fan__pages { width: 7rem; }
   .lib-hero, .letter .lib-hero, .lib-topic, .lib-gift { grid-template-columns: minmax(0, 1fr); }
   .poster .lib-hero .big { font-size: clamp(2.3rem, 11.4vw, 4rem); }
   .lib-hero__art { padding: .8rem; }

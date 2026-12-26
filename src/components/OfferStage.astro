@@ -1,0 +1,14 @@
+---
+/** 攤開的 PDF：封面在前，兩張內頁在後。領取頁和確認信回來的頁面共用，樣式在 library.css 的「領取頁」。 */
+import type { Offer } from '../config/offers';
+interface Props { offer: Offer }
+const { offer } = Astro.props;
+---
+
+<div class:list={['fan', `fan--${offer.stage}`]}>
+  <div class="fan__pages">
+    <img src={`/images/gifts/${offer.slug}-inside-2.webp`} alt="" width="720" height="1020" decoding="async" />
+    <img src={`/images/gifts/${offer.slug}-inside-1.webp`} alt="" width="720" height="1020" decoding="async" />
+    {offer.cover && <img src={`/images/home/${offer.slug}.webp`} alt={offer.cover.alt} width={offer.cover.width} height={offer.cover.height} decoding="sync" fetchpriority="high" />}
+  </div>
+</div>

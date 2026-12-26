@@ -81,10 +81,10 @@
     // capture：要趕在 ClientRouter 讀 href 之前改好；auxclick 是中鍵開新分頁。
     document.addEventListener('click', carryArticleSource, true);
     document.addEventListener('auxclick', carryArticleSource, true);
-    // 訂閱框只有在 Kit 回報成功後才露出下載鈕，所以「露出」就是領取成功。
+    // 下載鈕按送出就會露出；只有 Kit 真的收下 email（data-confirmed）才算領取成功。
     new MutationObserver((records) => {
       for (const { target } of records) {
-        if (target instanceof HTMLElement && target.matches('[data-kit-reward]') && !target.hidden) {
+        if (target instanceof HTMLElement && target.matches('[data-kit-reward]') && !target.hidden && target.dataset.confirmed === 'true') {
           trackResource('resource_claim_success', target.querySelector<HTMLElement>('[data-analytics-content]'));
         }
       }

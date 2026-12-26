@@ -73,33 +73,110 @@ const options = JSON.stringify({
     <p class="kit-form__note">{siteConfig.newsletter.formNote}</p>
     <ul class="kit-form__errors" data-element="errors" data-group="alert" aria-live="polite" aria-atomic="true"></ul>
   </form>
-  <!-- 送出成功後當場給下載（不必等確認信）。ck.5.js 成功時把 [data-element="fields"] 換成 [data-element="success"]。 -->
+  <!-- 按下送出就給下載，不必等確認信。只有 Kit 說 email 填錯時才不給。
+       以前要等 ck.5.js 回報成功才露出，結果擋廣告、站內換頁沒接上、Kit 要求驗證真人時，讀者都看不到下載鈕。 -->
   <div class="kit-form__reward" data-kit-reward hidden>
-    <a class="btn btn-primary kit-form__download" href={offer.file.href} download data-analytics-placement="resource_hub_download_instant" data-analytics-content={offer.slug}>{offer.file.label}</a>
+    <p class="kit-form__ready" data-kit-ready tabindex="-1"><span>好了，</span><span>PDF 在這裡</span></p>
+    <p class="kit-form__file">{offer.name}</p>
+    <a class="kit-form__download" href={offer.file.href} target="_blank" rel="noopener" data-analytics-placement="resource_hub_download_instant" data-analytics-content={offer.slug}>打開 PDF</a>
+    <p class="kit-form__help">按了打不開？<button type="button" data-kit-copy={offer.file.href}>複製連結</button>，貼到手機的瀏覽器就能看。</p>
+    <p class="kit-form__help" data-kit-mail>第一次訂閱的話，信箱還會收到一封確認信，點了能再拿一次。</p>
+    <p class="kit-form__help" data-kit-verify hidden>還差一步才會收到之後的信：<a target="_blank" rel="noopener">點這裡完成訂閱</a></p>
   </div>
 </div>
 
 <script>
+  const NETWORK_ERROR = /fetch|network|load failed/i;
+
+  const reveal = (form: HTMLFormElement) => {
+    const reward = form.closest('.kit-form')?.querySelector<HTMLElement>('[data-kit-reward]');
+    if (!reward?.hidden) return;
+    const confirmed = Boolean(form.querySelector('[data-element="success"]')) || form.dataset.kitDone === '1';
+    reward.dataset.confirmed = String(confirmed);
+    reward.querySelector<HTMLElement>('[data-kit-mail]')!.hidden = !confirmed;
+    // 整個表單收掉、換成領取區，再捲到畫面中間：以前表單還留著，按鈕在下面很容易沒看到
+    form.closest<HTMLElement>('.kit-form')!.dataset.claimed = '1';
+    reward.hidden = false;
+    reward.scrollIntoView({ block: 'center', behavior: 'instant' });
+    reward.querySelector<HTMLElement>('[data-kit-ready]')?.focus({ preventScroll: true });
+  };
+  const busy = (form: HTMLFormElement, on: boolean) => {
+    const label = form.querySelector<HTMLElement>('.kit-form__submit span');
+    if (!label) return;
+    label.dataset.idle ??= label.textContent ?? '';
+    label.textContent = on ? '送出中…' : label.dataset.idle;
+  };
+  // Kit 說 email 有問題時留在表單讓人改；連不上 Kit 不是讀者的錯，照樣給檔案
+  const rejected = (form: HTMLFormElement) => {
+    const message = form.querySelector('.kit-form__errors')?.textContent?.trim() ?? '';
+    return message !== '' && !NETWORK_ERROR.test(message);
+  };
+
   function watchKitForms() {
-    document.querySelectorAll<HTMLElement>('.kit-form').forEach((wrap) => {
-      if (wrap.dataset.rewardWatch) return;
-      wrap.dataset.rewardWatch = '1';
-      const form = wrap.querySelector('form');
-      const reward = wrap.querySelector<HTMLElement>('[data-kit-reward]');
-      if (!form || !reward) return;
-      const reveal = () => {
-        if (!form.querySelector('[data-element="success"]')) return false;
-        reward.hidden = false;
-        form.querySelector<HTMLElement>('.kit-form__note')?.setAttribute('hidden', '');
-        return true;
-      };
-      if (reveal()) return;
-      const observer = new MutationObserver(() => { if (reveal()) observer.disconnect(); });
-      observer.observe(form, { childList: true, subtree: true });
+    document.querySelectorAll<HTMLFormElement>('.kit-form form').forEach((form) => {
+      if (form.dataset.rewardWatch) return;
+      form.dataset.rewardWatch = '1';
+      new MutationObserver(() => {
+        const offline = NETWORK_ERROR.test(form.querySelector('.kit-form__errors')?.textContent ?? '');
+        if (offline || form.querySelector('[data-element="success"]')) reveal(form);
+      })
+        .observe(form, { childList: true, subtree: true });
+      // capture：Kit 的程式會中斷事件，要比它先收到
+      form.addEventListener('submit', () => {
+        busy(form, true);
+        window.setTimeout(() => {
+          busy(form, false);
+          if (!rejected(form)) reveal(form);
+        }, 2500);
+      }, true);
+      const copy = form.closest('.kit-form')?.querySelector<HTMLButtonElement>('[data-kit-copy]');
+      copy?.addEventListener('click', async () => {
+        const link = new URL(copy.dataset.kitCopy ?? '', window.location.origin).href;
+        try {
+          await navigator.clipboard.writeText(link);
+          copy.textContent = '已複製';
+        } catch {
+          // 有些 App 內建瀏覽器不給複製，就把網址直接秀出來讓人長按
+          copy.replaceWith(link);
+        }
+      });
     });
   }
+
+  // Kit 的程式有接手時會中斷事件，不會傳到這裡；傳得到，代表它被擋掉或沒接上這一頁，就自己送，不讓瀏覽器跳去 Kit 的頁面。
+  const sendWithoutKit = async (event: SubmitEvent) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.matches('.kit-form form') || event.defaultPrevented) return;
+    event.preventDefault();
+    const errors = form.querySelector<HTMLElement>('.kit-form__errors');
+    if (errors) errors.textContent = '';
+    try {
+      const response = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+      const result = await response.json();
+      const verifyUrl = result.status === 'quarantined' ? result.url : result.consent?.enabled ? result.consent.url : '';
+      if (result.status === 'success') form.dataset.kitDone = '1';
+      if (verifyUrl) {
+        const verify = form.closest('.kit-form')?.querySelector<HTMLElement>('[data-kit-verify]');
+        const link = verify?.querySelector('a');
+        if (verify && link && String(verifyUrl).startsWith('https://')) {
+          link.href = verifyUrl;
+          verify.hidden = false;
+        }
+      } else if (result.status !== 'success' && errors) {
+        const item = document.createElement('li');
+        item.textContent = result.errors?.messages?.[0] ?? '這個 email 好像不對，再檢查一次。';
+        errors.append(item);
+        return;
+      }
+    } catch {
+      // 連不上 Kit：這次訂閱沒有成功，但答應的檔案照給
+    }
+    reveal(form);
+  };
+
   watchKitForms();
   document.addEventListener('astro:page-load', watchKitForms);
+  document.addEventListener('submit', sendWithoutKit);
 </script>
 
 <style>
@@ -172,16 +249,74 @@ const options = JSON.stringify({
   }
 
   .kit-form__reward {
-    margin-top: .8rem;
     text-align: left;
   }
 
-  .kit-form__download {
-    display: inline-flex;
-    min-height: 3rem;
+  .kit-form[data-claimed] .kit-form__form,
+  .kit-form[data-claimed] .kit-form__disclosure,
+  :global([data-inline-kit-form]:has([data-claimed]) .article-inline-kit__title) {
+    display: none;
+  }
+
+  .kit-form__ready {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 1.6rem;
+    font-weight: 800;
+    line-height: 1.35;
+    outline: none;
+  }
+
+  .kit-form__file {
+    margin: .3rem 0 1rem;
+    color: var(--text-primary);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .kit-form__help {
+    margin: .8rem 0 0;
+    color: var(--text-secondary);
+    font-size: .95rem;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+
+  .kit-form__help button {
+    min-height: 2rem;
+    padding: 0 .3rem;
+    border: 0;
+    background: none;
+    color: var(--text-primary);
+    font: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+    cursor: pointer;
+  }
+
+  .kit-form__help a {
+    color: var(--text-primary);
+    font-weight: 700;
+  }
+
+  /* 多疊一層 class：文章內文會把所有連結染成強調色 */
+  .kit-form .kit-form__reward .kit-form__download {
+    display: flex;
+    min-height: 3.75rem;
     align-items: center;
-    white-space: normal;
+    justify-content: center;
+    border-radius: 999px;
+    background: var(--claim-button, var(--text-primary));
+    color: var(--claim-button-text, var(--surface-elevated));
+    font-size: 1.25rem;
+    font-weight: 800;
     text-align: center;
+    text-decoration: none;
+  }
+
+  .kit-form .kit-form__reward .kit-form__download:hover {
+    opacity: .85;
   }
 
   .kit-form :global(.formkit-alert-success) {

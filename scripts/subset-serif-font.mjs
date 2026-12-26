@@ -10,7 +10,7 @@ const FONTS = [
   // Most pages use the serif only for the "CabLate" wordmark, so ASCII is its own small file (unicode-range in base.css).
   { source: 'assets/fonts/NotoSerifTC-Bold.woff2', output: '/fonts/cablate-serif-latin-700.woff2', maxBytes: 40 * 1024, uses: () => true, keep: (character) => character <= '~' },
   { source: 'assets/fonts/NotoSerifTC-Bold.woff2', output: '/fonts/cablate-serif-700.woff2', maxBytes: 400 * 1024, uses: () => true, keep: (character) => character > '~' },
-  { source: 'assets/fonts/NotoSansTC-Black.woff2', output: '/fonts/cablate-black-900.woff2', maxBytes: 300 * 1024, uses: (path) => /^((index|404)\.html$|(books|ama|services|about|courses|expertise|articles|resources|newsletter|subscribe)[\\/])/.test(path), read: (path, html) => /^articles[\\/][^\\/]+[\\/]index\.html$/.test(path) ? (html.match(/<h1[\s\S]*?<\/h1>|<h2 id="article-end-title"[\s\S]*?<\/h2>/g) ?? []).join('') : html },
+  { source: 'assets/fonts/NotoSansTC-Black.woff2', output: '/fonts/cablate-black-900.woff2', maxBytes: 300 * 1024, uses: (path) => /^((index|404)\.html$|(books|ama|services|about|courses|expertise|articles|resources|newsletter|subscribe|get|confirm-subscription)[\\/])/.test(path), read: (path, html) => /^articles[\\/][^\\/]+[\\/]index\.html$/.test(path) ? (html.match(/<h1[\s\S]*?<\/h1>|<h2 id="article-end-title"[\s\S]*?<\/h2>/g) ?? []).join('') : html },
 ];
 
 const dist = resolve(process.argv[2] ?? 'dist');

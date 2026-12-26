@@ -1,10 +1,16 @@
 ---
+/**
+ * 點完確認信回來的頁面。Kit 只能設一個返回網址，分不出這個人原本要哪一份，
+ * 所以把所有填 email 能拿的資源一次給齊（Cab 2026-12-27）。在 offers.ts 加一筆，這裡就會多一份。
+ * 版位在 library.css 的「領取頁」。
+ */
 import BaseLayout from '../layouts/BaseLayout.astro';
+import BigLine from '../components/BigLine.astro';
+import OfferStage from '../components/OfferStage.astro';
+import { offers } from '../config/offers';
+import '../styles/library.css';
 
-// 文案正本：文章桌 出口/網站/資源中心/.回稿/資源中心文案.md 第 5 段（ChatGPT 網頁版回稿）
-import { getOffer } from '../config/offers';
-const offer = getOffer();
-const description = '完成 Kit 訂閱確認後的 CabLate 返回頁，提供資源中心的下載連結。';
+const description = '完成訂閱確認後的返回頁，一次列出所有訂閱就能下載的資源。';
 ---
 
 <BaseLayout title="訂閱確認完成" description={description} noSEO={true}>
@@ -13,111 +19,26 @@ const description = '完成 Kit 訂閱確認後的 CabLate 返回頁，提供資
   <meta slot="head" name="robots" content="noindex,follow" />
   <link slot="head" rel="canonical" href="https://cablate.com/confirm-subscription/" />
 
-  <div class="confirmation-page paper-page">
-    <section class="confirmation-card page-paper paper-card paper-card--clip" aria-labelledby="confirmation-title">
-      <p class="section-label">資源中心</p>
-      <h1 id="confirmation-title">訂閱完成，資源在這裡</h1>
-      <p class="confirmation-copy">你已經完成電子報訂閱，可以直接下載下方的資源。</p>
-      <nav class="confirmation-actions" aria-label="下載資源">
-        <a class="confirmation-link confirmation-link--primary" href={offer.file.href} download data-analytics-placement="resource_hub_download" data-analytics-content={offer.slug}>{offer.file.label}</a>
-      </nav>
-      <p class="confirmation-copy confirmation-copy--fine">如果之後不想再收到電子報，隨時都可以一鍵退訂。</p>
-    </section>
-  </div>
+  <article class="sheets poster">
+    <header class="sheet claim-done">
+      <div>
+        <BigLine as="h1" text={`訂閱好了，／【${offers.length} 份都給你】`} />
+        <p class="sheet__sub">按下去就能看，不用再填 email。</p>
+      </div>
+      <img src="/images/home/sun-d3.webp" alt="" width="900" height="900" decoding="async" />
+    </header>
+    <ul class="claim-all">
+      {offers.map((offer) => (
+        <li>
+          <OfferStage offer={offer} />
+          <div class="claim-all__text">
+            <h2>{offer.name.replace(/^《|》$/g, '').split('：')[0]}</h2>
+            <p>{offer.summary}</p>
+            <a class="buy buy--ink" href={offer.file.href} target="_blank" rel="noopener" aria-label={`打開 PDF：${offer.name}`} data-analytics-placement="resource_hub_download" data-analytics-content={offer.slug}>打開 PDF</a>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <p class="bar">之後有新的資源，也會寄到你的信箱</p>
+  </article>
 </BaseLayout>
-
-<style>
-  .confirmation-page {
-    width: min(100% - 2rem, 70rem);
-    margin-inline: auto;
-    padding-block: clamp(1rem, 4vw, 3rem);
-  }
-
-  .confirmation-card {
-    display: grid;
-    align-content: center;
-    justify-items: start;
-    padding: clamp(2rem, 5vw, 3.5rem);
-  }
-
-  .confirmation-card h1 {
-    max-width: 12em;
-    margin: 0.75rem 0 0;
-    font-family: var(--font-sans);
-    font-size: clamp(1.6rem, 2.6vw, 2.05rem);
-    line-height: 1.3;
-    letter-spacing: -0.02em;
-    text-wrap: balance;
-  }
-
-  .confirmation-copy {
-    max-width: 42rem;
-    margin: clamp(1.1rem, 3vw, 1.6rem) 0 0;
-    color: var(--text-secondary);
-    font-size: 0.98rem;
-    line-height: 1.78;
-  }
-
-  .confirmation-copy--fine {
-    margin-top: .75rem;
-    color: var(--text-muted);
-    font-size: .85rem;
-  }
-
-  .confirmation-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: clamp(1.5rem, 4vw, 2.25rem);
-  }
-
-  .confirmation-link {
-    display: inline-flex;
-    min-height: 3rem;
-    align-items: center;
-    justify-content: center;
-    padding: 0.75rem 1.25rem;
-    border: 1px solid var(--text-primary);
-    border-radius: var(--radius-sm);
-    font-weight: 700;
-    line-height: 1.4;
-    text-decoration: none;
-    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease;
-  }
-
-  .confirmation-link--primary {
-    background: var(--text-primary);
-    color: var(--bg-soft);
-  }
-
-  .confirmation-link--secondary {
-    background: transparent;
-    color: var(--text-primary);
-  }
-
-  .confirmation-link:hover {
-    border-color: var(--accent-hover);
-    background: var(--accent-hover);
-    color: #fff;
-  }
-
-  .confirmation-link:active {
-    transform: translateY(1px);
-  }
-
-  @media (max-width: 36rem) {
-    .confirmation-page {
-      width: min(100% - 1rem, 70rem);
-      padding-block: 0.5rem 1rem;
-    }
-
-    .confirmation-card {
-      padding: 1.5rem 1.15rem 1.75rem;
-    }
-
-    .confirmation-actions,
-    .confirmation-link {
-      width: 100%;
-    }
-  }
-</style>
