@@ -1,10 +1,12 @@
 ---
-/** 換人試做單：寫下一件每個月都要做的工作，右邊即時排成一張給同事的單子。內容只留在瀏覽器裡，不送出、不存檔。 */
+/** 換人試做單：寫下一件每個月都要做的工作，右邊即時排成一張給同事的單子。內容只留在瀏覽器裡，不送出、不存檔。
+    誰會來：手上有一件只有自己會做的工作的人；他要決定先拿哪一件試著交出去。版位在 services-forms.css。 */
 import { ArrowRight, Copy, Printer } from '@lucide/astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import BigLine from '../../components/BigLine.astro';
+import Phrase from '../../components/Phrase.astro';
 import { getServiceApplicationHref } from '../../config/serviceApplication';
-import '../../styles/page.css';
-import '../../styles/handover.css';
+import '../../styles/services-forms.css';
 
 const applyHref = getServiceApplicationHref('enterprise', 'handover_sheet');
 
@@ -28,17 +30,20 @@ const description = '寫下一件每個月都要做的工作，印一張試做�
 ---
 
 <BaseLayout title="換人試做單：下個月換個人做，做得出來嗎？" description={description} noindex>
-  <article class="page handover" data-handover>
-    <header class="handover-hero">
-      <h1><span>下個月換個人做，</span><span>做得出來嗎？</span></h1>
-      <p>挑一件每個月都要做的工作，填五格，印一張試做單給同事。他卡在哪一步，交接就少了哪一步。</p>
+  <article class="sheets poster handover" data-handover>
+    <header class="sheet svc-hero handover-hero">
+      <div class="svc-hero__text">
+        <h1 class="big"><span>下個月換個人做，</span><span><em>做得出來嗎？</em></span></h1>
+        <p class="sheet__sub">挑一件每個月都要做的工作，填五格，印一張試做單給同事。他卡在哪一步，交接就少了哪一步。</p>
+      </div>
+      <figure class="svc-hero__photo"><img src="/images/home/sun-d4.webp" width="760" height="760" fetchpriority="high" alt="一個人抱著紙箱走出辦公室，箱子裡裝著筆電和流程圖" /></figure>
     </header>
 
-    <section class="handover-tool" aria-label="填寫試做單">
+    <section class="sheet handover-tool" aria-label="填寫試做單">
       <form class="handover-form" autocomplete="off">
         <div class="handover-form__top">
           <p><b data-handover-mode>先看範例</b><span data-handover-note>這份月報是示意，按「換成我的」就會清空。</span></p>
-          <button class="btn btn-ghost" type="button" data-handover-clear>換成我的</button>
+          <button class="buy buy--ink" type="button" data-handover-clear>換成我的</button>
         </div>
         {fields.map((field, index) => (
           <div class="handover-field">
@@ -66,26 +71,27 @@ const description = '寫下一件每個月都要做的工作，印一張試做�
           </section>
         </div>
         <div class="handover-go">
-          <button class="btn btn-primary" type="button" data-handover-print><Printer size={18} aria-hidden="true" /> 印這張單子</button>
-          <button class="btn btn-ghost" type="button" data-handover-copy><Copy size={18} aria-hidden="true" /> 複製文字</button>
+          <button class="buy" type="button" data-handover-print><Printer size={22} aria-hidden="true" /> 印這張單子</button>
+          <button class="buy buy--line" type="button" data-handover-copy><Copy size={22} aria-hidden="true" /> 複製文字</button>
           <p role="status" data-handover-status>你填的內容只留在這個網頁裡，不會傳給我。</p>
         </div>
       </div>
     </section>
 
-    <section aria-labelledby="reading-title">
-      <div class="page-head">
-        <h2 id="reading-title"><span>同事試做完，</span><span>看他問了什麼</span></h2>
-      </div>
-      <ul class="rows handover-reading">
-        {reading.map(([seen, fix, why]) => <li><strong>{seen}</strong><p>{why}</p><span>{fix}</span></li>)}
+    <section class="sheet" aria-labelledby="reading-title">
+      <div class="sheet__head"><BigLine id="reading-title" text="同事試做完，／看他【問了什麼】" /></div>
+      <ul class="handover-reading">
+        {reading.map(([seen, fix, why]) => <li><strong><Phrase text={seen} /></strong><p>{why}</p><span>{fix}</span></li>)}
       </ul>
     </section>
 
-    <section class="page-last" aria-labelledby="last-title">
-      <h2 id="last-title"><span>卡住的地方很多？</span><span>帶來課堂上改</span></h2>
-      <p>我的企業內訓，就是拿你們自己的工作來練。邀課時把這張單子上的工作告訴我，我照著設計練習。</p>
-      <a class="btn btn-primary" href={applyHref} data-analytics-placement="handover_sheet">填寫合作邀約 <ArrowRight size={17} aria-hidden="true" /></a>
+    <section class="sheet sheet--ink poster-last handover-last" aria-labelledby="last-title">
+      <div class="poster-last__text">
+        <BigLine id="last-title" text="卡住的地方很多？／帶來【課堂上改】" />
+        <p class="sheet__sub">我的企業內訓，就是拿你們自己的工作來練。邀課時把這張單子上的工作告訴我，我照著設計練習。</p>
+        <a class="buy buy--big" href={applyHref} data-analytics-placement="handover_sheet">填寫合作邀約 <ArrowRight size={28} aria-hidden="true" /></a>
+      </div>
+      <figure><img src="/images/home/sun-d1.webp" width="760" height="760" loading="lazy" decoding="async" alt="講師站在前面，四個上班族打開筆電動手做" /></figure>
     </section>
   </article>
 
