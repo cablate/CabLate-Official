@@ -1,0 +1,66 @@
+/* 服務頁的色塊海報風：配色和圖卡沿用首頁（home.css，它會自己載入 books.css），這裡只放服務頁自己的版位。 */
+@import './home.css';
+
+/* 第一屏：左邊講清楚，右邊一張斜切的現場照 */
+.svc-hero { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); min-height: min(38rem, 80svh); background: var(--pop); color: var(--on-pop); }
+.svc-hero__text { position: relative; z-index: 1; align-self: center; padding: clamp(2.2rem, 4vw, 3.6rem) 0 clamp(2.4rem, 4vw, 3.6rem) var(--pad); }
+.poster .svc-hero .big { font-size: clamp(2.6rem, 5vw, 4.5rem); white-space: nowrap; }
+.poster .svc-hero .big em { display: inline-block; padding: .02em .1em .08em; margin: .06em 0 0 -.06em; line-height: 1.1; background: var(--ink); color: var(--pop-on-ink); }
+.svc-hero .sheet__sub { max-width: 27rem; }
+.poster .svc-hero .buy { margin-top: 1.6rem; background: var(--ink); color: #fff; box-shadow: none; }
+.poster .svc-hero .buy:hover { background: #3a3a3a; }
+.svc-hero__photo { position: relative; min-height: 100%; overflow: hidden; clip-path: polygon(17% 0, 100% 0, 100% 100%, 0 100%); }
+.svc-hero__photo img { position: absolute; inset: 0; width: 100%; height: 100% !important; object-fit: cover; }
+
+/* 適合這時候來：一張圖配三句 */
+.svc-fit { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: stretch; margin-top: clamp(1.4rem, 3vw, 2.2rem); }
+.svc-fit > img { width: min(86%, 25rem); margin: auto auto 0; }
+.svc-fit ul { display: grid; background: var(--pop); color: var(--on-pop); }
+.svc-fit li { display: grid; align-content: center; padding: 1.5rem clamp(1.4rem, 3.4vw, 2.8rem); font-family: var(--font-black); font-size: clamp(1.3rem, 2.3vw, 1.8rem); font-weight: 900; line-height: 1.4; }
+.svc-fit li + li { border-top: 4px solid var(--ink); }
+
+/* 會帶走什麼：左邊三件，右邊把行動卡畫出來 */
+.svc-take { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4rem); align-items: center; padding: clamp(1.8rem, 3.6vw, 2.8rem) var(--pad) clamp(3rem, 6vw, 4.8rem); }
+.svc-take li { padding: 1.1rem 0 1.25rem; border-top: 2px solid #4a4a4a; }
+.svc-take li strong { font-family: var(--font-black); font-size: clamp(1.45rem, 2.6vw, 2rem); font-weight: 900; line-height: 1.35; color: var(--pop-on-ink); }
+.svc-take li p { margin-top: .25rem; }
+.svc-card { padding: 1.5rem 1.7rem 1.9rem; background: #fff; color: var(--ink); transform: rotate(1.6deg); }
+.svc-card h3 { padding-bottom: .5rem; border-bottom: 4px solid var(--ink); font-family: var(--font-black); font-size: 1.7rem; font-weight: 900; line-height: 1.35; }
+.svc-card dt { margin-top: 1rem; font-weight: 700; line-height: 1.5; }
+.svc-card dd { height: 1.55rem; border-bottom: 2px solid #b9b9b9; }
+.svc-card dd[data-n] { display: flex; align-items: end; color: var(--soft); font-size: 1rem; line-height: 1.4; }
+.svc-card dd[data-n]::before { content: attr(data-n); }
+
+/* 怎麼預約：四格連在一起 */
+.svc-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: clamp(1.8rem, 3.6vw, 2.8rem) var(--pad) clamp(2.8rem, 5vw, 4.4rem) !important; border: 4px solid var(--ink); background: #fff; }
+.svc-steps li { padding: 1.3rem clamp(.9rem, 1.6vw, 1.4rem) 1.6rem; }
+.svc-steps li + li { border-left: 4px solid var(--ink); }
+.svc-steps b { display: inline-block; min-width: 2.2rem; padding: .1rem .6rem .2rem; background: var(--pop); color: var(--on-pop); font-family: var(--font-black); font-size: 1.15rem; font-weight: 900; text-align: center; }
+.svc-steps h3 { margin-top: .8rem; font-family: var(--font-black); font-size: clamp(1.25rem, 1.8vw, 1.5rem); font-weight: 900; line-height: 1.35; }
+.svc-steps p { margin-top: .5rem; text-wrap: pretty; }
+
+/* 左邊大標、右邊內容：幫不上的、常見問題 */
+.svc-side { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(1.4rem, 4vw, 3.4rem); align-items: start; padding: clamp(2.8rem, 5.4vw, 4.4rem) var(--pad); }
+.svc-side .big { font-size: clamp(2.2rem, 4.6vw, 3.7rem); }
+.svc-no li { padding: .85rem 0 .95rem; border-bottom: 3px solid var(--ink); font-family: var(--font-black); font-size: clamp(1.25rem, 2.2vw, 1.7rem); font-weight: 900; line-height: 1.4; }
+.svc-no li:first-child { border-top: 3px solid var(--ink); }
+.svc-no + p { margin-top: 1.2rem; }
+.svc-side a { display: inline-block; padding-block: .3rem; color: inherit; font-weight: 700; }
+.poster .svc-side details:first-of-type { margin-top: 0; }
+.poster .ask summary::after { color: var(--ink); }
+
+/* 最後一屏換一張現場照，不跟第一屏重複 */
+.poster-last .svc-last__photo { clip-path: polygon(17% 0, 100% 0, 100% 100%, 0 100%); }
+.poster-last .svc-last__photo img { inset: 0; width: 100%; height: 100% !important; object-fit: cover; object-position: 78% 30%; transform: none; }
+
+@media (max-width: 56rem) {
+  .poster-last .svc-last__photo { clip-path: none; }
+  .svc-hero, .svc-fit, .svc-take, .svc-side { grid-template-columns: minmax(0, 1fr); }
+  .svc-hero { min-height: 0; }
+  .svc-hero__text { padding: 2.2rem var(--pad) 2rem; }
+  .poster .svc-hero .big { font-size: clamp(2.3rem, 11.6vw, 4rem); }
+  .svc-hero__photo { min-height: 0; aspect-ratio: 1.25; clip-path: polygon(0 9%, 100% 0, 100% 100%, 0 100%); }
+  .svc-fit > img { width: min(70%, 17rem); }
+  .svc-steps { grid-template-columns: minmax(0, 1fr); }
+  .svc-steps li + li { border-top: 4px solid var(--ink); border-left: 0; }
+}

@@ -347,7 +347,7 @@ const publishedArticleSlugs = (await getCollection('articles')).filter((entry) =
     }
     const safeAttribution = (value: string | null, fallback = '') => value && /^[A-Za-z0-9._~-]{1,100}$/.test(value) ? value : fallback;
     const analyticsServices = new Set<ServiceId>(['consulting', 'enterprise', 'partnerships']);
-    const analyticsSources = new Set(['direct', 'home_page', 'consulting_page', 'enterprise_page', 'partnerships_page', 'services_page', 'courses_team', 'expertise_next', 'about_page']);
+    const analyticsSources = new Set(['direct', 'home_page', 'consulting_page', 'enterprise_page', 'partnerships_page', 'services_page', 'courses_team', 'expertise_next', 'about_page', 'handover_sheet']);
     const analyticsService = (): ServiceId | 'unknown' => {
       const value = form.querySelector<HTMLInputElement>('input[name="service"]:checked')?.value;
       return value && analyticsServices.has(value as ServiceId) ? value as ServiceId : 'unknown';

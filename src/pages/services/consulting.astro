@@ -1,9 +1,12 @@
 ---
+/** 專案諮詢。誰會來：手上有專案、一直重做的人；他要決定這 60 分鐘值不值得付 NT$5,000。版位在 services.css。 */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { ArrowRight } from '@lucide/astro';
+import BigLine from '../../components/BigLine.astro';
+import Phrase from '../../components/Phrase.astro';
 import { getServiceApplicationHref } from '../../config/serviceApplication';
 import { personEntity } from '../../config/authority';
-import '../../styles/page.css';
+import '../../styles/services.css';
 
 const applyHref = getServiceApplicationHref('consulting', 'consulting_page');
 
@@ -11,19 +14,21 @@ const takeaways = [
   ['真正要解決的問題', '把一直困擾你的問題講清楚，確認有沒有找錯方向。'],
   ['最該先改的地方', '找出哪個環節讓你一直重做，或花了時間卻沒有進展。'],
   ['要繼續，還是先停', '看原本的做法值不值得繼續，要不要換方法、縮小範圍。'],
-  ['一頁行動卡', '優先做的三步、暫時不做的事、還要確認的資訊，和下次檢查的時間。'],
 ];
 
+/** 一頁行動卡直接畫在頁面上；數字是要列幾條 */
+const card = [['優先做的三步', 3], ['暫時不做的事', 1], ['還要確認的資訊', 1], ['下次檢查的時間', 1]] as const;
+
 const fits = [
-  '手上有一個正在做的專案，已經試過幾種做法。',
-  '換過做法，還是一直遇到同樣的問題。',
-  '每個方向看起來都能做，不知道時間該花在哪一個。',
+  '手上有一個正在做的專案，已經試過幾種做法',
+  '換過做法，還是一直遇到同樣的問題',
+  '每個方向看起來都能做，不知道時間該花在哪一個',
 ];
 
 const notFits = [
-  '代為開發，或 24 小時維運。',
-  '保證營收或專案成效。',
-  '還沒有具體專案，想先學基本用法。',
+  '代為開發，或 24 小時維運',
+  '保證營收或專案成效',
+  '還沒有具體專案，想先學基本用法',
 ];
 
 const steps = [
@@ -73,51 +78,61 @@ const breadcrumbJsonLd = {
   <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(serviceJsonLd)} />
   <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbJsonLd)} />
 
-  <article class="page">
-    <header class="page-hero">
-      <div>
-        <h1><span>專案卡住了？</span><span>一起看 60 分鐘</span></h1>
-        <p class="page-hero__who"><span>NT$5,000，一對一線上，</span><span>確認適合才收費。</span></p>
-        <p>花了不少時間在一個專案上，卻越做越不知道下一步該怎麼走？帶著目前做過的東西來，我們一起看時間該花在哪裡。</p>
-        <div class="page-hero__go">
-          <a class="btn btn-primary" href={applyHref} data-analytics-placement="consulting_hero">說說你卡在哪 <ArrowRight size={18} aria-hidden="true" /></a>
-        </div>
+  <article class="sheets poster">
+    <header class="sheet svc-hero">
+      <div class="svc-hero__text">
+        <h1 class="big"><span>專案卡住了？</span><span>一起看</span><span><em>60 分鐘</em></span></h1>
+        <p class="sheet__sub">花了不少時間在一個專案上，卻越做越不知道下一步該怎麼走？帶著目前做過的東西來，我們一起看時間該花在哪裡。</p>
+        <a class="buy buy--big" href={applyHref} data-analytics-placement="consulting_hero">說說你卡在哪 <ArrowRight size={28} aria-hidden="true" /></a>
       </div>
-      <img src="/images/photos/cablate-portrait-real-v1.webp" width="1400" height="1400" fetchpriority="high" style="object-position: 50% 30%" alt="Cab 坐在筆電前拿著麥克風，比著手勢回答問題" />
+      <figure class="svc-hero__photo"><img src="/images/photos/cablate-portrait-real-v1.webp" width="1400" height="1400" fetchpriority="high" style="object-position: 50% 30%" alt="Cab 坐在筆電前拿著麥克風，比著手勢回答問題" /></figure>
     </header>
+    <p class="bar"><Phrase text="NT$5,000，一對一線上，／確認適合才收費" /></p>
 
-    <section aria-labelledby="take-title">
-      <div class="page-head"><h2 id="take-title"><span>60 分鐘後，</span><span>你會帶走什麼？</span></h2></div>
-      <ul class="rows rows--two">{takeaways.map(([title, text]) => <li><strong>{title}</strong><p>{text}</p></li>)}</ul>
+    <section class="sheet" aria-labelledby="fit-title">
+      <div class="sheet__head"><BigLine id="fit-title" text="適合／【這時候來】" /></div>
+      <div class="svc-fit">
+        <img src="/images/home/sun-h3.webp" alt="一個人背著背包，回到長長階梯的最底下" width="760" height="760" loading="lazy" decoding="async" />
+        <ul>{fits.map((text) => <li><Phrase text={text} /></li>)}</ul>
+      </div>
     </section>
 
-    <div class="pair">
-      <section aria-labelledby="fit-title">
-        <h2 id="fit-title">適合這時候來</h2>
-        <ul class="list">{fits.map((text) => <li><p>{text}</p></li>)}</ul>
-      </section>
-      <section aria-labelledby="notfit-title">
-        <h2 id="notfit-title">這些我幫不上</h2>
-        <ul class="list">{notFits.map((text) => <li><p>{text}</p></li>)}</ul>
-        <p class="page-text">想學的話，先看<a href="/courses/">課程與手冊</a>或<a href="/resources/">免費資源</a>。</p>
-      </section>
-    </div>
+    <section class="sheet sheet--ink" aria-labelledby="take-title">
+      <div class="sheet__head"><BigLine id="take-title" text="60 分鐘後，／你會【帶走什麼】？" /></div>
+      <div class="svc-take">
+        <ul>{takeaways.map(([title, text]) => <li><strong>{title}</strong><p>{text}</p></li>)}</ul>
+        <div class="svc-card">
+          <h3>一頁行動卡</h3>
+          <dl>{card.map(([label, rows]) => <div><dt>{label}</dt>{Array.from({ length: rows }, (_, index) => <dd data-n={rows > 1 ? index + 1 : undefined}></dd>)}</div>)}</dl>
+        </div>
+      </div>
+    </section>
 
-    <div class="pair">
-      <section aria-labelledby="steps-title">
-        <h2 id="steps-title">怎麼預約</h2>
-        <ol class="list">{steps.map(([title, text]) => <li><strong>{title}</strong><p>{text}</p></li>)}</ol>
-      </section>
-      <section class="faq" aria-labelledby="faq-title">
-        <h2 id="faq-title">預約前常被問的</h2>
-        <div>{faq.map(([question, answer]) => <details><summary>{question}</summary><p>{answer}</p></details>)}</div>
-      </section>
-    </div>
+    <section class="sheet sheet--mist" aria-labelledby="steps-title">
+      <div class="sheet__head"><BigLine id="steps-title" text="怎麼【預約】" /></div>
+      <ol class="svc-steps">{steps.map(([title, text], index) => <li><b>{index + 1}</b><h3><Phrase text={title} /></h3><p>{text}</p></li>)}</ol>
+    </section>
 
-    <section class="page-last" aria-labelledby="last-title">
-      <h2 id="last-title"><span>先說說</span><span>你卡在哪裡</span></h2>
-      <p>把現在的狀況講清楚就好，不用寫需求書。請不要附密碼、Token 或機密原文。</p>
-      <a class="btn btn-primary" href={applyHref} data-analytics-placement="consulting_final">說說你卡在哪 <ArrowRight size={17} aria-hidden="true" /></a>
+    <section class="sheet sheet--pop svc-side" aria-labelledby="notfit-title">
+      <BigLine id="notfit-title" text="這些我／【幫不上】" />
+      <div>
+        <ul class="svc-no">{notFits.map((text) => <li><Phrase text={text} /></li>)}</ul>
+        <p>想學的話，先看<a href="/courses/">課程與手冊</a>或<a href="/resources/">免費資源</a>。</p>
+      </div>
+    </section>
+
+    <section class="sheet svc-side ask" aria-labelledby="faq-title">
+      <BigLine id="faq-title" text="預約前／【常被問的】" />
+      <div>{faq.map(([question, answer]) => <details><summary>{question}</summary><p>{answer}</p></details>)}</div>
+    </section>
+
+    <section class="sheet sheet--ink poster-last" aria-labelledby="last-title">
+      <div class="poster-last__text">
+        <BigLine id="last-title" text="先說說／你【卡在哪裡】" />
+        <p class="sheet__sub">把現在的狀況講清楚就好，不用寫需求書。請不要附密碼、Token 或機密原文。</p>
+        <a class="buy buy--big" href={applyHref} data-analytics-placement="consulting_final">說說你卡在哪 <ArrowRight size={28} aria-hidden="true" /></a>
+      </div>
+      <figure class="svc-last__photo"><img src="/images/photos/taichung-reminders-bright.webp" alt="Cab 站在投影幕旁，講他怎麼把提醒留給 AI" width="1500" height="1000" loading="lazy" decoding="async" /></figure>
     </section>
   </article>
 </BaseLayout>

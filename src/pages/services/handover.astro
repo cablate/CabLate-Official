@@ -1,0 +1,173 @@
+---
+/** 換人試做單：寫下一件每個月都要做的工作，右邊即時排成一張給同事的單子。內容只留在瀏覽器裡，不送出、不存檔。 */
+import { ArrowRight, Copy, Printer } from '@lucide/astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getServiceApplicationHref } from '../../config/serviceApplication';
+import '../../styles/page.css';
+import '../../styles/handover.css';
+
+const applyHref = getServiceApplicationHref('enterprise', 'handover_sheet');
+
+/** sample 是頁面一打開就填好的示意內容；head 是單子上的小標 */
+const fields = [
+  { id: 'name', label: '哪一件工作？', hint: '挑一件每個月都要做、現在只有一個人會做的', rows: 1, sample: '每月業績月報', head: '' },
+  { id: 'files', label: '要先拿到哪些檔案？', hint: '寫檔名和放在哪裡，一行一個', rows: 3, sample: '各店業績表：共用資料夾「業績／當月」\n上個月的月報：「月報／完成」\n主管上次改過的地方：月報檔裡的註解', head: '先拿到這些' },
+  { id: 'change', label: '每個月哪裡會不一樣？', hint: '沒寫的地方，同事會以為照抄就好', rows: 2, sample: '日期、各店數字、有沒有新開的店', head: '這次會不一樣的地方' },
+  { id: 'done', label: '怎樣算做對了？', hint: '寫看得到的結果，不要寫「仔細檢查」', rows: 3, sample: '各店加起來，跟總表的數字一樣\n跌超過一成的店，旁邊有寫原因\n主管不用再問就能拿去開會', head: '做到這樣才算完成' },
+  { id: 'stop', label: '遇到什麼要停下來問人？', hint: '會影響錢、客人、對外說法的，先寫在這裡', rows: 2, sample: '有店家沒交資料，不要自己猜數字', head: '遇到這個，先停下來問' },
+];
+
+const reading = [
+  ['他問「檔案在哪裡」', '補進第 2 格', '平常是你順手打開的，別人不知道'],
+  ['他照著上個月抄', '補進第 3 格', '哪些可以照抄、哪些要換，沒有分開'],
+  ['他做完了，數字卻不對', '補進第 4 格', '你心裡有一條標準，沒有寫出來'],
+  ['他一句都沒問就做對了', '可以交出去了', '下次輪到你請假，不用帶電腦'],
+];
+
+const description = '寫下一件每個月都要做的工作，印一張試做單給同事。看他卡在哪一步，就知道交接還少了什麼。';
+---
+
+<BaseLayout title="換人試做單：下個月換個人做，做得出來嗎？" description={description} noindex>
+  <article class="page handover" data-handover>
+    <header class="handover-hero">
+      <h1><span>下個月換個人做，</span><span>做得出來嗎？</span></h1>
+      <p>挑一件每個月都要做的工作，填五格，印一張試做單給同事。他卡在哪一步，交接就少了哪一步。</p>
+    </header>
+
+    <section class="handover-tool" aria-label="填寫試做單">
+      <form class="handover-form" autocomplete="off">
+        <div class="handover-form__top">
+          <p><b data-handover-mode>先看範例</b><span data-handover-note>這份月報是示意，按「換成我的」就會清空。</span></p>
+          <button class="btn btn-ghost" type="button" data-handover-clear>換成我的</button>
+        </div>
+        {fields.map((field, index) => (
+          <div class="handover-field">
+            <label for={`h-${field.id}`}><i>{index + 1}</i>{field.label}</label>
+            <p id={`h-${field.id}-hint`}>{field.hint}</p>
+            <textarea id={`h-${field.id}`} name={field.id} rows={field.rows} aria-describedby={`h-${field.id}-hint`} data-sample={field.sample} set:text={field.sample} />
+          </div>
+        ))}
+      </form>
+
+      <div class="handover-paper">
+        <div class="handover-sheet" data-handover-sheet>
+          <p class="handover-sheet__kind">換人試做單<span data-handover-tag>示意</span></p>
+          <h2 data-out="name">{fields[0].sample}</h2>
+          {fields.slice(1).map((field) => (
+            <section>
+              <h3>{field.head}</h3>
+              <ul data-out={field.id}>{field.sample.split('\n').map((line) => <li>{line}</li>)}</ul>
+            </section>
+          ))}
+          <section class="handover-sheet__log">
+            <h3>試做的時候，每問一句就記一句</h3>
+            <ol><li></li><li></li><li></li></ol>
+            <p>平常負責的人先不要幫忙做，只回答問題。</p>
+          </section>
+        </div>
+        <div class="handover-go">
+          <button class="btn btn-primary" type="button" data-handover-print><Printer size={18} aria-hidden="true" /> 印這張單子</button>
+          <button class="btn btn-ghost" type="button" data-handover-copy><Copy size={18} aria-hidden="true" /> 複製文字</button>
+          <p role="status" data-handover-status>你填的內容只留在這個網頁裡，不會傳給我。</p>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="reading-title">
+      <div class="page-head">
+        <h2 id="reading-title"><span>同事試做完，</span><span>看他問了什麼</span></h2>
+      </div>
+      <ul class="rows handover-reading">
+        {reading.map(([seen, fix, why]) => <li><strong>{seen}</strong><p>{why}</p><span>{fix}</span></li>)}
+      </ul>
+    </section>
+
+    <section class="page-last" aria-labelledby="last-title">
+      <h2 id="last-title"><span>卡住的地方很多？</span><span>帶來課堂上改</span></h2>
+      <p>我的企業內訓，就是拿你們自己的工作來練。邀課時把這張單子上的工作告訴我，我照著設計練習。</p>
+      <a class="btn btn-primary" href={applyHref} data-analytics-placement="handover_sheet">填寫合作邀約 <ArrowRight size={17} aria-hidden="true" /></a>
+    </section>
+  </article>
+
+  <script>
+    const setup = () => {
+      const root = document.querySelector<HTMLElement>('[data-handover]');
+      if (!root || root.dataset.ready) return;
+      root.dataset.ready = '1';
+      const get = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+      const areas = [...root.querySelectorAll<HTMLTextAreaElement>('textarea')];
+      const status = get('[data-handover-status]');
+      const tag = get('[data-handover-tag]');
+      const note = get('[data-handover-note]');
+      const mode = get('[data-handover-mode]');
+      const clear = get<HTMLButtonElement>('[data-handover-clear]');
+      const lines = (area: HTMLTextAreaElement) => area.value.split('\n').map((line) => line.trim()).filter(Boolean);
+      let before: string[] | null = null;
+
+      const draw = () => {
+        for (const area of areas) {
+          const target = get(`[data-out="${area.name}"]`);
+          const list = lines(area);
+          target.toggleAttribute('data-empty', !list.length);
+          if (area.name === 'name') {
+            target.textContent = list.join(' ') || '（還沒寫工作名稱）';
+            continue;
+          }
+          target.replaceChildren(...(list.length ? list : ['']).map((line) => {
+            const item = document.createElement('li');
+            item.textContent = line;
+            return item;
+          }));
+        }
+        const sample = areas.every((area) => area.value === area.dataset.sample);
+        tag.hidden = !sample;
+        mode.textContent = sample ? '先看範例' : '你的工作';
+        note.textContent = sample ? '這份月報是示意，按「換成我的」就會清空。' : '單子會跟著你寫的變。';
+      };
+
+      const toText = () => {
+        const parts = [`換人試做單｜${lines(areas[0]).join(' ') || '（還沒寫工作名稱）'}`];
+        root.querySelectorAll('[data-handover-sheet] > section').forEach((block) => {
+          const items = [...block.querySelectorAll('li')].map((item) => `- ${item.textContent}`);
+          const tail = [...block.querySelectorAll(':scope > p')].map((line) => line.textContent ?? '');
+          parts.push([block.querySelector('h3')?.textContent ?? '', ...items, ...tail].join('\n'));
+        });
+        return parts.join('\n\n');
+      };
+
+      areas.forEach((area) => area.addEventListener('input', () => {
+        before = null;
+        clear.textContent = '全部清空';
+        draw();
+      }));
+      clear.addEventListener('click', () => {
+        if (before) {
+          const saved = before;
+          areas.forEach((area, index) => { area.value = saved[index]; });
+          before = null;
+          clear.textContent = '換成我的';
+          status.textContent = '剛剛的內容放回來了。';
+        } else {
+          before = areas.map((area) => area.value);
+          areas.forEach((area) => { area.value = ''; });
+          clear.textContent = '放回剛剛的內容';
+          status.textContent = '清空了，從第一格開始寫。';
+          areas[0].focus();
+        }
+        draw();
+      });
+      get('[data-handover-print]').addEventListener('click', () => window.print());
+      get('[data-handover-copy]').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(toText());
+          status.textContent = '複製好了，可以貼到訊息或文件裡。';
+        } catch {
+          status.textContent = '這個瀏覽器不給複製，請改用「印這張單子」。';
+        }
+      });
+      draw();
+    };
+    document.addEventListener('astro:page-load', setup);
+    setup();
+  </script>
+</BaseLayout>
