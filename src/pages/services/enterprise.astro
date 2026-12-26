@@ -1,15 +1,18 @@
 ---
+/** 企業內訓。誰會來：替公司或部門找講師的人；他要決定哪一種課適合、這個人教過像我們這樣的團隊嗎、要不要來談。版位在 services.css。
+    這一頁收了原本的「合作方式」「講座與共創」兩頁（2026-12-22）。首頁連到這頁的 #taught-title。 */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { ArrowRight } from '@lucide/astro';
-import Facts from '../../components/common/Facts.astro';
+import BigLine from '../../components/BigLine.astro';
+import Phrase from '../../components/Phrase.astro';
 import { getServiceApplicationHref } from '../../config/serviceApplication';
-import { companySessions, personEntity, publicSessions, teachingTopics } from '../../config/authority';
+import { companySessions, personEntity, proofPoints, publicSessions, teachingTopics } from '../../config/authority';
 import { siteConfig } from '../../config/siteConfig';
-import '../../styles/page.css';
+import '../../styles/services.css';
 
-// 這一頁收了原本的「合作方式」「講座與共創」兩頁（2026-12-22）。
 const applyHref = getServiceApplicationHref('enterprise', 'enterprise_page');
 const contentHref = getServiceApplicationHref('partnerships', 'enterprise_page');
+const [people, sessions, rating, followers] = proofPoints;
 
 const plans = [
   { name: '講座', length: '1–2 小時', rows: [['適合', '想讓主管或同仁知道，手上的工作有哪些可以交給 AI'], ['課中', '現場示範，邊做邊回答問題'], ['人數', '不限'], ['課後', '簡報和後續學習建議']] },
@@ -67,27 +70,31 @@ const breadcrumbJsonLd = {
   <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(serviceJsonLd)} />
   <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbJsonLd)} />
 
-  <article class="page">
-    <header class="page-hero">
-      <div>
-        <h1><span>企業 AI 內訓，</span><span>拿你們的工作來練</span></h1>
-        <p class="page-hero__who"><span>內訓、工作坊和講座，</span><span>都由我親自設計、親自上課。</span></p>
-        <p>同樣是學 AI，業務和工程師要學的東西就差很多。開課前，我會先了解學員平常在做什麼，再拿他們的工作設計課程。</p>
-        <div class="page-hero__go">
-          <a class="btn btn-primary" href={applyHref} data-analytics-placement="enterprise_hero">填寫合作邀約 <ArrowRight size={18} aria-hidden="true" /></a>
-          <a class="more" href={`mailto:${siteConfig.contactEmail}`}>直接寄信給我</a>
-        </div>
+  <article class="sheets poster">
+    <header class="sheet svc-hero">
+      <div class="svc-hero__text">
+        <p class="svc-hero__who"><Phrase text="內訓、工作坊和講座，／都由我親自設計、／親自上課。" /></p>
+        <h1 class="big"><span>企業 AI 內訓，</span><span>拿你們的</span><span><em>工作來練</em></span></h1>
+        <p class="sheet__sub">同樣是學 AI，業務和工程師要學的東西就差很多。開課前，我會先了解學員平常在做什麼，再拿他們的工作設計課程。</p>
+        <a class="buy buy--big" href={applyHref} data-analytics-placement="enterprise_hero">填寫合作邀約 <ArrowRight size={28} aria-hidden="true" /></a>
+        <a class="svc-hero__mail" href={`mailto:${siteConfig.contactEmail}`}>直接寄信給我</a>
       </div>
-      <img src="/images/photos/class-september.webp" width="1280" height="853" fetchpriority="high" alt="Cab 拿著麥克風站在台上，對著台下講課" />
-      <Facts />
+      <figure class="svc-hero__photo"><img src="/images/photos/class-september.webp" width="1280" height="853" fetchpriority="high" style="object-position: 62% 50%" alt="Cab 拿著麥克風站在台上，對著台下講課" /></figure>
     </header>
+    <p class="bar poster-facts">
+      <span><b>{people.value}</b> {people.unit}{people.label}</span>
+      <span><b>{sessions.value}</b> {sessions.unit}{sessions.label}</span>
+      <span>{rating.label} <b>{rating.value}</b> {rating.unit}</span>
+      <span>Threads <b>{followers.value}</b> {followers.unit}追蹤</span>
+      <small>截至 {people.asOf}</small>
+    </p>
 
-    <section aria-labelledby="plans-title">
-      <div class="page-head">
-        <h2 id="plans-title"><span>哪種課程</span><span>適合你們？</span></h2>
-        <p>依人數、時數、地點和客製程度報價。先聊需求，不收費。</p>
+    <section class="sheet" aria-labelledby="plans-title">
+      <div class="svc-top">
+        <BigLine id="plans-title" text="哪種課程／【適合你們】？" />
+        <img src="/images/home/sun-d1.webp" alt="講師站在前面，四個上班族打開筆電動手做" width="760" height="760" loading="lazy" decoding="async" />
       </div>
-      <ul class="plans">
+      <ul class="svc-plans">
         {plans.map((plan) => (
           <li>
             <h3>{plan.name}</h3>
@@ -96,59 +103,68 @@ const breadcrumbJsonLd = {
           </li>
         ))}
       </ul>
+      <p class="bar svc-bar--pop"><Phrase text="依人數、時數、地點和客製程度報價。／先聊需求，不收費。" /></p>
     </section>
 
-    <section aria-labelledby="topics-title">
-      <div class="page-head">
-        <h2 id="topics-title">這些主題我都教過</h2>
-        <p>同一個主題，會照學員的程度和工作內容設計練習。</p>
+    <section class="sheet sheet--ink" aria-labelledby="taught-title">
+      <div class="sheet__head">
+        <BigLine id="taught-title" text="今年／【教過的團隊】" />
+        <p class="sheet__sub">客戶名稱不公開，只寫產業和職務。</p>
       </div>
-      <ul class="rows">
-        {teachingTopics.map((topic) => <li><strong>{topic.title}</strong><p>{topic.note}</p><span>{topic.fit}</span></li>)}
+      <ul class="svc-taught">
+        {companySessions.map((session) => <li><strong><Phrase text={session.audience} /></strong><p>{session.detail}</p><span>{session.format}</span></li>)}
       </ul>
-    </section>
-
-    <section aria-labelledby="taught-title">
-      <div class="page-head">
-        <h2 id="taught-title">今年教過的團隊</h2>
-        <p>客戶名稱不公開，只寫產業和職務。</p>
-      </div>
-      <ul class="rows">
-        {companySessions.map((session) => <li><strong>{session.audience}</strong><p>{session.detail}</p><span>{session.format}</span></li>)}
-      </ul>
-      <details class="rows-more">
+      <details class="svc-public">
         <summary>再看 {publicSessions.length} 項公開課和講座</summary>
-        <ul class="rows">
-          {publicSessions.map((session) => <li><strong>{session.title}</strong><p>{session.detail}</p><span>{session.time}・{session.format}</span></li>)}
+        <ul class="svc-taught">
+          {publicSessions.map((session) => <li><strong><Phrase text={session.title} /></strong><p>{session.detail}</p><span>{session.time}・{session.format}</span></li>)}
         </ul>
       </details>
     </section>
 
-    <div class="pair">
-      <section aria-labelledby="steps-title">
-        <h2 id="steps-title">從聊需求到上課</h2>
-        <ol class="list">{steps.map(([title, text]) => <li><strong>{title}</strong><p>{text}</p></li>)}</ol>
-      </section>
-      <section aria-labelledby="tell-title">
-        <h2 id="tell-title">邀課時，先告訴我這些</h2>
-        <ul class="list">{tellMe.map(([title, text]) => <li><strong>{title}</strong><p>{text}</p></li>)}</ul>
-      </section>
-    </div>
-
-    <section class="faq" aria-labelledby="faq-title">
-      <div class="page-head"><h2 id="faq-title">邀課前常被問的</h2></div>
-      {faq.map(([question, answer]) => <details><summary>{question}</summary><p>{answer}</p></details>)}
+    <section class="sheet sheet--pop" aria-labelledby="topics-title">
+      <div class="sheet__head">
+        <BigLine id="topics-title" text="這些主題／【我都教過】" />
+        <p class="sheet__sub">同一個主題，會照學員的程度和工作內容設計練習。</p>
+      </div>
+      <ul class="svc-topics">
+        {teachingTopics.map((topic) => <li><span>{topic.fit}</span><div><h3>{topic.title}</h3><p>{topic.note}</p></div></li>)}
+      </ul>
     </section>
 
-    <section class="page-text" aria-labelledby="content-title">
-      <h2 id="content-title">也可以找我一起做內容</h2>
-      <p style="margin-top: .8rem">訪談、撰稿、共同創作、技術審稿都接，需要有人實際體驗 AI 產品、設計示範也可以找我。<a href={contentHref}>跟我說你想做的內容</a>，附上用途、時程和預算就能開始談。</p>
+    <section class="sheet sheet--mist" aria-labelledby="steps-title">
+      <div class="sheet__head"><BigLine id="steps-title" text="從聊需求／【到上課】" /></div>
+      <ol class="svc-steps">{steps.map(([title, text], index) => <li><b>{index + 1}</b><h3><Phrase text={title} /></h3><p>{text}</p></li>)}</ol>
     </section>
 
-    <section class="page-last" aria-labelledby="last-title">
-      <h2 id="last-title"><span>你們最想改善</span><span>哪件工作？</span></h2>
-      <p>填完我會親自看、親自回覆。請不要附密碼、Token 或機密原文。</p>
-      <a class="btn btn-primary" href={applyHref} data-analytics-placement="enterprise_final">填寫合作邀約 <ArrowRight size={17} aria-hidden="true" /></a>
+    <section class="sheet" aria-labelledby="tell-title">
+      <div class="sheet__head"><BigLine id="tell-title" text="邀課時，／先告訴我【這些】" /></div>
+      <div class="svc-fit svc-tell">
+        <img src="/images/home/sun-h2.webp" alt="三個學員坐在一起，一個打呵欠、一個跟不上、一個已經做完" width="760" height="760" loading="lazy" decoding="async" />
+        <ul>{tellMe.map(([title, text]) => <li><strong><Phrase text={title} /></strong><p>{text}</p></li>)}</ul>
+      </div>
+    </section>
+
+    <section class="sheet sheet--mist svc-side ask" aria-labelledby="faq-title">
+      <BigLine id="faq-title" text="邀課前／【常被問的】" />
+      <div>{faq.map(([question, answer]) => <details><summary>{question}</summary><p>{answer}</p></details>)}</div>
+    </section>
+
+    <section class="sheet sheet--pop svc-side" aria-labelledby="content-title">
+      <BigLine id="content-title" text="也可以找我／一起【做內容】" />
+      <div>
+        <p class="svc-content">訪談、撰稿、共同創作、技術審稿都接，需要有人實際體驗 AI 產品、設計示範也可以找我。</p>
+        <p><a href={contentHref}>跟我說你想做的內容</a>，附上用途、時程和預算就能開始談。</p>
+      </div>
+    </section>
+
+    <section class="sheet sheet--ink poster-last" aria-labelledby="last-title">
+      <div class="poster-last__text">
+        <BigLine id="last-title" text="你們最想改善／【哪件工作】？" />
+        <p class="sheet__sub">填完我會親自看、親自回覆。請不要附密碼、Token 或機密原文。</p>
+        <a class="buy buy--big" href={applyHref} data-analytics-placement="enterprise_final">填寫合作邀約 <ArrowRight size={28} aria-hidden="true" /></a>
+      </div>
+      <figure class="svc-last__photo"><img src="/images/photos/cablate-speaking-workshop-0627-refined-v1.webp" style="object-position: 62% 30%" alt="Cab 在工作坊現場拿著麥克風講解" width="1122" height="1402" loading="lazy" decoding="async" /></figure>
     </section>
   </article>
 </BaseLayout>
