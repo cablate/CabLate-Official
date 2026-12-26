@@ -1,176 +1,207 @@
 ---
-title: "寫了 Skill 卻沒觸發？先看 CLAUDE.md、Skill 與 MCP 怎麼分工"
+title: "寫了 Skill 卻沒觸發？Claude Code 的 Skill 描述怎麼寫、怎麼測"
 seoTitle: "CLAUDE.md、Skill、MCP 差在哪？Skill 沒觸發先看三者分工"
-description: "規則放在 CLAUDE.md、Skill 還是 MCP？從各自用途、Skill description 到實際觸發測試，整理可以直接使用的判斷方式。"
+description: "Claude 決定要不要用一支 Skill，先看到的只有名稱和描述。先查它有沒有在清單裡、設定有沒有寫壞，再用平常下指令的方式改描述，開新對話測三種情境。附描述範例和整理現有 Skill 的指令。"
 publishDate: 2026-10-19T14:00:00+08:00
-category: "AI工具實戰"
-tags: ["Claude Code", "AgentSkill", "CLAUDE.md", "MCP", "Context Engineering"]
-readingTime: 6
+updatedDate: 2026-12-27
+category: AI工具實戰
+tags: [Claude Code, AgentSkill, CLAUDE.md, MCP, Context Engineering]
+readingTime: 8
 draft: false
-excerpt: "規則越寫越長，拆成 Skill 後又不確定何時會載入？這篇整理三種機制的分工，並用具體例子檢查 Skill 觸發。"
-problemTag: "規則全塞 CLAUDE.md 一直燒額度"
-ogHighlight:
-  label: "常駐 Context 消耗"
-  before: "規則與任務混在一起"
-  after: "依用途安排與測試"
+excerpt: "Skill 寫好了，Claude 卻連讀都沒讀？先確認它看不看得到，再改描述，最後開新對話用三種說法測。裝太多老是叫錯怎麼辦、哪些事根本不用做成 Skill，也一起講清楚。"
+problemTag: "寫好的 Skill 叫不出來"
 ---
+Claude Code 在決定要不要使用一個 Skill 的時候，先看到的是這個 Skill 的名稱和描述（description），等到它決定要使用，才會去讀取裡面的完整內容。
 
-AI 每犯一次錯，你就在 `CLAUDE.md` 補一條規定；幾個月後連調個按鈕間距，都得帶著寫作與資料庫規定進場。[官方文件](https://code.claude.com/docs/en/memory)建議 `CLAUDE.md` 控制在 200 行內，越長越難照做，多步驟流程應移到 Skill（也稱 AgentSkill）。
+所以當你發現自己辛辛苦苦寫了一大包 Skill，AI 卻連讀都沒讀的時候，先不要急著修改裡面的工作流程和規則，你應該先確認 AI 看不看得到這個 Skill，再來看看你的描述到底寫了什麼。
 
-於是你把規定拆進五個 `SKILL.md` 資料夾，結果開新對話怎麼問，Claude 都當作沒看到。
+## 先確認 Claude Code 看得到你的 Skill
 
-## 為甚麼寫進 SKILL.md，它卻當作沒看到？
+一個 Skill 就是一個資料夾，裡面有一份叫做 `SKILL.md` 的文件，你要先確認這包東西放在對的地方。
 
-**Claude 決定要不要自動打開一支 Skill 時，先看到的只有名稱和描述（`description`），完整正文要等呼叫時才會載入。**
-
-Skill 的實現就是 Prompt，在終端機呼叫時雖只顯示一行 `/{skill-name}`，其實是把整份 `SKILL.md` 加進對話。為免預先塞滿空間，系統按圖中 L1、L2、L3 三階段載入，L1 描述常駐供比對、L2 正文呼叫時載入、L3 參考檔（`references/`）用到才讀。
-
-<figure class="article-diagram">
-  <div class="article-diagram__scroll">
-    <svg viewBox="0 0 760 320" role="img" aria-labelledby="contextGateTitle">
-      <title id="contextGateTitle">全塞 CLAUDE.md 與 Skill 三道閘門漸進載入的 Context 佔用比例對比</title>
-      <rect x="0" y="0" width="760" height="320" rx="8" fill="#fffdf8" stroke="#d7d1c6" stroke-width="1"/>
-      <text x="24" y="30" font-size="14" font-weight="700" fill="#253047">情境：只調整按鈕間距時，哪些指引需要載入？</text>
-      <text x="24" y="60" font-size="12.5" font-weight="700" fill="#b4352f">❌ 做法 A：所有 SOP 放進 CLAUDE.md</text>
-      <rect x="24" y="72" width="712" height="58" rx="6" fill="#f8f5ed" stroke="#d7d1c6" stroke-width="1"/>
-      <rect x="24" y="72" width="96" height="58" rx="6" fill="#eef7f1" stroke="#26734f" stroke-width="1.5"/>
-      <text x="72" y="98" text-anchor="middle" font-size="12" font-weight="700" fill="#26734f">專案底線</text>
-      <text x="72" y="116" text-anchor="middle" font-size="11.5" fill="#26734f" style="font-family:var(--font-mono)">共通規則</text>
-      <rect x="120" y="72" width="440" height="58" rx="0" fill="#fff1ef" stroke="#b4352f" stroke-width="1.5"/>
-      <text x="340" y="98" text-anchor="middle" font-size="13" font-weight="700" fill="#b4352f">可能包含這次任務用不到的規定</text>
-      <text x="340" y="116" text-anchor="middle" font-size="11.5" fill="#b4352f" style="font-family:var(--font-mono)">例如寫作、資料庫或金流流程</text>
-      <text x="648" y="106" text-anchor="middle" font-size="12" fill="#5f687a">剩餘對話空間</text>
-      <line x1="24" y1="154" x2="736" y2="154" stroke="#d7d1c6" stroke-width="1" stroke-dasharray="4 4"/>
-      <text x="24" y="180" font-size="12.5" font-weight="700" fill="#26734f">✅ 做法 B：共通規則留在 CLAUDE.md，任務流程放 Skill</text>
-      <rect x="24" y="192" width="296" height="58" rx="6" fill="#f8f5ed" stroke="#d7d1c6" stroke-width="1"/>
-      <rect x="24" y="192" width="72" height="58" rx="6" fill="#eef7f1" stroke="#26734f" stroke-width="1.5"/>
-      <text x="60" y="218" text-anchor="middle" font-size="12" font-weight="700" fill="#26734f">底線</text>
-      <text x="60" y="236" text-anchor="middle" font-size="11.5" fill="#26734f" style="font-family:var(--font-mono)">共通</text>
-      <rect x="96" y="192" width="64" height="58" rx="0" fill="#f1edff" stroke="#6248c8" stroke-width="1.5"/>
-      <text x="128" y="218" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6248c8">L1 索引</text>
-      <text x="128" y="236" text-anchor="middle" font-size="11.5" fill="#6248c8" style="font-family:var(--font-mono)">描述</text>
-      <text x="240" y="226" text-anchor="middle" font-size="12" font-weight="700" fill="#26734f">依任務判斷</text>
-      <path d="M320 221 H410" stroke="#6248c8" stroke-width="2" stroke-dasharray="4 3" fill="none"/>
-      <polygon points="410,216 418,221 410,226" fill="#6248c8"/>
-      <text x="369" y="210" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6248c8">適用時載入</text>
-      <rect x="418" y="192" width="146" height="58" rx="6" fill="#f1edff" stroke="#b8afc9" stroke-width="1.5"/>
-      <text x="491" y="216" text-anchor="middle" font-size="12.5" font-weight="700" fill="#6248c8">L2：SKILL.md 正文</text>
-      <text x="491" y="236" text-anchor="middle" font-size="11.5" fill="#5f687a" style="font-family:var(--font-mono)">任務流程</text>
-      <path d="M564 221 H598" stroke="#26734f" stroke-width="2" stroke-dasharray="4 3" fill="none"/>
-      <polygon points="598,216 606,221 598,226" fill="#26734f"/>
-      <rect x="606" y="192" width="130" height="58" rx="6" fill="#eef7f1" stroke="#aed7be" stroke-width="1.5"/>
-      <text x="671" y="216" text-anchor="middle" font-size="12.5" font-weight="700" fill="#26734f">L3：references/</text>
-      <text x="671" y="236" text-anchor="middle" font-size="11.5" fill="#5f687a">畫圖才讀色票</text>
-      <text x="24" y="284" font-size="12" fill="#5f687a">⚠️ 為甚麼你的 Skill 不觸發？先檢查 Skill 是否可見、描述是否符合任務，再用實際例子測試。</text>
-    </svg>
-  </div>
-  <figcaption>示意共通指引、Skill 描述與任務內容的安排；圖中長度不代表實際 token 比例。</figcaption>
-</figure>
-
-## 改描述之前，先查這三件事
-
-遇到 Skill 不觸發，先排除三個設定問題：
-
-1. **在不在清單裡**：打 `/skills` 或問 Claude 有哪些可用。沒出現的話，可能是對話開始後才新增（跑 `/reload-skills`）、從上層目錄啟動尚未讀到子資料夾 `.claude/skills/`，或名稱含非法字元。
-2. **開頭設定寫壞或鎖成手動**：`SKILL.md` 開頭 `---` 間的設定（YAML）若格式寫錯，打 `/名稱` 還叫得動，但 Claude 讀不到描述會略過（加 `--debug` 可查錯）；設了 `disable-model-invocation: true` 則只能手動打 `/名稱`。
-3. **描述被拿掉**：依[官方文件](https://code.claude.com/docs/en/skills)，描述清單預算為模型 context 的 1%（單支上限 1,536 字元），裝太多時系統會依呼叫頻率從最少用的開始拿掉描述；可用 `/context` 或 `/doctor` 檢查。
-
-## 描述寫開口會講的話，開新對話用三句話測
-
-設定正常卻沒觸發，就把描述（`description`）改成三項：一句話說產出甚麼、平常開口的原話、不處理的情況。
-
-```yaml
-# ❌ 功能介紹寫法（沒有指出任務情境）
----
-name: article-helper
-description: 用於處理部落格文章撰寫、排版優化與品質檢查相關的任務。
----
-
-# ✅ 情境寫法（一句話產出 ＋ 開口原話 ＋ 不處理邊界）
----
-name: cablate-article-writer
-description: |
-  撰寫或改寫 cablate.com 技術文章，套用疑問鏈節奏、SVG 圖解色票與去 AI 味檢查。
-  觸發情境：「幫我寫一篇新文章」「把這份筆記改成官網文章」「幫這段加一張 SVG 圖解」。
-  不處理：Threads 短貼文、純課程操作手冊（交給 social-post 處理）。
----
-```
-
-改完**開新對話用三句話測**（前兩句叫得動、第三句不動才算完）：直接講一句描述裡的原話、換句白話講同一件事、講一個相近但不該觸發的任務。若是組織導入，建議設 hook 記錄所有 Skill 調用狀況，用大量情況調描述（含誤觸發），沒有更好的做法。
-
-## 哪些規則才該放進 Skill？
-
-順著三個問題分流：
-- **Q1 下次還會遇到嗎？** 先問「這個知識，我希望 AI 永遠記得嗎？」，單次任務留當下對話。
-- **Q2 缺連線還是缺做法？** 缺資料庫等外部連線開 MCP Server，缺步驟往下走。
-- **Q3 每輪必守還是特定任務？** 每輪底線放 `CLAUDE.md`，特定任務做法放 Skill。
-
-| 機制 | 用途 | 何時使用 | 適合放甚麼 |
-|---|---|---|---|
-| **`CLAUDE.md`** | **適用範圍的共通指引** | 依檔案位置與設定載入 | 專案目錄結構、常用測試指令、不可違反的安全紅線 |
-| **`AgentSkill`** | **特定任務的做法** | 適用或明確呼叫時載入 | 特定任務的 SOP、檢查清單與 `references/` 範例 |
-| **`MCP Server`** | **外部工具與資料的連接方式** | 依工具與設定提供或搜尋 | 真正需要連線的外部服務（如查資料庫、讀行事曆）|
-
-<figure class="article-diagram">
-  <div class="article-diagram__scroll">
-    <svg viewBox="0 0 760 320" role="img" aria-labelledby="decisionTreeTitle">
-      <title id="decisionTreeTitle">十秒判斷一條需求該放對話、MCP、CLAUDE.md 還是 AgentSkill 的決策樹</title>
-      <rect x="0" y="0" width="760" height="320" rx="8" fill="#fffdf8" stroke="#d7d1c6" stroke-width="1"/>
-      <rect x="20" y="24" width="210" height="50" rx="8" fill="#f1edff" stroke="#6248c8" stroke-width="1.5"/>
-      <text x="125" y="54" text-anchor="middle" font-size="13.5" font-weight="700" fill="#6248c8">Q1：下次還會遇到嗎？</text>
-      <path d="M230 49 H330" stroke="#9b6017" stroke-width="2" fill="none"/>
-      <polygon points="330,44 338,49 330,54" fill="#9b6017"/>
-      <text x="280" y="40" text-anchor="middle" font-size="11.5" font-weight="700" fill="#9b6017">單次任務</text>
-      <rect x="338" y="24" width="398" height="50" rx="8" fill="#fff7e8" stroke="#e7c58f"/>
-      <text x="356" y="54" font-size="13.5" font-weight="700" fill="#9b6017">直接留在當下對話講（做完就丟，不塞設定檔）</text>
-      <path d="M125 74 V110" stroke="#6248c8" stroke-width="2" fill="none"/>
-      <polygon points="120,110 125,118 130,110" fill="#6248c8"/>
-      <text x="166" y="98" font-size="11.5" font-weight="700" fill="#6248c8">會重複遇到</text>
-      <rect x="20" y="118" width="210" height="50" rx="8" fill="#f1edff" stroke="#6248c8" stroke-width="1.5"/>
-      <text x="125" y="148" text-anchor="middle" font-size="13.5" font-weight="700" fill="#6248c8">Q2：缺連線還是缺做法？</text>
-      <path d="M230 143 H330" stroke="#5f687a" stroke-width="2" fill="none"/>
-      <polygon points="330,138 338,143 330,148" fill="#5f687a"/>
-      <text x="280" y="134" text-anchor="middle" font-size="11.5" font-weight="700" fill="#253047">缺外部連線</text>
-      <rect x="338" y="118" width="398" height="50" rx="8" fill="#f8f5ed" stroke="#d7d1c6"/>
-      <text x="356" y="148" font-size="13.5" font-weight="700" fill="#253047">開對應的 MCP Server 或本地 CLI 腳本（用完即關）</text>
-      <path d="M125 168 V204" stroke="#6248c8" stroke-width="2" fill="none"/>
-      <polygon points="120,204 125,212 130,204" fill="#6248c8"/>
-      <text x="166" y="192" font-size="11.5" font-weight="700" fill="#6248c8">缺做事步驟</text>
-      <rect x="20" y="212" width="210" height="72" rx="8" fill="#f1edff" stroke="#6248c8" stroke-width="1.5"/>
-      <text x="125" y="253" text-anchor="middle" font-size="13.5" font-weight="700" fill="#6248c8">Q3：每輪必守或特定任務？</text>
-      <path d="M230 230 H330" stroke="#26734f" stroke-width="2" fill="none"/>
-      <polygon points="330,225 338,230 330,235" fill="#26734f"/>
-      <text x="280" y="222" text-anchor="middle" font-size="11.5" font-weight="700" fill="#26734f">每輪必守</text>
-      <rect x="338" y="196" width="398" height="44" rx="8" fill="#eef7f1" stroke="#aed7be" stroke-width="1.5"/>
-      <text x="356" y="223" font-size="13" font-weight="700" fill="#26734f">放 CLAUDE.md（目錄結構、測試指令、安全紅線）</text>
-      <path d="M230 268 H330" stroke="#6248c8" stroke-width="2" fill="none"/>
-      <polygon points="330,263 338,268 330,273" fill="#6248c8"/>
-      <text x="280" y="260" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6248c8">特定任務</text>
-      <rect x="338" y="252" width="398" height="44" rx="8" fill="#f1edff" stroke="#6248c8" stroke-width="1.5"/>
-      <text x="356" y="279" font-size="13" font-weight="700" fill="#6248c8">封裝成 AgentSkill（寫作規範、PR 審查、固定月報）</text>
-    </svg>
-  </div>
-  <figcaption>十秒分流：單次任務留對話、外部連線靠 MCP、每輪紅線放 CLAUDE.md、特定任務 SOP 封裝成 Skill。</figcaption>
-</figure>
-
-只有部分常見功能已被模型內建，用了發現卡手或不如預期，就還需要寫 Skill。寫 `SKILL.md` 時必做事項直接寫在裡面並標清檔案索引；同時要「陳述原則，不要窮舉規則」，窮舉通常只能做好少數情境，任務一變或資訊不足就容易「變智障」，貼太緊案例也難複用。
-
-## 下次 Skill 不觸發，先做這四步
-
-1. 打 `/skills` 確認在不在清單。
-2. 查開頭設定有無寫壞或設了 `disable-model-invocation`。
-3. 把 `description` 改成開口原話與不處理邊界。
-4. 開新對話用三句話測。
-
-**Claude 只先看描述，寫得像說明書它就不會打開。**
-
-想盤點現有專案，貼下面指令就會先在對話列出分類與 `description` 改寫建議，確認後再動檔：
+只有這個專案會用到的 Skill：
 
 ```text
-請讀取專案裡的 CLAUDE.md 以及 .claude/skills/ 底下的所有 SKILL.md（先不要修改檔案），幫我分成三類列出：
-1. 每輪對話都必須遵守的全域底線（留在 CLAUDE.md，並壓縮成精簡指令）。
-2. 只有特定任務（如寫測試、寫文章、發 PR、DB 操作）才用到的 SOP，建議拆成哪幾個 AgentSkill？
-3. 檢查現有 SKILL.md 的 description：哪幾支寫得太籠統容易被略過？請直接改寫成「一句話產出＋觸發原話＋不處理邊界」版本。
+專案資料夾/.claude/skills/名稱/SKILL.md
 ```
 
-延伸參考：〈[逆向 Claude Agent SDK 的快取成本](/articles/reverse-engineer-claude-agent-sdk-hidden-token-cost/)〉、〈[想在 Claude Code 混用 Gemini 與 GLM，為甚麼一改設定檔就全亂套？](/articles/claude-code-multi-model-routing-and-subagent-relay/)〉、〈[Claude Code 實戰：我怎麼用 AI 寫完一整個網站](/articles/claude-code-workflow/)〉；團隊導入與盤點見 [AgentSkill 實戰課程與工程手冊](/courses/)、[AI 工作流健檢](/expertise/)。
+你自己的所有專案都會用到的 Skill：
+
+```text
+~/.claude/skills/名稱/SKILL.md
+```
+
+接下來我們依序排除三種可能的問題。
+
+## 1. Skill 根本沒有出現在清單裡
+
+直接在 Claude Code 的對話裡問它：
+
+```text
+你現在有哪些 Skill 可以用？
+```
+
+你也可以輸入 `/skills` 查看清單，如果找不到你剛做好的 Skill，先確認資料夾的位置和檔名，再輸入 `/reload-skills` 重新載入，看看它有沒有出現在清單裡。
+
+## 2. 可以手動使用，但沒辦法自動觸發
+
+在對話裡直接輸入 `/名稱`，看看能不能手動叫出你做好的 Skill，如果可以，接下來就去檢查 `SKILL.md` 最上面兩行 `---` 之間的設定。
+
+先看看裡面有沒有這一行：
+
+```yaml
+disable-model-invocation: true
+```
+
+有的話，就代表你把這支 Skill 設定成只能手動使用，如果你希望 Claude 自己判斷什麼時候該用它，就把這行移除。
+
+另外一種可能是你的設定格式寫壞了，導致 Claude 在手動叫用時還是能讀到文件內容，卻沒有正確取得描述，你可以在專案資料夾的終端機執行下面的指令，檢查是哪份設定出了問題。
+
+```bash
+claude plugin validate .claude/skills
+```
+
+把有問題的設定修好之後，再重新確認 Skill 是否能被正常辨識。
+
+## 3. 你裝了太多 Skill，描述已經放不下了
+
+所有 Skill 的描述會共用一塊空間，大小是模型 Context Window，也就是一次能讀取的內容容量的 1%，當這些描述已經放不下的時候，Claude Code 會從最少使用的 Skill 開始拿掉描述，只留下名稱，單支 Skill 的描述超過 1,536 個字元也會被截掉。
+
+你可以在 Claude Code 裡輸入 `/doctor`，看看描述占用了多少空間、哪些 Skill 占用得特別多，也可以用 `/skill-doctor` 找出哪些 Skill 值得停用，把平常根本用不到的東西清一清，再回來測試。
+
+## Skill 的描述，就用你平常跟 AI 下指令的方式寫
+
+我會建議你在寫 description 的時候，直接回想自己平常遇到這件事，打開 AI 之後會怎麼跟它開口。
+
+例如你做了一支專門撰寫官網文章的 Skill，你可能會請 AI 幫你寫出這樣的描述：
+
+```yaml
+description: 用於處理部落格文章撰寫、排版優化與品質檢查相關的任務。
+```
+
+這樣寫看起來沒什麼問題，但假設你同時有好幾支跟寫作有關的 Skill，寫社群貼文、寫官網文章、寫課程教材，每一支的描述都包含文章撰寫和品質檢查，AI 要怎麼知道你現在需要的是哪一支？
+
+我會建議你改成這樣：
+
+```yaml
+description: |
+  撰寫或改寫網站技術文章，套用固定的段落節奏和去 AI 味檢查。
+  觸發情境：「幫我寫一篇新文章」「把這份筆記改成官網文章」。
+  不處理：Threads 短貼文、課程操作手冊。
+```
+
+這裡面有三件事是我希望 AI 在還沒讀取 Skill 正文之前就知道的：
+
+- 這支 Skill 可以幫我做出什麼東西。
+- 我平常會用什麼樣的方式提出這個需求。
+- 有哪些看起來很像，但不應該交給這支 Skill 的事情。
+
+把最重要的用途放在描述的最前面，至於你對文章的要求、有哪些寫作規則、什麼樣的文章需要退回重寫，這些都可以留在 `SKILL.md` 的正文，等 AI 真的要做這件事的時候再去讀。
+
+## 改完描述，開新對話測試這三種情境
+
+不要只測試 AI 能不能照著你寫好的觸發情境使用 Skill，你還要知道自己換一種說法之後它能不能理解，以及它會不會在不該用的時候跑出來。
+
+我們就拿剛剛那支官網文章的 Skill 來測試，準備同一份技術筆記，每次都開一個新的對話，分別下這三種指令。
+
+**第一種：用描述裡有寫到的原話。**
+
+```text
+把這份筆記改成官網文章。
+```
+
+預期結果是 Claude 會讀取這支 Skill，如果連描述裡的原話都叫不到，就回頭確認設定和描述有沒有被正常載入。
+
+**第二種：換一種平常會講的白話。**
+
+```text
+幫我把這份技術筆記整理成一篇可以放到網站上給讀者看的長文。
+```
+
+預期結果是 Claude 一樣會讀取這支 Skill，如果只有第一種講法才叫得到，就回去看看描述裡有沒有把這支 Skill 的用途講清楚。
+
+**第三種：給它一個相近，但不該使用這支 Skill 的任務。**
+
+```text
+幫我把這份筆記改成一則 Threads 短貼文。
+```
+
+這次 Claude 就不應該讀取官網文章的 Skill，如果它還是跑去讀了，代表你需要再把不同 Skill 之間的適用範圍區分得更清楚。
+
+測試的時候不要特別告訴 AI 要使用哪支 Skill，等它回答之後再確認它這次有沒有讀取對應的 `SKILL.md`，不要光是看到 AI 寫出了一篇不錯的文章，就以為自己的 Skill 有成功觸發。
+
+## Skill 太多老是叫錯，就去處理描述之間的差異
+
+Skills 太多選不到對的，就是你的 Skill 描述已經有不少個分不出差異，可以試著做出更明確的差異，或是把很難分出差異的做整合。
+
+例如你做了三支 Skill，分別是文章撰寫、文章潤飾、文章品質檢查，但你平常請 AI 幫你寫文章的時候，本來就會希望它把這三件事情一起做完，那你就可以考慮把這三支 Skill 整合起來。
+
+另外，有些 Skill 你根本就不會在同一個對話裡使用到，例如你在開發程式的時候，為什麼要讓 AI 同時看到一大堆經營自媒體的 Skill 呢？分出對話啊，分出 AI Agent 啊，把不同任務會用到的東西分開管理。
+
+我覺得 Skill 很好用的原因，一方面是這種載入機制符合 Context Engineering 的最佳實踐，讓需要的內容在適當的時候出現在對話中，另一方面就是，他！好！管！理！
+
+## 這件事情真的需要做成 Skill 嗎？
+
+Skill 本來就是使用者發現自己無法讓 AI 做或做好某件事時，才需要增加的東西。
+
+這背後通常有三種情況：
+
+1. 模型有這些知識，但使用者不知道該怎麼下指令，才能讓 AI 運用這些知識。
+2. 模型知道怎麼做，但使用者講不出完整的工作流程與判斷標準。
+3. 模型的做法，根本就不是使用者要的。
+
+例如模型再怎麼擅長製作簡報，難道它會知道你的審美、取捨、規範，以及你認為怎樣才算是一份好簡報的品味？開發也是同樣的道理，模型能力的提升，不代表使用者表達需求的能力也會跟著提升，更不代表模型會通靈。
+
+所以我也會建議你做一件事，就是交叉驗證，在沒有這個 Skill 可以使用的情境下，開一個新的對話，用同樣的輸入和同樣的驗收標準，看看模型能不能同樣完成你想靠這支 Skill 做到的事情。
+
+如果沒有它，你也能很穩定地得到符合需求的結果，那這支 Skill 可能就沒有你想像中那麼必要。
+
+Skill 的實現就是 Prompt，你以前會蒐集一堆角色卡，會把一些 Idea 請 AI 幫你整理成角色卡，或是做完一個任務之後，請 AI 幫你反省復盤並記錄成一份文件，這些本身就是整理並封裝成一個 Skill 的過程。
+
+只要你今天是可以文字表達的，就可以包裝成 Skill，包括工具怎麼用、你的人生價值觀、某一本曾經讀過的書，甚至你可以去 GitHub 把一包程式碼拉下來，讓 AI 幫你統整成 Skill。
+
+如果你手上還沒有這些可以做成 Skill 的文件，可以先從整理自己的資料開始，參考我這篇〈[怎麼讓 AI 讀取自己的檔案？](/articles/ai-agent-starts-with-one-folder/)〉，讓 AI 讀到你手上的東西之後，再請它協助整理。
+
+那些 AI 稀哩糊塗、莫名其妙就幫你做好的事情，也都值得你回頭整理，它參考了什麼資料、怎麼執行、你修正過哪些地方，甚至是你曾經請 AI 上網研究別人怎麼做的結果，都可以整理成白紙黑字的文件。
+
+下次執行同類型的任務，就把這包東西交給 AI，你會大幅縮小每次使用 AI 的「抽獎範圍」，讓它在你設定的界線內發揮能力，而且有一個可以持續迭代的基礎。
+
+至於那些有標準答案、可以用程式判斷對錯的檢查，你大可不必一直增加 Skill 裡面的文字規則，直接交給程式去檢查就好，這部分可以參考〈[AI 一直重複做同一件事？第三次就把它做成工具](/articles/ai-build-tools-before-repeating/)〉。
+
+像措辭好壞這種難以用程式判斷的問題，就可以提供通過與退回的成對範例讓 AI 對照，同時把已經有其他機制保障的文字規則清掉，不然你用得越久，整包東西就會越來越肥。
+
+## CLAUDE.md、Skill、MCP 到底怎麼分？
+
+**CLAUDE.md：** 每次對話都必須遵守的規則放在這裡，官方建議控制在 200 行以內。
+
+**Skill：** 只有在執行特定任務的時候才需要讀取的知識、工作流程和判斷標準，就另外做成 Skill。
+
+**MCP：** 需要讓 AI 連到外部服務取得資料時，就透過 MCP 這套共同規格來串接。
+
+如果你已經累積了一大堆規則和 Skill，也不知道哪些東西應該放在哪裡，可以在 Claude Code 裡打開你的專案，把下面這段指令直接丟給 AI，先請它幫你盤點一遍。
+
+```text
+請讀取這個專案的 CLAUDE.md，以及 .claude/skills/
+底下所有的 SKILL.md，先不要修改任何檔案。
+
+幫我整理以下三類內容：
+
+1. 哪些是每次對話都必須遵守的規則？
+   建議留在 CLAUDE.md，並幫我壓縮成精簡的指令。
+
+2. 哪些是只有特定任務才會用到的做法？
+   建議可以拆成哪些 Skill，以及哪些現有的 Skill
+   用途太相近，可以考慮整合。
+
+3. 檢查所有現有 SKILL.md 的 description，
+   找出描述太籠統、容易被略過，或是彼此難以
+   區分的 Skill。
+
+   分別提供改寫後的 description，包含：
+   - 一句話說明它會做出什麼
+   - 我平常可能會用來提出需求的原話
+   - 哪些事情不應該交給它處理
+
+先把盤點結果和建議改寫的內容列給我看，
+等我確認之後再修改檔案。
+```

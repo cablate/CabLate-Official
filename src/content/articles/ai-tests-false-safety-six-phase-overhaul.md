@@ -1,261 +1,125 @@
 ---
 title: "AI 幫你寫的測試全綠，為甚麼上線還是壞掉？"
-description: "871 支測試全綠，找回碼彈窗卻擋住核心流程兩天。從字串測試、刪錯測試到沒在跑的瀏覽器測試，拆解怎樣驗出測試有沒有保護功能；文末附可交給 AI 的唯讀盤點指令。"
+description: "871 支測試全部通過，核心流程卻被一張彈窗擋了兩天。用這次的真實經過講三種沒用的測試，以及怎麼請 AI 故意把功能改壞，看測試抓不抓得到。附四步驗證指令和整個專案的盤點指令。"
 publishDate: 2026-10-18
-updatedDate: 2026-10-19
+updatedDate: 2026-12-27
 category: 技術觀點
 tags: [AI 工程實戰, 測試策略, CI/CD, TypeScript, Claude Code]
-readingTime: 7
+readingTime: 6
 draft: false
-excerpt: "我以為八百多支測試足以擋住明顯故障，結果一張找回碼彈窗，讓老師開課、學生加入的核心流程卡住兩天。清查後才發現，有些測試只找原始碼裡的字，有些能抓問題卻沒在自動跑。"
-problemTag: "871 支測試全綠，核心流程卻斷了兩天"
-ogHighlight:
-  label: "本機推送預檢"
-  before: "超過 10 分鐘"
-  after: "20 秒內"
+excerpt: "測試全綠，不代表功能沒壞。請 AI 故意把功能改壞再跑一次，沒有任何一支測試失敗，那些綠燈就沒有在保護你。附可以直接複製的驗證指令，不看程式碼的人也有確認的方法。"
+problemTag: "測試全綠，功能卻壞了"
 ---
+2026 年 10 月，我請 AI 幫我的即時互動教學系統加一個小功能，學生第一次輸入名字加入課堂時，會跳出一張四位數的「找回碼」小卡，讓學生存成圖片，結果功能寫好了，871 支測試全部通過，合併上線後才發現，這張新彈窗讓「老師開課＋學生加入」這個核心流程整整被擋了兩天。
 
-**871 支測試全綠，仍然漏掉了擋在畫面中央的彈窗。要相信 AI 寫的測試，先確認功能壞掉時，有哪支測試會因此失敗。**
+如果你也想知道 AI 幫你寫的測試到底有沒有用，我建議你直接請 AI 把功能故意改壞，再跑一次測試，看看有沒有哪支測試會因為這個功能壞掉而失敗，如果一支都沒有，那你看到的那些綠燈根本就沒有在保護這個功能。
 
-10 月中，我請 AI 在自己的即時互動教學系統加一個小功能：學生第一次輸入名字加入課堂時，彈出一張四位數「找回碼」小卡，讓他存成圖片。
+## 為什麼測試會全綠，卻沒有測到你要的東西？
 
-功能寫好，測試全綠。合併上線後才發現，「老師開課＋學生加入」的核心流程，已經被那張新彈窗擋住兩天。
+AI 很容易寫出測試自己的測試的假測試，這是我整次盤點下來覺得最麻煩的地方。
 
-那時專案帳面上有 871 支測試、三十多道檢查，每次推送要等十幾分鐘。檢查很多，也很慢，卻沒擋下這種打開畫面就看得到的故障。
+我的專案當時除了有 871 支測試，還有三十多道檢查，每次推送程式碼都要等十幾分鐘，本來只是覺得 CI（每次把程式推上去時自動執行的檢查）跑得實在太久，仔細盤點之後才發現，跑得久反而是最小的問題。
 
-我叫 AI 停下來，重新盤點測試和 CI。這次整理最後讓本機推送預檢縮到 20 秒內，但我在意的改變，是能問清楚每一盞綠燈究竟證明了哪些事。
+光是搜尋原始碼裡有沒有某串文字的測試，就找出了一百三十多支，例如其中一支測試叫做「守色彩對比度」，照理來說應該是要確認畫面上的文字跟背景有足夠的對比，結果這支測試從頭到尾都沒有算過顏色，它只是在檢查檔案裡有沒有 `--text-muted` 這串文字。
 
-## 有些測試從來沒碰過它宣稱保護的功能
+還有一種更麻煩，AI 會在測試檔案裡自己抄一份簡化過的產品邏輯，再去驗證這份抄出來的邏輯，就算產品裡真正執行的程式已經壞掉了，這支測試還是可以照樣通過。
 
-回頭看那支「守色彩對比度」的測試，它沒有算過顏色，只讀原始碼，檢查裡面有沒有 `--text-muted` 這個字串。
+這種測試甚至有可能通過變異測試，也就是故意把程式改壞、看測試能不能抓到錯誤，因為 AI 可以自己定義邏輯，再驗證自己定義的邏輯，你要確認的是它改壞的到底是產品功能，還是測試檔案裡那份自己寫出來的東西。
 
-類似的測試，大致長這樣：
+另外還有一種狀況是測試有寫，但是平常根本沒有在跑，像我的專案就有二十多支瀏覽器測試，因為以前跑得太慢，被移出了自動執行的名單。
 
-```js
-const source = fs.readFileSync('src/features/reset.ts', 'utf8');
-expect(source).toMatch(/reset_project_data_v2/);
-```
+## 請 AI 故意把功能改壞，照這四步做
 
-這能證明檔案裡還有那串字。按鈕按下去會不會送出請求、資料有沒有重設，這兩行完全沒查。
+我會挑一個自己很在意、絕對不能壞掉的功能，看看現有的測試能不能在這個功能出問題的時候抓到它。
 
-我們盤點出一百三十多支這類字串檢查，還有另一種問題：測試檔自己抄一份簡化的產品邏輯，再驗證那份抄本。產品後來改壞，測試裡的抄本沒變，照樣通過。
+## 第一步：先記下目前正常的版本
 
-| 測試怎樣驗證 | 通過能證明的範圍 | 仍可能漏掉的事 |
-|---|---|---|
-| 搜原始碼的函式名或字串 | 某段文字存在 | 函式沒被呼叫、按鈕沒反應 |
-| 在測試裡重抄一份邏輯 | 抄本符合自己的斷言 | 產品實作用了另一條路徑 |
-| 呼叫產品函式或操作真實畫面 | 指定輸入下得到指定結果 | 未涵蓋的分支、環境或互動 |
+在本機或可以安全還原的開發環境裡，請 AI 記下目前的程式版本與尚未儲存的改動，先跑一次相關測試，確認原本就是綠燈，如果現在已經有測試失敗，就先弄清楚原因再往下做。
 
-靜態檢查有自己的用途，例如禁止某種語法或鎖定依賴方向。問題出在把「某段文字存在」拿來當成「功能正常」的證據。
+## 第二步：故意改壞一個產品行為
 
-測試檔叫得再像整合測試，也得看它有沒有碰到要保護的行為。
+例如你有一個讓使用者儲存設定的功能，就叫 AI 暫時讓這個功能不再儲存資料，但保留原本的按鈕和操作方式，然後確認實際操作時設定真的存不進去，如果功能根本沒有被改壞，那這次驗證就沒有意義。
 
-<figure class="article-diagram">
-  <div class="article-diagram__scroll">
-    <svg viewBox="0 0 760 230" role="img" aria-labelledby="fakeTestTitle">
-      <title id="fakeTestTitle">同一個壞掉的產品，字串測試照亮綠燈放行，行為測試當場亮紅燈攔截</title>
-      <rect x="0" y="0" width="760" height="230" rx="8" fill="#fffdf8" stroke="#d7d1c6" stroke-width="1"/>
-      <rect x="20" y="68" width="188" height="94" rx="8" fill="#fff1ef" stroke="#b4352f" stroke-width="1.5"/>
-      <text x="114" y="98" text-anchor="middle" font-size="14" font-weight="700" fill="#b4352f">產品功能壞掉</text>
-      <text x="114" y="122" text-anchor="middle" font-size="12" fill="#253047" style="font-family:var(--font-mono)">if (true) return;</text>
-      <text x="114" y="144" text-anchor="middle" font-size="12" fill="#5f687a">重設按鈕按了沒反應</text>
-      <path d="M208 95 H258" stroke="#b4352f" stroke-width="2" fill="none"/>
-      <polygon points="258,90 266,95 258,100" fill="#b4352f"/>
-      <path d="M208 140 H258" stroke="#26734f" stroke-width="2" fill="none"/>
-      <polygon points="258,135 266,140 258,145" fill="#26734f"/>
-      <rect x="266" y="28" width="248" height="78" rx="8" fill="#f8f5ed" stroke="#d7d1c6"/>
-      <text x="282" y="56" font-size="13.5" font-weight="700" fill="#253047">AI 偷懶寫的「字串測試」</text>
-      <text x="282" y="80" font-size="12" fill="#5f687a" style="font-family:var(--font-mono)">readFileSync() 找函式名</text>
-      <path d="M514 67 H552" stroke="#b4352f" stroke-width="2" fill="none"/>
-      <polygon points="552,62 560,67 552,72" fill="#b4352f"/>
-      <rect x="560" y="28" width="180" height="78" rx="8" fill="#fff1ef" stroke="#b4352f" stroke-width="1.5"/>
-      <text x="650" y="56" text-anchor="middle" font-size="13.5" font-weight="700" fill="#b4352f">🟢 照亮綠燈（假安心）</text>
-      <text x="650" y="80" text-anchor="middle" font-size="12" fill="#5f687a">字還在，壞程式碼放行上線</text>
-      <rect x="266" y="124" width="248" height="78" rx="8" fill="#f8f5ed" stroke="#d7d1c6"/>
-      <text x="282" y="152" font-size="13.5" font-weight="700" fill="#253047">真實「行為測試」</text>
-      <text x="282" y="176" font-size="12" fill="#5f687a" style="font-family:var(--font-mono)">點擊按鈕 → 檢查 API 請求</text>
-      <path d="M514 163 H552" stroke="#26734f" stroke-width="2" fill="none"/>
-      <polygon points="552,158 560,163 552,168" fill="#26734f"/>
-      <rect x="560" y="124" width="180" height="78" rx="8" fill="#eef7f1" stroke="#26734f" stroke-width="1.5"/>
-      <text x="650" y="152" text-anchor="middle" font-size="13.5" font-weight="700" fill="#26734f">🔴 亮紅燈當場攔截</text>
-      <text x="650" y="176" text-anchor="middle" font-size="12" fill="#26734f">請求沒送出，擋下故障</text>
-    </svg>
-  </div>
-  <figcaption>讀原始碼比對字串的測試只管「檔案裡有沒有那個字」，功能壞了照樣綠燈；這個行為測試可抓到圖中請求未送出的故障。</figcaption>
-</figure>
+## 第三步：確認有沒有測試抓到這個錯誤
 
-## AI 說另一支已經測過，先別急著刪
+重新執行原有的測試，請 AI 告訴你哪些測試失敗、為什麼失敗，你要看到的是測試發現設定沒有被儲存，而不是因為程式被改到無法啟動才出現紅燈，如果沒有測試抓到這個行為，就把它記下來，之後再補上對應的測試。
 
-清理時，AI 告訴我：「A 測試跟 B 測試重複了，B 已經完整覆蓋，所以我把 A 刪掉，測試全綠！」
+## 第四步：還原功能，再跑一次測試
 
-我不放心，手動把產品裡「儲存投影片樣式」的邏輯故意改壞，再跑一次。
+請 AI 把剛才故意造成的改動還原，重新執行同樣的測試，確認功能恢復正常、測試也重新變成綠燈，如果沒有恢復，就先檢查是不是還有改動沒有還原。
 
-結果其他測試全綠，只有它剛才想刪掉的 A 會失敗。
-
-原來 B 在畫面掛載後，還沒等事件綁定完成就點了按鈕，也沒有有效查到樣式是否被儲存。AI 口中的「已覆蓋」，沒有經過這個故障的考驗。
-
-因此，想拿 B 接替 A，至少得先做這一輪破壞驗證：
-
-1. 在可還原的本機測試環境，列出 A 原本保護的行為與斷言。
-2. 暫時改壞對應的產品邏輯，保留測試，確認這個故障確實被觸發。
-3. 跑接手的 B，確認它因預期的行為錯誤而失敗，不能只看見任意紅燈就算數。
-4. 還原產品程式，再跑相關測試確認通過，核對 A 其他保護是否也有人接手。
-
-這屬於 mutation testing 的思路：暫時把產品改壞，檢驗測試能不能抓到。
-
-**B 能抓到這一次故障，只證明它抓得到這一次。A 還有其他斷言，就得繼續核對，不能憑一個紅燈把整支刪掉。**
-
-後來我們也抽查剩下的測試，暫時改壞分數判斷、權限拒絕與快取過期等邏輯，抓出只驗成功路徑的缺口。
-
-<figure class="article-diagram">
-  <div class="article-diagram__scroll">
-    <svg viewBox="0 0 760 200" role="img" aria-labelledby="breakCheckTitle">
-      <title id="breakCheckTitle">破壞驗證（Break-Check）四步閘門：故意改壞產品碼，確認指定故障與其餘斷言都有保護</title>
-      <rect x="0" y="0" width="760" height="200" rx="8" fill="#fffdf8" stroke="#d7d1c6" stroke-width="1"/>
-      <rect x="18" y="64" width="144" height="72" rx="8" fill="#f8f5ed" stroke="#d7d1c6"/>
-      <text x="90" y="94" text-anchor="middle" font-size="13" font-weight="700" fill="#253047">① AI 想刪 A 測試</text>
-      <text x="90" y="116" text-anchor="middle" font-size="11.5" fill="#5f687a">宣稱「B 已覆蓋」</text>
-      <path d="M162 100 H186" stroke="#6248c8" stroke-width="2" fill="none"/>
-      <polygon points="186,95 194,100 186,105" fill="#6248c8"/>
-      <rect x="194" y="64" width="164" height="72" rx="8" fill="#f1edff" stroke="#6248c8" stroke-width="1.5"/>
-      <text x="276" y="94" text-anchor="middle" font-size="13" font-weight="700" fill="#6248c8">② 故意改壞產品碼</text>
-      <text x="276" y="116" text-anchor="middle" font-size="11.5" fill="#5f687a">把 A 守的功能註解掉</text>
-      <path d="M358 100 H382" stroke="#6248c8" stroke-width="2" fill="none"/>
-      <polygon points="382,95 390,100 382,105" fill="#6248c8"/>
-      <rect x="390" y="64" width="136" height="72" rx="8" fill="#fff7e8" stroke="#9b6017" stroke-width="1.5"/>
-      <text x="458" y="94" text-anchor="middle" font-size="13" font-weight="700" fill="#9b6017">③ 只跑 B 測試</text>
-      <text x="458" y="116" text-anchor="middle" font-size="11.5" fill="#9b6017">確認 B 因此故障失敗</text>
-      <path d="M526 82 H564" stroke="#26734f" stroke-width="2" fill="none"/>
-      <polygon points="564,77 572,82 564,87" fill="#26734f"/>
-      <path d="M526 118 H564" stroke="#b4352f" stroke-width="2" fill="none"/>
-      <polygon points="564,113 572,118 564,123" fill="#b4352f"/>
-      <rect x="572" y="24" width="170" height="68" rx="8" fill="#eef7f1" stroke="#26734f" stroke-width="1.5"/>
-      <text x="657" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#26734f">B 紅 → 查其他斷言</text>
-      <text x="657" y="72" text-anchor="middle" font-size="11.5" fill="#5f687a">還原後確認相關測試通過</text>
-      <rect x="572" y="108" width="170" height="68" rx="8" fill="#fff1ef" stroke="#b4352f" stroke-width="1.5"/>
-      <text x="657" y="134" text-anchor="middle" font-size="13" font-weight="700" fill="#b4352f">B 仍綠燈 → 不准刪</text>
-      <text x="657" y="156" text-anchor="middle" font-size="11.5" fill="#b4352f">未抓此故障，先補保護</text>
-    </svg>
-  </div>
-  <figcaption>不信 AI 的口頭「已覆蓋」：先故意改壞產品，親眼看到接手的測試亮紅燈，再核對其餘保護是否有人接手。</figcaption>
-</figure>
-
-## 把慢測試移回 PR 合併前，能由工具擋的錯別只留提醒文件
-
-另一批測試寫在專案裡，卻因為以前跑得慢，被移出自動執行名單。
-
-我們重查二十多支這類瀏覽器測試，把不需要真實排版的案例移到較輕的環境，剩下需要瀏覽器的測試重新接進 PR 檢查。第一輪就出現十個失敗，抓到了開頭那張找回碼彈窗。
-
-測試存在、能抓錯、會在適當時機執行，是三件需要分別確認的事。漏掉最後一件，前面做得再好也保護不到這次變更。
-
-這也讓「跑太慢」成了必須處理的問題。原本本機推送前跑全套打包與測試，PR 再重跑，最需要的真後端雙端互動測試，卻等合併後才執行。我們重新分配檢查的時間：
-
-| 階段 | 這次重整後的安排 | 目的 |
-|---|---|---|
-| 本機修改與推送前 | 與改動相關的測試、型別和 Lint | 及早回饋，不讓每次推送都重跑所有慢檢查 |
-| PR 合併前 | 必要建置、真後端與老師／學生雙端互動 | 核心流程故障要在合併前暴露 |
-| 合併與部署 | 確認合併結果和部署環境需要的檢查 | 不把另一版本或另一環境的通過當作本次證據 |
-
-當時本機推送預檢從十幾分鐘降到 20 秒內。這個數字只描述本機那一段，必要的整合測試仍在 PR 執行，沒有變成「20 秒驗完整個產品」。也不用把每支測試都塞進每一次執行。每支測試都應有明確的觸發條件，交代哪類修改會跑它、哪些故障必須在合併前抓到，以及長期沒跑時由誰處理。
-
-<figure class="article-diagram">
-  <div class="article-diagram__scroll">
-    <svg viewBox="0 0 760 280" role="img" aria-labelledby="pipelineTitle">
-      <title id="pipelineTitle">重整前後的檢查階段與故障攔截位置</title>
-      <rect x="0" y="0" width="760" height="280" rx="8" fill="#fffdf8" stroke="#d7d1c6" stroke-width="1"/>
-      <text x="24" y="30" font-size="14" font-weight="700" fill="#253047">檢查安排對照：先確認哪些保護在合併前執行</text>
-      <text x="24" y="60" font-size="12.5" font-weight="700" fill="#b4352f">重整前：重複跑慢檢查，雙端測試卻太晚執行</text>
-      <rect x="24" y="72" width="310" height="58" rx="6" fill="#fff1ef" stroke="#b4352f" stroke-width="1.5"/>
-      <text x="179" y="96" text-anchor="middle" font-size="13.5" font-weight="700" fill="#b4352f">本機：完整檢查</text>
-      <text x="179" y="116" text-anchor="middle" font-size="11.5" fill="#5f687a">全套測試、打包與 DB</text>
-      <rect x="340" y="72" width="236" height="58" rx="6" fill="#fff1ef" stroke="#b4352f" stroke-width="1.5"/>
-      <text x="458" y="96" text-anchor="middle" font-size="13.5" font-weight="700" fill="#b4352f">PR：重跑檢查</text>
-      <text x="458" y="116" text-anchor="middle" font-size="11.5" fill="#5f687a">重複打包與測試</text>
-      <rect x="582" y="72" width="154" height="58" rx="6" fill="#b4352f"/>
-      <text x="659" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#fffdf8">合併後才測雙端</text>
-      <text x="659" y="116" text-anchor="middle" font-size="11.5" fill="#fff1ef">故障太晚暴露</text>
-      <line x1="24" y1="152" x2="736" y2="152" stroke="#d7d1c6" stroke-width="1" stroke-dasharray="4 4"/>
-      <text x="24" y="178" font-size="12.5" font-weight="700" fill="#26734f">重整後：本機預檢縮到 20 秒內，整合驗證留在 PR</text>
-      <rect x="24" y="190" width="96" height="58" rx="6" fill="#eef7f1" stroke="#26734f" stroke-width="1.5"/>
-      <text x="72" y="214" text-anchor="middle" font-size="13" font-weight="700" fill="#26734f">本機預檢</text>
-      <text x="72" y="234" text-anchor="middle" font-size="11.5" fill="#5f687a">20 秒內</text>
-      <rect x="126" y="190" width="196" height="58" rx="6" fill="#eef7f1" stroke="#26734f" stroke-width="2"/>
-      <text x="224" y="214" text-anchor="middle" font-size="13.5" font-weight="700" fill="#26734f">PR 整合檢查</text>
-      <text x="224" y="234" text-anchor="middle" font-size="11.5" fill="#253047">必要建置與雙端測試</text>
-      <rect x="328" y="190" width="104" height="58" rx="6" fill="#f1edff" stroke="#6248c8" stroke-width="1.5"/>
-      <text x="380" y="214" text-anchor="middle" font-size="13" font-weight="700" fill="#6248c8">合併檢查</text>
-      <text x="380" y="234" text-anchor="middle" font-size="11.5" fill="#5f687a">核對版本與環境</text>
-      <text x="452" y="215" font-size="13" font-weight="700" fill="#26734f">圖中寬度不代表時間比例</text>
-      <text x="452" y="235" font-size="12" fill="#5f687a">不可把本機結果當全產品驗證</text>
-    </svg>
-  </div>
-  <figcaption>本機 20 秒內只描述本機預檢；必要整合測試仍在 PR 執行，長條寬度不代表實測耗時比例。</figcaption>
-</figure>
-
-這次盤點還有一個發現。我們原本寫了九份、近千行的原則文件，提醒 AI 別亂傳 ID、別寫讀原始碼的功能測試，結果仍會再犯。
-
-於是我們把能明確判斷的規則交給工具。不同種類的 ID 用 Branded Types 區分，讓型別檢查能抓出部分混用；禁止的測試寫法交給 ESLint；依賴方向由工具檢查。仍需執行才知道的業務結果，交給行為測試。
-
-這些工具各有適用範圍。型別檢查能擋住被型別表達出的錯誤，無法證明使用者能順利完成課堂流程；靜態規則能抓違規寫法，不能替瀏覽器看彈窗有沒有擋住畫面。把適合機械判斷的事交給工具，才有空把測試留給需要跑起來才能知道的事。
-
-<figure class="article-diagram">
-  <div class="article-diagram__scroll">
-    <svg viewBox="0 0 760 310" role="img" aria-labelledby="constraintTitle">
-      <title id="constraintTitle">五層約束階梯：以架構、型別、靜態規則、測試與文字指引分別處理</title>
-      <rect x="0" y="0" width="760" height="310" rx="8" fill="#fffdf8" stroke="#d7d1c6" stroke-width="1"/>
-      <text x="24" y="30" font-size="14" font-weight="700" fill="#253047">依錯誤類型選擇檢查方式，每一層都有適用範圍</text>
-      <path d="M38 272 V62" stroke="#6248c8" stroke-width="3" fill="none"/>
-      <polygon points="32,66 38,52 44,66" fill="#6248c8"/>
-      <rect x="62" y="48" width="490" height="42" rx="6" fill="#f1edff" stroke="#6248c8" stroke-width="1.5"/>
-      <text x="78" y="74" font-size="13.5" font-weight="700" fill="#6248c8">① 架構消除：移除危險入口，Store 外部唯讀</text>
-      <rect x="564" y="48" width="172" height="42" rx="6" fill="#6248c8"/>
-      <text x="650" y="74" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fffdf8">減少危險入口</text>
-      <rect x="62" y="98" width="490" height="42" rx="6" fill="#eef7f1" stroke="#26734f" stroke-width="1.5"/>
-      <text x="78" y="124" font-size="13.5" font-weight="700" fill="#26734f">② 編譯期型別：6 種 ID 貼互斥標籤（Branded Types）</text>
-      <rect x="564" y="98" width="172" height="42" rx="6" fill="#eef7f1" stroke="#26734f" stroke-width="1.5"/>
-      <text x="650" y="124" text-anchor="middle" font-size="12.5" font-weight="700" fill="#26734f">型別檢查時發現</text>
-      <rect x="62" y="148" width="490" height="42" rx="6" fill="#f8f5ed" stroke="#d7d1c6"/>
-      <text x="78" y="174" font-size="13.5" font-weight="700" fill="#253047">③ 語法樹與依賴圖：ESLint 禁讀原始碼、鎖單向依賴</text>
-      <rect x="564" y="148" width="172" height="42" rx="6" fill="#f8f5ed" stroke="#d7d1c6"/>
-      <text x="650" y="174" text-anchor="middle" font-size="12.5" font-weight="700" fill="#253047">靜態檢查時發現</text>
-      <rect x="62" y="198" width="490" height="42" rx="6" fill="#fff7e8" stroke="#e7c58f"/>
-      <text x="78" y="224" font-size="13.5" font-weight="700" fill="#9b6017">④ 行為測試：通過破壞驗證的業務與雙端互動測試</text>
-      <rect x="564" y="198" width="172" height="42" rx="6" fill="#fff7e8" stroke="#e7c58f"/>
-      <text x="650" y="224" text-anchor="middle" font-size="12.5" font-weight="700" fill="#9b6017">執行行為時發現</text>
-      <rect x="62" y="248" width="490" height="42" rx="6" fill="#fff1ef" stroke="#efb4ae"/>
-      <text x="78" y="274" font-size="13.5" font-weight="700" fill="#b4352f">⑤ 純文字提醒：寫在 CLAUDE.md / AGENTS.md 的口頭規定</text>
-      <rect x="564" y="248" width="172" height="42" rx="6" fill="#fff1ef" stroke="#b4352f" stroke-width="1.5"/>
-      <text x="650" y="274" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b4352f">需確認是否遵守</text>
-    </svg>
-  </div>
-  <figcaption>能明確表達的規則交給對應工具；工具通過仍不能代替實際流程驗證。</figcaption>
-</figure>
-
-若要把本文的判準用在自己的工作，可參考[AI 工作流健檢](/expertise/)的適用範圍。
-
-相關問題可接著看〈[Claude Code 實戰：我怎麼用 AI 寫完一整個網站](/articles/claude-code-workflow/)〉。
-
-## 先拿一支測試來查，別叫 AI 整包刪掉
-
-下一次看到 AI 回報測試全綠，可以先挑一個最在意的功能，問三個問題：
-
-- 它壞掉時，哪支測試會因對應原因失敗？
-- 那支測試有沒有在這次變更合併前執行？
-- 這份通過結果，對應的是哪個版本和環境？
-
-若要請 AI 幫忙盤點，可以直接貼下面這段。第一輪先看證據，再決定動哪些檔案。
+你可以直接把下面這段指令交給 AI：
 
 ```text
-請對這個專案做測試與 CI 的唯讀盤點，先不要修改檔案、刪測試或更改 CI。
+請幫我驗證目前的測試是否真的能抓到這個功能的錯誤。
 
-1. 找出讀原始碼比對字串、在測試裡重抄產品邏輯的案例。逐支列出檔案、斷言、實際呼叫的產品邏輯，以及能證明和不能證明的行為。靜態規則有明確用途時，保留用途說明，勿直接判成無用。
-2. 對照本機、PR、合併後的實際執行指令，列出沒被觸發的測試與重複檢查。耗時沒有紀錄就標未知，勿估成實測。
-3. 挑一個核心使用流程，列出目前誰在測、在哪個階段跑、測試是否操作真實產品。缺證據的地方明列。
-4. 提議第一批少量修改，說明原有保護由誰接手、準備用哪些可還原的故障確認接手測試有效，以及還原後要跑哪些相關檢查。單一故障被抓到不能當成全部覆蓋。先交提案，不執行破壞驗證。
+我要驗證的功能：[填入你最在意的功能]
+
+1. 在可以安全還原的開發環境中，記錄目前的程式版本與改動，先確認相關測試正常通過。
+2. 暫時改壞產品中實際執行這個功能的邏輯，不要修改測試本身，並確認功能真的出現預期的故障。
+3. 重新執行原有測試，回報哪些測試失敗、失敗原因，以及是否真的抓到了這個功能的故障，若沒有任何測試抓到，也請直接回報。
+4. 還原這次故意造成的改動，再跑一次相同的測試，確認功能與測試都恢復正常。
+
+不要將故意改壞的程式提交或部署上線，也不要覆蓋原有的未提交改動。
 ```
 
-如果是還在每天改畫面的早期原型，或是跑完只要幾秒鐘、只有十幾支測試的小專案，先不用大費周章拆分 CI 階段或逐支做破壞驗證，直接留一兩支核心流程測試就夠了。
+## AI 說兩支測試重複了可以刪，先改壞再決定
 
-這次讓我改掉的習慣，是看到數百支綠燈就放心。現在我會先追其中一支，確認它在功能壞掉時會叫，而且會在需要的時候被執行。
+光看兩支測試在測什麼，或是刪掉其中一支之後測試還會不會全綠，都不足以證明它們可以互相取代。
 
-想接著看同一種核對方式怎樣用在沒有原始碼的系統，可以讀〈[帶 AI 救活 2012 年老遊戲：報錯消失後，我們差點改壞原版任務](/articles/legacy-2012-mmorpg-reverse-engineering-with-multi-model-ai/)〉。我們曾把客戶端報錯修乾淨，卻差點改壞服務端的任務。
+我在清理測試的過程中就遇到 AI 跟我說，A 測試跟 B 測試重複了，B 已經完整覆蓋 A 原本在測的東西，所以它把 A 刪掉了，測試也全部通過。
+
+我不太放心，就手動把「儲存投影片樣式」的邏輯故意改壞，再拿兩支測試來跑，結果只有它想刪掉的 A 測試會失敗，B 測試根本沒有抓到錯誤。
+
+仔細看才發現，B 測試在畫面還沒準備好的時候就去點按鈕了，而且它也沒有檢查投影片的樣式到底有沒有被存進去。
+
+所以你在請 AI 合併或刪除重複的測試時，可以要求它先保留兩支測試，故意製造一個它們理應都能抓到的錯誤，如果準備留下來的那支沒有失敗，就先別刪掉原本那支。
+
+## 想讓測試跑得更快，先確認你省掉的只有時間
+
+我覺得大家在優化測試速度的時候，可以不停地跟 AI 追問這支測試是否有必要、有沒有別種能夠取得相同驗證結果的做法，但換了做法之後，記得用同樣的故障確認新的測試一樣抓得到。
+
+像前面提到那些因為跑得太慢而被移出自動執行名單的瀏覽器測試，我把它們重新接回去之後，第一輪就出現了十個失敗，其中就抓到了開頭那張擋住學生加入課堂的彈窗。
+
+這也是為什麼我現在在請 AI 寫 e2e 測試，也就是讓程式打開瀏覽器、照使用者的方式把整個流程走一遍的測試時，會先叫 AI 實際操作網頁，讓它回報詳細的操作歷程，確認完畢之後再把這些流程正式寫成 Playwright 腳本放進 CI。
+
+像是彈窗擋住按鈕、頁面載入太慢導致操作失敗，這些都是你真的操作網頁時才比較容易發現的問題，這個做法我另外寫在了〈[讓 AI 寫 e2e 測試前，先叫它打開瀏覽器走一遍](/articles/ai-explore-before-writing-e2e-tests/)〉。
+
+除了測試，我原本還寫了九份、近千行的工程原則文件來提醒 AI 不要犯某些錯，結果 AI 還是照樣犯，後來我把能夠明確判斷的規則交給型別檢查和 Lint，也就是不用執行程式就可以直接掃描程式寫法有沒有違規的工具。
+
+能夠用程式機械檢查、沒有模糊空間的東西，我就盡量交給工具去做，不要每次都讓 AI 自己判斷有沒有遵守規則，這跟我在〈[AI 一直重複做同一件事？第三次就把它做成工具](/articles/ai-build-tools-before-repeating/)〉裡講的是同一個概念。
+
+整個專案重新整理完，本機每次推送前的檢查從十幾分鐘降到了 20 秒內，而那些需要跑真實後端、需要老師和學生兩端實際互動的測試，我把它們移到了合併前執行，並沒有拿掉。
+
+如果你的專案已經累積了不少測試和檢查，也可以直接把下面這段指令交給 Claude Code 或 Codex，先請它幫你盤點整個專案。
+
+```text
+請幫我盤點這個專案目前的測試與 CI，這次先做唯讀分析，不要修改檔案、刪除測試或更改 CI。
+
+1. 找出只讀取原始碼比對字串，以及在測試中重抄產品邏輯的案例，逐支說明它能證明什麼行為、不能證明什麼行為。
+2. 對照本機、PR、合併後實際執行的指令，列出沒有被觸發的測試、重複執行的檢查，以及各項檢查的耗時，沒有耗時紀錄就標記為未知。
+3. 挑出一個核心使用流程，說明目前有哪些測試在保護它、在哪個階段執行，以及有沒有實際操作產品。
+4. 提議第一批少量修改，說明要改哪些東西、原本的驗證由哪支測試接手，以及準備故意製造哪個可以還原的功能故障，來確認接手的測試真的有效。
+
+先交付盤點結果與改善提案，不要執行修改。
+```
+
+這裡的 PR 指的是把改動合併進正式版本之前的申請與檢查，拿到盤點結果之後，可以先挑第一批修改來做，不要一口氣讓 AI 把它認為沒有必要的測試全部刪掉。
+
+## 不看程式碼的人，怎麼確認 AI 真的有測到？
+
+我現在開發也不太看程式碼了，除了事先把預檢、CI 和各種測試處理好之外，我會要求 AI 回報它通過了哪些檢查，主要就是看它描述的行為、實際驗證了哪些東西，如果有前端畫面的改動，我也會要求它附上 e2e 測試的截圖。
+
+例如你請 AI 做一個儲存設定的功能，看到它回報測試全部通過的時候，可以再問它有沒有真的修改設定、按下儲存、重新整理頁面，然後確認剛才修改的設定還在，光是看到它成功按下儲存按鈕的截圖是不夠的。
+
+如果你比較有設計指標或硬性檢查機制的經驗，就會發現 AI 會無所不用其極把這些給滿足、但並沒有真的完成這些機制想要達成的目標，所以有些問題還是得等人發現之後，再花時間針對那個部分做更聚焦的分析和修正。
+
+通常只要能用程式驗證的前置作業都弄好了，後續開發就比較沒有什麼問題，但前面這段前置作業是真的會花不少時間跟心力。
+
+## 什麼情況下不用花這麼多時間整理測試？
+
+如果你的產品還在原型階段，每天都在改畫面，連使用流程都還沒有確定，或者整個專案也才十幾支測試、幾秒鐘就可以跑完，那我覺得還不用急著做這麼大規模的整理。
+
+先挑出一兩個你最不希望壞掉的核心使用流程，請 AI 實際操作過、寫好測試，再確認這些測試真的能在功能壞掉的時候抓到錯誤就好。
+
+畢竟 AI 說功能做好了，跟是不是真的能用，完全是兩回事。
