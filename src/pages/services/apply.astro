@@ -5,9 +5,12 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { Copy, Send, ShieldCheck } from '@lucide/astro';
 import { siteConfig } from '../../config/siteConfig';
-import { serviceApplicationOptions, serviceApplicationVersion } from '../../config/serviceApplication';
+import { serviceApplicationOptions as allOptions, serviceApplicationVersion } from '../../config/serviceApplication';
 import '../../styles/service-application.css';
 import '../../styles/services-forms.css';
+
+// 企業內訓改由數位簡報室接（config/trainingPartner.ts），表單不再列；帶著 service=enterprise 的舊連結會轉到企業內訓頁
+const serviceApplicationOptions = allOptions.filter((option) => option.id !== 'enterprise');
 
 const serviceCopy = Object.fromEntries(serviceApplicationOptions.map((option) => [option.id, {
   label: option.label,
@@ -24,8 +27,8 @@ const publishedArticleSlugs = (await getCollection('articles')).filter((entry) =
 
 <BaseLayout
   noindex
-  title="AI 內訓、專案諮詢與合作邀約"
-  description="想安排 AI 企業內訓、邀請 Cab 擔任講師，或找人一起看看卡住的專案？簡單填寫你的需求，我會親自閱讀，回覆適合的合作方式或 60 分鐘付費諮詢安排。"
+  title="專案諮詢與合作邀約"
+  description="專案卡住想找人一起看，或想邀請 Cab 演講、一起做內容，寫在這裡就好。我會親自看，再用 Email 回覆你。"
 >
   <article class="application-page sheets poster apply">
       <header class="sheet svc-hero apply-hero">
@@ -47,7 +50,7 @@ const publishedArticleSlugs = (await getCollection('articles')).filter((entry) =
 
         <p class="apply-label" data-hero-label></p>
         <h1 class="big" data-hero-title><span>告訴我你想做什麼，</span><span>我來看看</span><span><em>怎麼幫忙</em></span></h1>
-        <p class="sheet__sub" data-hero-description>想替團隊安排課程、找我一起看專案，或有其他合作想法，都可以從這裡開始。細節還沒想好，就先說說目前的情況。</p>
+        <p class="sheet__sub" data-hero-description>專案卡住、想找我演講或一起做內容，都從這裡開始。還沒想清楚也沒關係，先講現在的狀況。</p>
         </div>
         <figure class="svc-hero__photo"><img src="/images/photos/class-september.webp" width="1280" height="853" fetchpriority="high" alt="Cab 拿著麥克風講課，側身看向台下" /></figure>
       </header>
@@ -129,7 +132,7 @@ const publishedArticleSlugs = (await getCollection('articles')).filter((entry) =
         <div class="application-single-field">
           <div class="application-field">
             <label for="applicant-situation"><span data-situation-label>你想做的是什麼？做到哪裡卡住了？</span> <span class="application-required">必填</span></label>
-            <textarea id="applicant-situation" name="situation" rows="5" minlength="20" maxlength="1600" required aria-describedby="situation-help situation-error" placeholder="例如：想替部門安排 AI 內訓，或手上的專案一直重做，希望有人一起看看問題出在哪。"></textarea>
+            <textarea id="applicant-situation" name="situation" rows="5" minlength="20" maxlength="1600" required aria-describedby="situation-help situation-error" placeholder="例如：手上的專案改了三輪還是不對，想找人一起看問題出在哪。"></textarea>
             <p id="situation-help" class="application-help" data-situation-help>簡單描述需求就好，不用寫完整企劃書。</p>
             <p id="situation-error" class="application-error"><span aria-hidden="true">!</span>請至少填寫 20 個字，補充你想完成的事，或目前遇到的問題。</p>
           </div>
@@ -218,6 +221,7 @@ const publishedArticleSlugs = (await getCollection('articles')).filter((entry) =
 <script is:inline>
   (() => {
     const service = new URLSearchParams(window.location.search).get('service');
+    if (service === 'enterprise') { window.location.replace('/services/enterprise/'); return; }
     if (!service || !['consulting', 'enterprise', 'partnerships'].includes(service)) return;
     const form = document.querySelector('#service-application-form');
     const selectedRadio = form?.querySelector(`input[name="service"][value="${service}"]`);

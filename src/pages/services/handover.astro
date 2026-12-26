@@ -5,10 +5,8 @@ import { ArrowRight, Copy, Printer } from '@lucide/astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BigLine from '../../components/BigLine.astro';
 import Phrase from '../../components/Phrase.astro';
-import { getServiceApplicationHref } from '../../config/serviceApplication';
+import { trainingPartner } from '../../config/trainingPartner';
 import '../../styles/services-forms.css';
-
-const applyHref = getServiceApplicationHref('enterprise', 'handover_sheet');
 
 /** sample 是頁面一打開就填好的示意內容；head 是單子上的小標 */
 const fields = [
@@ -88,8 +86,8 @@ const description = '寫下一件每個月都要做的工作，印一張試做�
     <section class="sheet sheet--ink poster-last handover-last" aria-labelledby="last-title">
       <div class="poster-last__text">
         <BigLine id="last-title" text="卡住的地方很多？／帶來【課堂上改】" />
-        <p class="sheet__sub">我的企業內訓，就是拿你們自己的工作來練。邀課時把這張單子上的工作告訴我，我照著設計練習。</p>
-        <a class="buy buy--big" href={applyHref} data-analytics-placement="handover_sheet">填寫合作邀約 <ArrowRight size={28} aria-hidden="true" /></a>
+        <p class="sheet__sub">企業內訓練的就是這種工作。把這張單子用 LINE 傳給數位簡報室，跟他們說想拿這件事來開課。</p>
+        <a class="buy buy--big" href={trainingPartner.lineUrl} target="_blank" rel="noopener" data-analytics-placement="handover_sheet">用 LINE 問開課 <ArrowRight size={28} aria-hidden="true" /></a>
       </div>
       <figure><img src="/images/home/sun-d1.webp" width="760" height="760" loading="lazy" decoding="async" alt="講師站在前面，四個上班族打開筆電動手做" /></figure>
     </section>

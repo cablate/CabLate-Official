@@ -4,7 +4,8 @@
  * - 價格跟 Portaly 後台一致：price 是現在收的錢，list 是劃線的原價，until 是這個價格的最後一天。
  * - 預購價結束：price 改成 list 的數字、list 和 until 改成 null，Portaly 同一天改。
  * - 交書後：delivery 改成「付款後馬上下載」、preorder 改成 false。
- * - onSale 是 false 的書不建頁面、全站不提。《AI 做完了》先關著。
+ * - onSale 是 false 的書不建頁面、全站不提。兩本都先關著（Cab 2026-12-26：「電子書先別上」）。
+ *   要賣《發完》時：onSale 改 true、價格和日期改成新的、public/_redirects 的 /books/ 改回書頁、課程頁和首頁把書加回去。
  *   只賣一本時，「電子書」直接連到那本的頁面；兩本都賣時，把 src/pages/_books.astro 改回 books.astro、
  *   拿掉 public/_redirects 裡 /books/ 那兩行，再填好 bundle 的價格。
  * - 商品還沒建好的先指到 Portaly 商店首頁；正式部署時 scripts/build.js 會擋下來。
@@ -77,7 +78,7 @@ export const books: [Book, Book] = [
     published: '2026-12',
     cover: { src: '/images/books/threads-after-posting-cover.webp', alt: '《發完，然後呢？》封面：一則 Threads 貼文寫著「發完，」，底下的留言問「然後呢？」，下方紅色書腰寫著有人看，還要有人記得你' },
     summary: '我重看了一年半發過的 1,000 多篇脆文，把有用的做法和白忙一場的經驗都寫下來，讓你也能回頭看看自己的帳號。',
-    onSale: true,
+    onSale: false,
     price: 799,
     list: 1499,
     until: '2026-12-30',

@@ -6,24 +6,19 @@ import { ArrowDown, ArrowRight } from '@lucide/astro';
 import BigLine from '../../components/BigLine.astro';
 import Phrase from '../../components/Phrase.astro';
 import { siteConfig, withCabAiAttribution } from '../../config/siteConfig';
-import { getServiceApplicationHref } from '../../config/serviceApplication';
+import { trainingPartner } from '../../config/trainingPartner';
 import { amaHref } from '../../config/ama';
-import { books, formatDay, formatPrice } from '../../config/books';
 import '../../styles/inner.css';
-
-const posting = books[1];
-const enterpriseHref = getServiceApplicationHref('enterprise', 'courses_team');
 
 // 價格、章數、購買人數與評價以 CabAI 商品頁為準（2026-12-22 核對）。
 const learning = [
-  { id: 'check', when: 'AI 一直做錯，不知道從哪裡查起', title: '免費 AI 工作流健檢', body: '拿一件最近 AI 做壞的事，照五個問題找出先改哪裡。', price: '免費', href: '/expertise/', cta: '開始健檢' },
-  { id: 'live', when: '想花一兩個小時學會一個新做法', title: '講座與工作坊', body: '看我現場怎麼做，再跟著示範或練習，知道能用在哪些工作上。', price: '看各場公告', href: 'https://tbr.digital/claude', cta: '看近期場次' },
-  { id: 'ama', when: '問題很雜，不知道該上哪一門課', title: 'Cab × Dustin AMA', body: '帶著問題來線上問答，聽我和 Dustin 各自會怎麼做。', price: '看各場公告', href: amaHref, cta: '看下一場' },
-  { id: 'book', when: '在脆上發了文，卻不知道下一篇要寫什麼', title: `電子書${posting.title}`, body: `一年半、1,000 多篇脆文整理成十六章，從找題目寫到有人來找你合作。${posting.list && posting.until ? `預購價到 ${formatDay(posting.until)}，之後 ${formatPrice(posting.list)}。` : ''}`, price: `${posting.preorder ? '預購 ' : ''}${formatPrice(posting.price)}`, href: '/books/threads-after-posting/', cta: '看書裡寫什麼' },
-  { id: 'agentskill', when: '寫了 Skill，AI 還是每次都要重教', title: 'AgentSkill：讓 AI 成為你的協作者', body: '把你平常怎麼做事、怎麼判斷對錯寫進 Skill，做對過的事下次還能做對。200 多人買過，評價 4.6 / 5。', price: 'NT$1,500', href: withCabAiAttribution(siteConfig.cabAi.agentSkillUrl, 'courses_agentskill'), cta: '看課程，可免費試看' },
-  { id: 'handbook', when: '每天都用 Claude Code，卻常被設定、記憶或額度卡住', title: 'Claude Code 深度工程手冊', body: '18 章、46 堂。從 CLAUDE.md、Memory、Skill 到 Hook、Harness，遇到問題就能翻來查。', price: 'NT$5,999', href: withCabAiAttribution(siteConfig.cabAi.handbookUrl, 'courses_handbook'), cta: '看手冊，可免費試看' },
+  { id: 'check', when: 'AI 又做壞了，我不知道該改哪裡', title: '免費 AI 工作流健檢', body: '拿那件被做壞的事，回答五個問題，找出先改哪裡。', price: '免費', href: '/expertise/', cta: '開始健檢' },
+  { id: 'live', when: '看影片學不會，想有人在旁邊教', title: '實體課與工作坊', body: '我跟數位簡報室一起辦，帶電腦來，當場做、當場問。想知道下一場什麼時候開，直接傳 LINE 問他們。', price: '看各場公告', href: trainingPartner.lineUrl, cta: '用 LINE 問場次' },
+  { id: 'ama', when: '我的問題很怪，好像沒有課在教', title: 'Cab × Dustin AMA', body: '把問題丟出來，我和 Dustin 各自講會怎麼做，做法常常不一樣。', price: '看各場公告', href: amaHref, cta: '看下一場' },
+  { id: 'agentskill', when: '每開一個新對話，就要重教 AI 一次', title: 'AgentSkill：讓 AI 成為你的協作者', body: '把你怎麼做事、怎麼看對錯寫成 Skill，教過一次，下次它自己照著做。200 多人買過，評價 4.6 / 5。', price: 'NT$1,500', href: withCabAiAttribution(siteConfig.cabAi.agentSkillUrl, 'courses_agentskill'), cta: '看課程，可免費試看' },
+  { id: 'handbook', when: 'Claude Code 每天開著，額度老是不夠用', title: 'Claude Code 深度工程手冊', body: '設定、記憶、Skill、Hook、Harness，卡在哪就翻到哪。18 章、46 堂，放在旁邊邊做邊查。', price: 'NT$5,999', href: withCabAiAttribution(siteConfig.cabAi.handbookUrl, 'courses_handbook'), cta: '看手冊，可免費試看' },
 ];
-const [check, live, ama, book, agentSkill, handbook] = learning;
+const [check, live, ama, agentSkill, handbook] = learning;
 
 const online = [
   { ...agentSkill, art: '/images/home/sun-d4.webp', alt: '一個人抱著箱子走出門，箱子裡裝著筆電和流程圖' },
@@ -32,7 +27,6 @@ const online = [
 const others = [
   { ...live, art: '/images/home/sun-d1.webp', alt: '講師站在前面，四個上班族打開筆電動手做', w: 760, h: 760 },
   { ...ama, art: '/images/ama/p1.webp', alt: '一個人被五台筆電圍住，每台都跳出對話框等他回', w: 760, h: 760 },
-  { ...book, art: posting.cover.src, alt: posting.cover.alt, w: 600, h: 800 },
 ];
 
 // 標題直接讀文章本身，文章改名這裡會跟著改。
@@ -74,22 +68,22 @@ const away = (href: string) => (href.startsWith('http') ? { target: '_blank', re
   <article class="sheets poster inner">
     <header class="sheet sheet--pop in-hero">
       <div class="in-hero__text">
-        <BigLine as="h1" text="AI 用到哪裡，／就【從哪裡】開始學" />
-        <p class="sheet__sub">已經會的不用再學一遍。看你現在遇到什麼問題，再挑適合的。</p>
-        <div class="in-hero__go"><a class="buy buy--ink" href="#pick">看看我適合學什麼 <ArrowDown size={24} aria-hidden="true" /></a></div>
+        <BigLine as="h1" text="先說你卡在哪，／再看【要不要買】" />
+        <p class="sheet__sub">有的問題三分鐘健檢就找得到，有的要有人在旁邊教。先挑最像你的那一句，不用每一門都買。</p>
+        <div class="in-hero__go"><a class="buy buy--ink" href="#pick">找最像我的那句 <ArrowDown size={24} aria-hidden="true" /></a></div>
       </div>
       <figure class="in-hero__pic in-hero__pic--art"><img src="/images/ama/go.webp" alt="一個人拿著畫好路線的地圖，指著前方大步走" width="760" height="760" fetchpriority="high" /></figure>
     </header>
 
     <section class="sheet" id="pick" aria-labelledby="pick-title">
-      <div class="in-head"><BigLine id="pick-title" text="你現在／【遇到什麼問題】？" /></div>
+      <div class="in-head"><BigLine id="pick-title" text="哪一句／【最像你】？" /></div>
       <ul class="in-rows in-rows--pick">
         {learning.map((item) => <li><a href={`#${item.id}`}><strong>{item.when}</strong><p>{item.title}</p><span>{item.price} <ArrowDown size={18} aria-hidden="true" /></span></a></li>)}
       </ul>
     </section>
 
     <section class="sheet sheet--ink" aria-labelledby="online-title">
-      <div class="in-head"><BigLine id="online-title" text="兩門線上課，／都能【免費試看】" /></div>
+      <div class="in-head"><BigLine id="online-title" text="兩門線上課，／【先試看】再決定" /></div>
       <div class="in-two">
         {online.map((item) => (
           <div id={item.id}>
@@ -104,7 +98,7 @@ const away = (href: string) => (href.startsWith('http') ? { target: '_blank', re
     </section>
 
     <section class="sheet" aria-labelledby="live-title">
-      <div class="in-head"><BigLine id="live-title" text="想【當場問】，／還是自己讀？" /></div>
+      <div class="in-head"><BigLine id="live-title" text="想找人【當場問】，／有兩種" /></div>
       <ul class="in-live">
         {others.map((item) => (
           <li id={item.id}>
@@ -118,8 +112,8 @@ const away = (href: string) => (href.startsWith('http') ? { target: '_blank', re
 
     <section class="sheet sheet--pop half" id={check.id} aria-labelledby="check-title">
       <div class="half__text">
-        <BigLine id="check-title" text="還不確定？／【先做健檢】" />
-        <p class="sheet__sub">{check.body}約 3 分鐘，不用錢，也不用留聯絡資料。</p>
+        <BigLine id="check-title" text="都不像？／【先花三分鐘】" />
+        <p class="sheet__sub">{check.body}不用錢，也不用留聯絡資料。</p>
         <a class="buy buy--ink" href={check.href}>{check.cta} <ArrowRight size={24} aria-hidden="true" /></a>
       </div>
       <img class="half__photo" src="/images/ama/p2.webp" alt="一個人拿著扳手，無奈地看著冒煙的小機器人" width="760" height="760" loading="lazy" decoding="async" />
@@ -139,9 +133,9 @@ const away = (href: string) => (href.startsWith('http') ? { target: '_blank', re
 
     <section class="sheet sheet--ink half" aria-labelledby="last-title">
       <div class="half__text">
-        <BigLine id="last-title" text="想讓整個團隊／【一起學】？" />
-        <p class="sheet__sub">從講座、半日或全日工作坊到兩日班，都照團隊的工作內容安排。先聊需求，不收費。</p>
-        <a class="buy" href={enterpriseHref} data-analytics-placement="courses_team">填寫合作邀約 <ArrowRight size={24} aria-hidden="true" /></a>
+        <BigLine id="last-title" text="整個部門／【一起上】" />
+        <p class="sheet__sub">練習就用你們自己的工作。開課找數位簡報室，談需求不收費，想找我來上就說一聲「想找 Cab」。</p>
+        <a class="buy" href={trainingPartner.lineUrl} target="_blank" rel="noopener" data-analytics-placement="courses_team">用 LINE 問開課 <ArrowRight size={24} aria-hidden="true" /></a>
       </div>
       <img class="half__photo" style="object-position: 48% 50%" src="/images/photos/taichung-smile-1400.webp" alt="Cab 在台中小聚的投影幕前拿著麥克風講話" width="1400" height="897" loading="lazy" decoding="async" />
     </section>

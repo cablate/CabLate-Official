@@ -86,7 +86,13 @@ expectText(styles, 'width: min(100% - 1rem, 72rem);', 'wider mobile application 
 expectText(styles, 'min-block-size: 3.25rem;', 'form control target size');
 expectText(styles, 'font-size: 1rem;', 'mobile form font size');
 
-for (const service of ['consulting', 'enterprise', 'partnerships']) {
+// Training enquiries go straight to the partner since 2026-12-26: no application link may send people back to our form.
+for (const name of ['index', 'about', 'expertise', 'courses/index', 'services/enterprise', 'services/handover']) {
+  rejectText(read(`src/pages/${name}.astro`), "getServiceApplicationHref('enterprise'", `${name} training route`);
+}
+expectText(read('src/pages/services/enterprise.astro'), 'href={trainingPartner.lineUrl}', 'enterprise partner contact');
+expectText(application, "option.id !== 'enterprise'", 'enterprise removed from the form');
+for (const service of ['consulting', 'partnerships']) {
   // The speaking and content page was merged into the enterprise page on 2026-12-22.
   const pageName = service === 'partnerships' ? 'enterprise' : service;
   const page = read(`src/pages/services/${pageName}.astro`);

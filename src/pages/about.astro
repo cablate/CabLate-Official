@@ -8,7 +8,7 @@ import { siteConfig } from '../config/siteConfig';
 import { getServiceApplicationHref } from '../config/serviceApplication';
 import '../styles/inner.css';
 
-const applyHref = getServiceApplicationHref('enterprise', 'about_page');
+const applyHref = getServiceApplicationHref('partnerships', 'about_page');
 const [people, sessions, rating, followers] = proofPoints;
 
 const personJsonLd = {
@@ -54,9 +54,9 @@ const timeline = [
 
 // 說法取自 Cab 自己寫的自我介紹，數字讀 authority.ts
 const doing = [
-  { name: '替企業上內訓', body: '不同領域、不同程度的團隊都教，課程照他們的工作安排。', href: '/services/enterprise/', go: '看內訓怎麼上' },
-  { name: '辦 AI 課程', body: '跟合作單位一起舉辦各種 AI 課程，也做了線上課和手冊。', href: '/courses/', go: '看課程與手冊' },
-  { name: '經營自媒體', body: `做了一年多，Threads 上有 ${followers.value.replace('+', '多')}人追蹤，所以自媒體行銷這塊我也有經驗。`, href: siteConfig.threadsUrl, go: '去 Threads 看' },
+  { name: '到公司教 AI', body: '跟數位簡報室一起辦，練習直接用大家手上的工作。', href: '/services/enterprise/', go: '看內訓怎麼上' },
+  { name: '把踩過的坑做成課', body: '線上課、手冊，還有跟 Dustin 一起辦的線上問答。', href: '/courses/', go: '看從哪裡開始學' },
+  { name: '每天在脆上寫', body: `從零開始寫了一年多，現在有 ${followers.value.replace('+', '多')}人追蹤。好用的寫，翻車的也寫。`, href: siteConfig.threadsUrl, go: '去 Threads 看' },
 ];
 ---
 
@@ -69,9 +69,9 @@ const doing = [
     <header class="sheet sheet--ink in-hero">
       <div class="in-hero__text">
         <BigLine as="h1" text="我是 Cab，／工程師出身的／【AI 講師】" />
-        <p class="sheet__sub">同一份工作，哪些地方值得交給 AI，哪些自己做還比較快？我擅長的就是判斷這些，還有讓人跟 AI 一起把事情做好。</p>
+        <p class="sheet__sub">我不是資工本科，一路從前端寫到政府標案系統。現在教大家把工作交給 AI，也會直接說哪些事自己做比較快。</p>
         <div class="in-hero__go">
-          <a class="buy" href={applyHref} data-analytics-placement="about_hero">邀請我上課或合作 <ArrowRight size={24} aria-hidden="true" /></a>
+          <a class="buy" href="/services/enterprise/" data-analytics-placement="about_hero">找我去公司上課 <ArrowRight size={24} aria-hidden="true" /></a>
           <a class="in-link" href="#public-output-title">看我的開源作品</a>
         </div>
       </div>
@@ -99,7 +99,7 @@ const doing = [
     </section>
 
     <section class="sheet sheet--pop" aria-labelledby="doing-title">
-      <div class="in-head"><BigLine id="doing-title" text="現在，／我主要做【這三件事】" /></div>
+      <div class="in-head"><BigLine id="doing-title" text="離職之後，／我都在【做這些】" /></div>
       <ul class="in-rows">
         {doing.map((item) => <li><a href={item.href} target={item.href.startsWith('http') ? '_blank' : undefined} rel={item.href.startsWith('http') ? 'noopener' : undefined}><strong>{item.name}</strong><p>{item.body}</p><span>{item.go} <ArrowRight size={18} aria-hidden="true" /></span></a></li>)}
       </ul>
@@ -107,8 +107,8 @@ const doing = [
 
     <section class="sheet sheet--ink" aria-labelledby="public-output-title">
       <div class="in-head">
-        <BigLine id="public-output-title" text="我的開源作品，／【都在 GitHub】" />
-        <p>程式碼、文件和更新紀錄都公開。星數截至 {openSourceAsOf}。</p>
+        <BigLine id="public-output-title" text="自己要用的工具，／【順手公開】" />
+        <p>都在 GitHub，程式碼直接拿去用。星數截至 {openSourceAsOf}。</p>
       </div>
       <ul class="in-rows">
         {openSource.map((item) => <li><a href={item.href} target="_blank" rel="noopener"><strong>{item.title}</strong><p>{item.body}</p><span><Star size={18} aria-hidden="true" /> {item.stars} 顆星</span></a></li>)}
@@ -126,8 +126,8 @@ const doing = [
 
     <section class="sheet sheet--ink poster-last" aria-labelledby="last-title">
       <div class="poster-last__text">
-        <BigLine id="last-title" text="有什麼／【想一起做的】？" />
-        <p class="sheet__sub">想找我上課、討論手上的專案，或一起做內容，都可以先聊需求，不收費。</p>
+        <BigLine id="last-title" text="有想做的事，／【丟過來】" />
+        <p class="sheet__sub">演講、寫東西、試產品都可以聊。公司要開課的話，<a href="/services/enterprise/">從這裡問</a>比較快。</p>
         <a class="buy buy--big" href={applyHref} data-analytics-placement="about_final">告訴我你想做什麼 <ArrowRight size={28} aria-hidden="true" /></a>
       </div>
       <figure><img src="/images/home/cab-wave-color.webp" alt="Cab 拿著麥克風，一隻手比向旁邊" width="1000" height="893" loading="lazy" decoding="async" /></figure>

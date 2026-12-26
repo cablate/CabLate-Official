@@ -27,7 +27,7 @@ const walk = (dir) => readdirSync(dir).flatMap((name) => {
 
 assert(count(homeSource, /<h1\b/g) === 1, 'home source must contain exactly one H1');
 assert(count(expertiseSource, /<h1\b/g) === 1, 'expertise source must contain exactly one H1');
-assert(homeSource.includes("href: '/expertise/'"), 'home self-check route to /expertise/ is missing');
+assert(homeSource.includes("'/expertise/'"), 'home self-check route to /expertise/ is missing');
 assert(expertiseSource.includes('aria-label="開始免費健檢，檢查一件 AI 做壞的事"') && expertiseSource.includes('href="#workflow-check"'), 'expertise Hero CTA contract is missing');
 assert(!homeSource.includes('給還在觀望的你'), 'retired anxiety section is still present');
 assert(!homeSource.includes('代表案例') && !homeSource.includes('stars／') && !homeSource.includes('位學員'), 'unapproved proof is rendered on home');

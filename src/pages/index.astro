@@ -7,19 +7,19 @@ import BigLine from '../components/BigLine.astro';
 import Phrase from '../components/Phrase.astro';
 import Newsletter from '../components/sections/Newsletter.astro';
 import run from '../ama/run.js?raw';
-import { amaHref, amaRow, nextSession as next } from '../config/ama';
+import { amaHref, amaRow, nextSession as next, replays } from '../config/ama';
 import { proofPoints, threadsQuotes } from '../config/authority';
-import { booksHref, formatDay, formatPrice, onSale } from '../config/books';
 import { homePage as page } from '../config/home';
 import { offers } from '../config/offers';
 import { siteConfig } from '../config/siteConfig';
+import { trainingPartner } from '../config/trainingPartner';
 import '../styles/home.css';
 
 const [people, sessions, , followers] = proofPoints; // 課程評價放在賣課的頁面
 const art = (name: string) => `/images/home/sun-${name}.webp`;
 const enterprise = '/services/enterprise/';
 
-const book = onSale[0];
+const replay = replays[0];
 const quote = threadsQuotes.find((item) => item.postId === 'DX60sO6FOfY') ?? threadsQuotes[0];
 const articles = (await getCollection('articles'))
   .filter((entry) => !entry.data.draft)
@@ -91,7 +91,7 @@ const selfPlans = [['AI 工作流健檢', '免費', '/expertise/'], ['課程與�
           <img src={art('d1')} alt="講師站在前面，四個上班族打開筆電動手做" width="760" height="760" loading="lazy" decoding="async" />
           <h3>{page.doors.team.name}</h3>
           <ul>{teamPlans.map(([name, terms]) => <li><strong>{name}</strong><span>{terms}</span></li>)}</ul>
-          <a class="buy" href={enterprise}>{page.doors.team.go} <ArrowRight size={24} aria-hidden="true" /></a>
+          <a class="buy" href={trainingPartner.lineUrl} target="_blank" rel="noopener">{page.doors.team.go} <ArrowRight size={24} aria-hidden="true" /></a>
         </div>
         <div>
           <img src={art('d2')} alt="一個人坐在抱枕上用筆電，開心地握拳" width="760" height="760" loading="lazy" decoding="async" />
@@ -103,19 +103,8 @@ const selfPlans = [['AI 工作流健檢', '免費', '/expertise/'], ['課程與�
     </section>
 
     <section class="sheet sheet--pop" aria-labelledby="shop">
-      <div class="sheet__head"><BigLine id="shop" text={book.preorder ? page.shop.line : page.shop.lineAfter} /></div>
+      <div class="sheet__head"><BigLine id="shop" text={page.shop.line} /></div>
       <div class="poster-shop">
-        <div>
-          <img class="poster-shop__book" src={book.cover.src} alt={book.cover.alt} width="600" height="800" loading="lazy" decoding="async" />
-          <div>
-            <p class="poster-tag">{page.shop.book.tag}{book.preorder && '預購'}</p>
-            <h3><Phrase text={book.title} /></h3>
-            <p>{page.shop.book.pitch}</p>
-            <p class="price"><small>NT$</small>{book.price.toLocaleString('en-US')}</p>
-            {book.list && book.until && <p>原價 <s>{formatPrice(book.list)}</s>，預購到 {formatDay(book.until)}</p>}
-            <a class="buy buy--ink" href={booksHref}>{page.shop.book.go}</a>
-          </div>
-        </div>
         <div>
           {next && <p class="poster-shop__day" data-ama-state="open"><span>{next.weekday}</span><b>{next.month}/{next.day}</b><span>{next.time}</span></p>}
           <p class="poster-shop__day" data-ama-state="none" hidden={!!next}><b>AMA</b></p>
@@ -130,6 +119,18 @@ const selfPlans = [['AI 工作流健檢', '免費', '/expertise/'], ['課程與�
             <a class="buy buy--ink" data-ama-state="none" hidden={!!next} href={amaHref}>{page.shop.ama.rest}</a>
           </div>
         </div>
+        {replay && (
+          <div>
+            <img class="poster-shop__book" src={replay.cover.src} alt={replay.cover.alt} width="1280" height="720" loading="lazy" decoding="async" />
+            <div>
+              <p class="poster-tag">{page.shop.replay.tag}</p>
+              <h3><Phrase text={replay.title} /></h3>
+              <p>{page.shop.replay.pitch}</p>
+              <p class="price"><small>NT$</small>{replay.price.toLocaleString('en-US')}</p>
+              <a class="buy buy--ink" href={replay.page}>{page.shop.replay.go}</a>
+            </div>
+          </div>
+        )}
       </div>
     </section>
 
@@ -157,7 +158,7 @@ const selfPlans = [['AI 工作流健檢', '免費', '/expertise/'], ['課程與�
         <BigLine id="last" text={page.last.line} />
         <p class="poster-ask">{page.last.ask.split('／').map((row) => <span>{row.split('＿＿').map((part, index) => <Fragment>{index > 0 && <i aria-label="你的答案"></i>}{part}</Fragment>)}</span>)}</p>
         <p class="sheet__sub">{page.last.body}</p>
-        <a class="buy buy--big" href={enterprise}>{page.last.go} <ArrowRight size={28} aria-hidden="true" /></a>
+        <a class="buy buy--big" href={trainingPartner.lineUrl} target="_blank" rel="noopener">{page.last.go} <ArrowRight size={28} aria-hidden="true" /></a>
       </div>
       <figure><img src="/images/home/cab-wave-color.webp" alt="Cab 拿著麥克風，一隻手比向旁邊" width="1000" height="893" loading="lazy" decoding="async" /></figure>
     </section>

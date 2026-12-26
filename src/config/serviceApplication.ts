@@ -63,9 +63,9 @@ export const serviceApplicationOptions = [
   },
   {
     id: 'partnerships',
-    label: '講師與內容合作',
-    shortLabel: '講師與內容合作',
-    summary: '想邀請我演講、帶工作坊、共同製作內容或合作產品。',
+    label: '演講與內容合作',
+    shortLabel: '演講與內容合作',
+    summary: '想邀請我演講、一起做內容，或合作產品。',
     offerNote: '',
     situationLabel: '這次想合作什麼？目前有哪些想法？',
     situationHelp: '簡單介紹活動或內容的主題、對象與預計形式就好，細節可以之後一起討論。',
@@ -73,9 +73,9 @@ export const serviceApplicationOptions = [
     focusError: '請選擇最接近的邀約形式。',
     responseNote: '確認合作方向與檔期後，我會回覆你接下來可以怎麼安排。',
     applicationCopy: {
-      heroLabel: '講師與內容合作',
+      heroLabel: '演講與內容合作',
       heroTitle: '這次想邀請我／一起做什麼？',
-      heroDescription: '講座、實作工作坊、內容共創或產品合作都歡迎。告訴我這次想做的事，以及希望讓哪些人看到或參與。',
+      heroDescription: '社群演講、訪談、一起寫東西、試你們的產品，都可以聊。告訴我你想做什麼、想給誰看。',
       nextTitle: '我收到後會怎麼做',
       nextFirstStep: '我會親自看過邀約內容，了解這次合作的主題與對象。',
       formLabel: '',
@@ -86,7 +86,6 @@ export const serviceApplicationOptions = [
     },
     focusOptions: [
       { id: 'speaking', label: '演講或分享', summary: '主題講座、論壇或公開活動。' },
-      { id: 'workshop', label: '實作工作坊', summary: '希望參與者當場動手做，帶著成果回去。' },
       { id: 'content', label: '內容共創', summary: '文章、影音、專題或其他內容合作。' },
       { id: 'product', label: '產品或其他合作', summary: '工具、平台、課程或其他合作形式。' },
     ],

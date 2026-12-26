@@ -5,7 +5,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import BigLine from '../components/BigLine.astro';
 import WorkflowDiagnostic from '../components/sections/WorkflowDiagnostic.astro';
 import { ArrowDown, ArrowRight } from '@lucide/astro';
-import { getServiceApplicationHref } from '../config/serviceApplication';
 import '../styles/inner.css';
 
 // 標題直接讀文章本身，文章改名這裡會跟著改。
@@ -19,7 +18,7 @@ const cases = ['ai-tests-false-safety-six-phase-overhaul', 'reverse-engineer-cla
 const nextSteps = [
   { when: '想自己改', body: '先改剛才選的那一層，其他維持原樣，再讓 AI 做一次同樣的工作，比較成果有沒有變好。', href: '/courses/', cta: '看課程與手冊' },
   { when: '自己改過，還是卡住', body: '帶著健檢結果來，用 60 分鐘一起看你試過的做法，找出接下來該改哪裡。', href: '/services/consulting/', cta: '看專案諮詢' },
-  { when: '團隊也有同樣的問題', body: '拿你們平常的工作設計課程，讓同仁學會怎麼把工作交給 AI，又該怎麼驗收。', href: getServiceApplicationHref('enterprise', 'expertise_next'), cta: '談企業內訓' },
+  { when: '整個部門都這樣', body: '那就一起上一次課，練習直接用你們做壞過的那些工作。', href: '/services/enterprise/', cta: '看企業內訓' },
 ];
 
 const breadcrumbJsonLd = {

@@ -69,7 +69,8 @@
         window.cablateAnalytics?.track('book_buy_click', { book: link.dataset.analyticsBook, placement });
         return;
       }
-      const applicationService = url.searchParams.get('service');
+      // 開課按鈕直接開數位簡報室的 LINE，網址裡沒有 service，在這裡補記成企業內訓的點擊
+      const applicationService = url.hostname === 'lin.ee' ? 'enterprise' : url.searchParams.get('service');
       const routeService = url.pathname.match(/^\/services\/(consulting|enterprise|partnerships)\/?$/)?.[1];
       if (applicationService && ['consulting', 'enterprise', 'partnerships'].includes(applicationService)) {
         window.cablateAnalytics?.track('service_cta_click', { service: applicationService, placement });
