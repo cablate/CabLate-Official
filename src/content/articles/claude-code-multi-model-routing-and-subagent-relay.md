@@ -1,211 +1,206 @@
 ---
-title: "不用再切視窗換工具：用 model-relay 接上 magpie，在 Claude Code 派各家子代理"
+title: "想在 Claude Code 混用 GPT、Gemini、GLM？用 model-relay 把它們變成子代理"
 seoTitle: "Magpie 接 Claude Code：用 model-relay 混用 ChatGPT、Gemini 當子代理"
-description: "想在 Claude Code 同時調用 ChatGPT 訂閱、Gemini、GLM 與 DeepSeek？拆解 model-relay 子代理分流與 magpie 怎麼分工，附複製給 AI 自動設定到好的提示詞。"
+description: "訂了好幾家模型，每次換模型就要切視窗、重貼一次背景。這篇帶你用 model-relay 和 magpie 把 GPT、Gemini、GLM、DeepSeek 接進 Claude Code，從判斷要裝哪個、設定、派出第一個子代理，到怎麼確認它沒有跑回 Claude、怎麼移除。"
 publishDate: 2026-10-20T15:00:00+08:00
+updatedDate: 2026-12-27
 category: AI工具實戰
 tags: [Claude Code, model-relay, magpie, Subagent, Multi-Model, Agent Engineering]
-readingTime: 7
+readingTime: 8
 draft: false
-excerpt: "同時訂了好幾家模型，換模型就得切視窗換工具。這篇拆解我如何用 model-relay 管理單視窗切換與子代理分流，再搭配 magpie 轉換 OpenAI／Gemini 訊息規格並共用已付費的 ChatGPT 方案；文末附一段複製給 AI 自動設定到好的提示詞。"
+excerpt: "接 GLM、DeepSeek 只要裝 model-relay，接 GPT、Gemini 再加一個 magpie。先接一家、跑通第一次派工，再加第二家，出問題的時候才知道是哪裡壞掉。"
 problemTag: "多家模型額度分散、切換工具斷工作流"
 ---
-如果你手邊同時訂了 Claude、ChatGPT 與 Gemini，或者公司另外配了零星的模型額度給你，日常工作最煩人的往往是為了換模型得一直切視窗、換工具。每次想請另一家模型幫忙看一段內容或潤飾文字，就得把背景資料重新複製貼上一遍，原本順暢的工作節奏當場被打斷。
+在 Claude Code 裝一個叫 model-relay 的外掛，就可以把其他家的模型註冊成子代理，不用離開目前的對話，直接讓 Claude 派其他模型去做事，再把結果帶回來。如果你想接 GPT 或 Gemini，就再搭配一個叫 magpie 的桌面程式。
 
-所以我自己做了 Claude Code 外掛 `model-relay`，把各家模型直接註冊成子代理，再視需求搭配輕量桌面程式 `magpie`，把不同廠牌統一轉成 Claude Code 收得懂的訊息規格。
+model-relay 是我自己寫的，因為以前每次想換模型都得去改設定檔，而且一改，所有開著的 Claude Code 視窗都會跟著換，實在太累了。
 
-設定好之後，我要寫文章或做交叉審查時，只要在同一個視窗說一句「給 Gemini 潤一次」，主線就會直接派出 Gemini 子代理去處理；Claude 本家的 Fable、Opus、Sonnet、Haiku 照常可用。
+## 什麼情況下會需要用到多個模型？
 
-下面帶你看懂「`model-relay`（派工調度台）＋ `magpie`（跨廠牌翻譯與訂閱總機）」怎麼分工、幫你擋掉哪些相容性問題。讀到安裝那一節時，把整理好的提示詞貼給 Claude Code，AI 就會一步步帶你把環境配好。
+如果你現在用一家 AI 就能把事情做完，也沒遇到什麼瓶頸，我覺得不用急著搞多模型分工，搞不好你根本不需要。
 
----
+我自己會在這三種情況混用不同家的模型：
 
-## 為甚麼不直接改設定檔，而要拆成 `model-relay` 與 `magpie` 兩層？
+1. 各家模型擅長的事情不太一樣，例如文章寫完之後請 Gemini 潤一次，或是讓 GPT 來審查 Claude 做出來的東西。
+2. 有些雜事根本用不到最強的模型，交給便宜一點的模型處理，省下來的額度還可以拿去做其他事情。
+3. 即使沒有訂閱 Claude，也可以透過其他模型，繼續使用自己已經調整好的 Claude Code。
 
-**直接修改 Claude Code 的全域設定檔會把所有視窗與內建工具綁死，拆成「派工調度台」與「跨廠牌翻譯總機」兩層，才能做到單視窗切換、按任務指派子代理，而且不弄壞既有功能。**
+## 你需要裝哪些東西？
 
-很多人第一次想在 Claude Code 裡接別家模型時，直覺會去改全域設定檔裡的連線網址（`~/.claude/settings.json` 的 `ANTHROPIC_BASE_URL`）。但實際改下去，馬上會撞上三個問題：
+這取決於你想接的模型有沒有支援 Claude 的訊息格式（Anthropic `/v1/messages`）。
 
-1. **所有視窗被一起換掉**：電腦上每一個開著的 Claude Code 視窗都會被迫換成同一個外部模型，沒辦法只切換眼前這一個工作視窗。
-2. **主線與子代理綁在一起**：沒辦法讓對話主線繼續用最穩的 Claude Opus 統籌，同時只把潤稿、查資料或第二意見審查派給 Gemini、GPT 或便宜模型。
-3. **內建工具與手機遙控容易失靈**：手機遠端遙控（Remote Control）一旦發現連線網址被改掉就會拒絕連線，外部模型遇到專屬的網頁搜尋或外掛工具時也常直接報錯。
+| 你想接的模型 | 要裝什麼 | 需要準備什麼 |
+| --- | --- | --- |
+| GLM（z.ai）、DeepSeek、Kimi、MiniMax、OpenRouter | model-relay | 那一家的 API 金鑰 |
+| GPT | model-relay ＋ magpie | ChatGPT 訂閱 |
+| Gemini | model-relay ＋ magpie | Google AI Studio 的 API 金鑰 |
 
-`model-relay` 同樣會把這個網址指向本機的轉發站，差別在轉發站預設把請求原樣交給 Claude，只有你點名的子代理、切換過的視窗和你設定的分流規則才走外部模型（第一家接進來的模型，會預設成 Claude 額度滿時的接手者），所以上面三個問題都能各別解掉。
+這兩個工具都在你自己的電腦上執行，[model-relay](https://github.com/cablate/model-relay) 負責決定每個請求要送去哪一家，[magpie](https://github.com/yetone/magpie) 則是把不同家的訊息格式轉成 Claude Code 看得懂的樣子。
 
-所以我把方案拆成 [`cablate/model-relay`](https://github.com/cablate/model-relay) 與 [`yetone/magpie`](https://github.com/yetone/magpie) 兩層。如果你的目標模型本來就支援 Claude 訊息規格（如 Zhipu GLM、DeepSeek、Kimi、MiniMax 或 OpenRouter），**只裝 `model-relay` 就能直連**，連 `magpie` 都不用裝（直連 `/v1/messages`）。當你想接 OpenAI、Gemini，或直接共用你已付費的 ChatGPT 方案（用 OpenAI 官方的 Codex 工具登入同一個帳號即可，不用另外買）時，才需要加上輕量桌面程式 `magpie` 當跨廠牌翻譯與訂閱總機，統一轉成 Claude 訊息規格。
+第一次設定的話，我會建議先挑一家來接，確定能正常使用之後再加第二家，不然到時候出了問題，你還得花時間搞清楚是哪一家、哪個環節出了錯。
 
-<figure class="article-diagram">
-  <div class="article-diagram__scroll">
-    <svg viewBox="0 0 760 320" role="img" aria-labelledby="relayCompareTitle">
-      <title id="relayCompareTitle">直接修改全域設定檔與使用 model-relay 搭配 magpie 分工的同屏對照</title>
-      <rect x="0" y="0" width="760" height="320" rx="8" fill="#fffdf8" stroke="#d7d1c6" stroke-width="1"/>
-      <text x="24" y="30" font-size="14" font-weight="700" fill="#253047">在 Claude Code 混用多家模型：直接改全域設定檔 vs model-relay ＋ magpie 分工</text>
-      <text x="24" y="58" font-size="12.5" font-weight="700" fill="#b4352f">❌ 直接改全域設定檔：所有視窗綁在一起，主線與分身助手無法各自選模型</text>
-      <rect x="24" y="70" width="210" height="62" rx="6" fill="#fff1ef" stroke="#b4352f" stroke-width="1.5"/>
-      <text x="129" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#b4352f">改全域設定檔</text>
-      <text x="129" y="116" text-anchor="middle" font-size="11.5" fill="#5f687a">所有開著的視窗一起被換掉</text>
-      <path d="M234 101 H266" stroke="#b4352f" stroke-width="2" fill="none"/>
-      <polygon points="266,96 274,101 266,106" fill="#b4352f"/>
-      <rect x="274" y="70" width="220" height="62" rx="6" fill="#fff1ef" stroke="#efb4ae" stroke-width="1.5"/>
-      <text x="384" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#b4352f">主線與子代理綁死</text>
-      <text x="384" y="116" text-anchor="middle" font-size="11.5" fill="#5f687a">無法主線跑 Opus、分身派別家</text>
-      <path d="M494 101 H526" stroke="#b4352f" stroke-width="2" fill="none"/>
-      <polygon points="526,96 534,101 526,106" fill="#b4352f"/>
-      <rect x="534" y="70" width="202" height="62" rx="6" fill="#fff1ef" stroke="#efb4ae" stroke-width="1.5"/>
-      <text x="635" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#b4352f">內建工具容易失效</text>
-      <text x="635" y="116" text-anchor="middle" font-size="11.5" fill="#5f687a">網頁搜尋、外掛工具與手機遙控易斷</text>
-      <line x1="24" y1="154" x2="736" y2="154" stroke="#d7d1c6" stroke-width="1" stroke-dasharray="4 4"/>
-      <text x="24" y="180" font-size="12.5" font-weight="700" fill="#26734f">✅ 現在做法：Claude Code → model-relay（派工調度台）→ 直連或經 magpie（跨廠牌翻譯總機）</text>
-      <rect x="24" y="192" width="210" height="72" rx="6" fill="#f1edff" stroke="#6248c8" stroke-width="1.5"/>
-      <text x="129" y="216" text-anchor="middle" font-size="13" font-weight="700" fill="#6248c8">① Claude Code 主視窗</text>
-      <text x="129" y="236" text-anchor="middle" font-size="11.5" fill="#253047">打 /provider 只切眼前視窗</text>
-      <text x="129" y="252" text-anchor="middle" font-size="11.5" fill="#5f687a">一句話點名派各家分身助手</text>
-      <path d="M234 228 H266" stroke="#6248c8" stroke-width="2" fill="none"/>
-      <polygon points="266,223 274,228 266,233" fill="#6248c8"/>
-      <rect x="274" y="192" width="228" height="72" rx="6" fill="#eef7f1" stroke="#26734f" stroke-width="1.5"/>
-      <text x="388" y="216" text-anchor="middle" font-size="13" font-weight="700" fill="#26734f">② model-relay（派工調度台）</text>
-      <text x="388" y="236" text-anchor="middle" font-size="11.5" fill="#253047">自動註冊子代理、額度滿當場接手</text>
-      <text x="388" y="252" text-anchor="middle" font-size="11.5" fill="#26734f">保住搜尋、外部工具與手機遙控</text>
-      <path d="M502 228 H534" stroke="#26734f" stroke-width="2" fill="none"/>
-      <polygon points="534,223 542,228 534,233" fill="#26734f"/>
-      <rect x="542" y="192" width="194" height="72" rx="6" fill="#eef7f1" stroke="#26734f" stroke-width="1.5"/>
-      <text x="639" y="216" text-anchor="middle" font-size="13" font-weight="700" fill="#26734f">③ magpie（翻譯與訂閱總機）</text>
-      <text x="639" y="236" text-anchor="middle" font-size="11.5" fill="#253047">把各家模型轉成 Claude 規格</text>
-      <text x="639" y="252" text-anchor="middle" font-size="11.5" fill="#26734f">直接沿用已登入的 ChatGPT 訂閱</text>
-      <text x="24" y="294" font-size="12" fill="#5f687a">💡 支援 Claude 規格的服務可由 model-relay 直連；需轉規格的則交給 magpie，並由 model-relay 在背景自動啟動。</text>
-    </svg>
-  </div>
-  <figcaption>上方是直接改全域設定檔的三個限制；下方由 model-relay 負責視窗與子代理調度，並視模型需求直連或交給 magpie 統一轉換規格與收攏訂閱。</figcaption>
-</figure>
+## 用 ChatGPT 或 Gemini 的訂閱來接，會不會被停權？
 
----
+如果你打算直接使用訂閱方案的額度，這件事要在安裝之前先搞清楚，因為每一家的規定不一樣，也可能會變動。
 
-## 跨廠牌轉換訊息規格這層，為甚麼我推薦直接裝 `magpie`？
+Google 的規定寫得很清楚，[Gemini CLI 的官方問答](https://geminicli.com/docs/resources/faq/)提到，透過第三方工具借用 Gemini CLI 的登入來存取服務，違反使用條款，帳號可能會被停用。如果要在其他工具裡使用 Gemini，可以使用 Google AI Studio 或 Vertex AI 的 API 金鑰。
 
-**因為 [`magpie`](https://usemagpie.ai) 是約 30 MB 的輕量桌面程式，點兩下就能在選單列把各家模型與電腦裡已登入的 ChatGPT 訂閱轉成 Claude 訊息規格，完全不用自己配 Python 環境。**
+所以即使 magpie 有提供登入 Gemini 帳號的方式，我還是會建議你使用 API 金鑰，按用量付費。
 
-前陣子有讀者在 Threads 留言問我：「想拿來接 Gemini，剛剛讓 Claude 跑一下說需要架 `LiteLLM` 轉，是這樣嗎？」我直接推薦他改用 `magpie`。
+OpenAI 這邊，[官方文件](https://developers.openai.com/siwc/quickstart)有開放符合資格的 Plus、Pro 用戶，在開源工具裡使用 ChatGPT 方案的額度，但工具也必須照它規定的方式串接。
 
-伺服器端用的 Python `LiteLLM` 要自己顧環境與長篇設定檔；相比之下，開源的 `magpie`（`yetone/magpie`）在個人電腦上有四個直接省力的亮點：
+我自己的 GPT 是用 ChatGPT 訂閱接的，不過我沒有查到 OpenAI 點名認可 magpie，如果你不想冒這個風險，就改用 OpenAI 的 API 金鑰。
 
-1. **免配環境的輕量桌面程式，自動轉好訊息規格**：約 30 MB 的單一桌面程式，常駐在桌面選單列（Mac 右上角、Windows 右下角系統列；本機服務預設跑在 `127.0.0.1:3425`）。勾選模型後，它會把串流打字、工具呼叫（Tool Calls）與推理過程一併轉成 Claude Code 收得懂的訊息規格（`/v1/messages`）。
-2. **直接共用電腦裡已登入的 ChatGPT 訂閱，不用再買一筆 API**：只要電腦裡的 Codex 工具已登入你的 ChatGPT 付費帳號，或已登入 GitHub Copilot，`magpie` 會自動偵測並把 `gpt-6.1-sol`、`gpt-6.1-terra`、`gpt-6-luna` 變成 Claude Code 可呼叫的模型。DeepSeek、Zhipu GLM、Kimi、MiniMax 與官方 Google AI Studio（Gemini）也有現成選單，貼上金鑰即可啟用。
-3. **多帳號自動輪替，一眼看清剩餘額度**：支援優先用仍有額度、最快重置的訂閱（`smart` 策略）或主帳號用完換下一組（`order` 策略），同一段對話預設也會盡量留在同一帳號，保住提示詞快取（Prompt Cache）。想看各家剩餘額度，點開選單列或打一行指令就能查看（`magpie quota`）。
-4. **資料出門前先在本機遮罩敏感金鑰**：隱私遮罩預設關閉，到 `Settings → Privacy` 打開後，送出前會先在本機把符合規則的 API 金鑰等字串換成安全代號（如 `{{API_KEY_...}}`），收到回覆時再自動換回真值。規則偶爾會判錯，可到 `Insights → Masking` 查紀錄。它保護的是這些敏感字串，要限制子代理能讀哪些檔案，做法在文末常見問題第 1 題。
+## 第一步：接 GPT 或 Gemini 的人，先裝 magpie
 
-搭配 `model-relay` 的自動啟動設定後（設定檔開啟 `launch`），以後開 Claude Code 時若 `magpie` 還沒開，`model-relay` 會在背景自動拉起它。
+如果你要接的是 GLM、DeepSeek 這類可以直接使用 Claude 訊息格式的模型，跳到第二步就好。
 
----
+到 [usemagpie.ai](https://usemagpie.ai) 下載並安裝桌面版，打開之後進到 **Providers → Add provider**：
 
-## 裝好之後，`model-relay` 在日常工作裡怎麼幫我們調度與防呆？
+- **GPT**：用 ChatGPT 訂閱登入，如果你電腦上的 Codex 已經登入過，magpie 會自己找到。
+- **Gemini**：選 Google Gemini，貼上從 Google AI Studio 申請的 API 金鑰。
 
-**`model-relay` 會把你接進來的外部模型自動註冊成可點名的子代理，並提供單視窗切換、雜活自動分流、額度滿自動備援，同時在底層幫外部模型修補四個水土不服的問題。**
+加完之後，在終端機執行 `magpie models`，確認清單裡有出現你剛才加入的模型。
 
-當各家模型都接進 `model-relay` 之後，我最常用這三種分工把各家額度用起來：
+如果終端機找不到 `magpie` 這個指令，就直接去桌面版的模型清單看，如果連那裡都找不到模型，再回到 Providers 確認登入或金鑰的設定有沒有成功。
 
-1. **一句話點名派各家子代理，把零星額度用光**：不用手寫設定檔，系統會自動註冊好子代理（如 `model-relay:gpt-sol`、`model-relay:gemini`、`model-relay:glm`、`model-relay:deepseek`）。像有讀者分享的，自己訂了 Claude、公司又給了零星 GPT 額度，以前懶得另開視窗就放著浪費，現在直接在同一個畫面叫 GPT 子代理檢查，完全不用斷工作流。我寫文章或審架構時，也常直接說「給 Gemini 潤一次」或同時派多家平行審查。
-2. **日常讀檔與搜尋雜活，自動分流給便宜模型**：翻找檔案、整理日誌或初步摘要不需要動用最貴的模型。設定好輕量模型別名後（執行 `/provider alias haiku glm` 或 `deepseek`），日常雜活就會自動導給便宜快速的模型。
-3. **單視窗隨時切換主線，Claude 額度滿了當場接手**：打 `/provider` 點面板上的按鈕，就能只切換眼前這一個視窗的模型（用鍵盤就先按 `ctrl+x tab`，再按 `1–9` 切換或 `p` 測試）。萬一撞上 Claude 的 5 小時額度上限（HTTP 429 錯誤），備援名單會當場接手（`failover.chain`），接手的模型能力與 Claude 不同，重要工作完成後自己再看一次；就算沒訂閱 Claude，也能透過其他模型照常使用培養已久的 Claude Code 工作環境。
+另外，magpie 裡面有一個 **Agents** 頁，也可以直接替 Claude Code 選模型，但這次不要去動它。因為它會修改 Claude Code 的 `~/.claude/settings.json`，而 model-relay 也會用到這個設定檔，這次交給 model-relay 管理就好。
 
-<figure class="article-diagram">
-  <div class="article-diagram__scroll">
-    <svg viewBox="0 0 760 280" role="img" aria-labelledby="subagentDispatchTitle">
-      <title id="subagentDispatchTitle">用 model-relay 混搭主線、各家子代理、雜活分流與額度滿自動備援的調度圖</title>
-      <rect x="0" y="0" width="760" height="280" rx="8" fill="#fffdf8" stroke="#d7d1c6" stroke-width="1"/>
-      <text x="24" y="30" font-size="14" font-weight="700" fill="#253047">把各家模型額度用滿的調度台：主線控場 ＋ 點名派子代理 ＋ 雜活自動分流 ＋ 額度滿自動備援</text>
-      <rect x="24" y="56" width="190" height="146" rx="8" fill="#f1edff" stroke="#6248c8" stroke-width="1.5"/>
-      <text x="119" y="86" text-anchor="middle" font-size="14" font-weight="700" fill="#6248c8">① 當前對話主線</text>
-      <text x="119" y="110" text-anchor="middle" font-size="12" fill="#253047">打 /provider 選模型切換</text>
-      <text x="119" y="132" text-anchor="middle" font-size="11.5" fill="#5f687a">只改眼前這個視窗</text>
-      <text x="119" y="152" text-anchor="middle" font-size="11.5" fill="#5f687a">隔壁終端機照跑原本模型</text>
-      <text x="119" y="178" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6248c8" style="font-family:var(--font-mono)">Opus / GPT / Gemini / GLM</text>
-      <path d="M214 96 H292" stroke="#6248c8" stroke-width="2" fill="none"/>
-      <polygon points="292,91 300,96 292,101" fill="#6248c8"/>
-      <text x="256" y="86" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6248c8">點名派工</text>
-      <rect x="300" y="56" width="436" height="68" rx="8" fill="#f1edff" stroke="#b8afc9" stroke-width="1.5"/>
-      <text x="318" y="82" font-size="13" font-weight="700" fill="#6248c8">② 自動變成子代理：model-relay:gpt-sol / gemini / glm</text>
-      <text x="318" y="106" font-size="12" fill="#253047">免手寫設定檔，直接說「給 Gemini 潤一次」或平行多模型審查</text>
-      <path d="M214 166 H292" stroke="#26734f" stroke-width="2" fill="none"/>
-      <polygon points="292,161 300,166 292,171" fill="#26734f"/>
-      <text x="256" y="156" text-anchor="middle" font-size="11.5" font-weight="700" fill="#26734f">自動轉彎</text>
-      <rect x="300" y="134" width="436" height="68" rx="8" fill="#eef7f1" stroke="#26734f" stroke-width="1.5"/>
-      <text x="318" y="160" font-size="13" font-weight="700" fill="#26734f">③ 雜活分流與額度備援：讀檔搜尋交給便宜模型 ＋ 撞牆自動接手</text>
-      <text x="318" y="184" font-size="12" fill="#253047">日常搜尋摘要自動走 GLM / DeepSeek；Claude 額度滿了當場換手不中斷</text>
-      <rect x="24" y="220" width="712" height="42" rx="6" fill="#f8f5ed" stroke="#d7d1c6"/>
-      <text x="380" y="246" text-anchor="middle" font-size="11.5" font-weight="700" fill="#253047">🛡️ 雙重核對子代理有沒有偷跑回高價模型，並完整保留外掛工具、網頁預覽、Chrome 與手機遙控</text>
-    </svg>
-  </div>
-  <figcaption>主線可隨時用 /provider 單視窗切換，底下同時支援一句話點名派出各家子代理、把日常搜尋雜活導給便宜模型，以及在 Claude 額度滿時當場接手。</figcaption>
-</figure>
+## 第二步：安裝 model-relay
 
-此外，Claude Code 有不少專為自家模型設計的內部機制，外部模型直接連常會水土不服。下表是 `model-relay`（v0.7.5+）在背後自動幫你修好的四個問題，裝好就會生效，想直接動手可以跳到下一節：
-
-| 你在畫面上遇到的怪現象 | 為甚麼外部模型會卡住？ | `model-relay` 在背後怎麼幫你修好？ |
-|---|---|---|
-| **聊到第二輪突然失憶，或中途重連的外掛工具消失** | Claude Code 第二輪起只傳對話差額與新增工具，外部模型看不懂這種縮寫格式。 | 自動讓外部模型收到完整的對話紀錄與工具清單，中途重連的外部工具（MCP）也會放回去（處理 `message-threads` 與 `tool_addition`）。 |
-| **無法抓網頁內容（`WebFetch`）或呼叫外掛工具，直接報錯** | 系統預設使用自家的按需查工具指令與快取標記，別家模型收到不認識的欄位會拒絕執行。 | 自動把按需尋找工具的指令轉成外部模型能直接呼叫的形式，並依供應商設定拿掉對方不認得的附加欄位（改寫 `ToolSearch`；`stripCacheControl` 剝除 `cache_control`，下方提示詞會幫你打開）。 |
-| **明明點名派 Gemini 子代理，帳單卻還是扣在 Claude 上** | 若設定檔設了允許模型白名單（`availableModels`）卻漏填外部模型，系統會默默換回預設的 Claude 模型。 | 在子代理啟動前與結束時雙重核對，被系統偷換就跳警告，提醒你把模型補進白名單。 |
-| **手機遠端遙控（Remote Control）被鎖死，且狀態列顯示舊名字** | 手機遙控一旦發現預設連線網址被改動就會拒絕啟動。 | 打 `/provider rc on` 改走本機代理模式（新開的對話才生效）：模型請求照樣分流，手機遙控的流量直接交給 Anthropic。狀態列要用支援的自訂 statusline 才會顯示實際模型。 |
-
----
-
-## 怎麼從零裝起來？三步完成，直接貼這段提示詞讓 AI 自動配到好
-
-**先裝好 `magpie` 與 `model-relay` 兩個工具，再把下方的設定提示詞一個字都不用改、整段貼給 Claude Code，AI 就會偵測你開通的模型，問過你之後把設定寫好。**
-
-這裡假設你已經裝好 Claude Code。不用擔心手改 JSON 設定檔會打錯字，照著下面三步走就能交給它自動配好：
-
-## 第一步：安裝 `magpie` 並登入你想用的模型
-
-Windows 與一般使用者直接到 [`usemagpie.ai`](https://usemagpie.ai) 下載桌面版最省事；macOS 或 Linux 使用者可在終端機執行：
-
-```bash
-# macOS / Linux 終端機安裝（Windows 與一般使用者直接從 usemagpie.ai 下載桌面版最省事）
-curl -fsSL https://usemagpie.ai/install.sh | sh
-```
-
-打開 `magpie` 後，到選單的 `Providers → Add provider` 加模型：
-
-1. **想用已付費的 ChatGPT**：電腦裝過 Codex 工具並已登入的話，`magpie` 會自動抓到；沒裝過就在這個畫面直接登入訂閱。
-2. **想加 Gemini、GLM、DeepSeek**：挑廠商、貼上金鑰。Gemini 的金鑰到 Google AI Studio 申請，其他家到各自的官網後台申請。
-
-## 第二步：在 Claude Code 裡安裝 `model-relay` 外掛
-
-在終端機依序貼上這兩行指令安裝外掛（Claude Code 已經開著的話，裝完在對話框輸入 `/reload-plugins` 載入）：
+你的電腦需要有 Node.js 20 以上的版本，Claude Code 則需要 2.1.287 以上，接著在終端機執行這兩行：
 
 ```bash
 claude plugin marketplace add cablate/model-relay
 claude plugin install model-relay@model-relay
 ```
 
-## 第三步：整段複製提示詞貼給 Claude Code 自動設定
+如果你要直接接 GLM、DeepSeek 這類使用 API 金鑰的模型，記得先把金鑰設成環境變數，再打開 Claude Code，不然它會讀不到。
 
-外掛裝好後，把下面這段貼進 Claude Code。AI 會問你要加哪幾家、要不要開雜活分流與備援，並在寫入前請你確認。
+以 DeepSeek 為例：
+
+- Windows：執行 `setx DEEPSEEK_API_KEY "你的金鑰"`。
+- macOS：在 `~/.zshrc` 加上 `export DEEPSEEK_API_KEY="你的金鑰"`。
+
+設定完之後，把終端機和 Claude Code 都關掉重開。
+
+透過 magpie 接模型的人不用另外做這件事，登入或金鑰的設定已經在 magpie 裡處理好了。如果你的 Claude Code 原本就開著，輸入 `/reload-plugins` 就可以載入剛才安裝的外掛。
+
+## 第三步：直接讓 Claude 幫你設定模型
+
+接下來就不用自己去研究設定檔了，在 Claude Code 輸入 `/provider setup`，後面直接告訴它你想接哪個模型，以及你希望怎麼設定。
+
+如果你要直接接 DeepSeek，可以這樣寫：
 
 ```text
-請幫我把這台電腦上的 model-relay 外掛與 magpie 串接起來，讓我可以在 Claude Code 裡直接呼叫外部模型當子代理。請依序完成這 4 件事。修改任何設定檔前，先用白話告訴我要改甚麼，等我確認後再寫入。需要我自己輸入的指令，直接告訴我要打甚麼。
-
-1. 偵測我已開通的模型：檢查本機 magpie（預設 http://127.0.0.1:3425/v1/models；沒回應就先確認桌面版有開，或執行 magpie serve）目前有哪些模型，列出來問我要加入哪幾家。Google 的模型只用官方 AI Studio API Key，不要啟用 Antigravity 或 Gemini CLI 的訂閱轉發。
-2. 用 model-relay 的設定工具寫入（外掛安裝目錄裡的 tools/setup.mjs，或請我輸入 /provider setup；不要請我把金鑰貼進對話）：把我選定的模型加進 ~/.claude/model-relay.json 的 providers，每家都連向本機 magpie、模型 ID 用 magpie models 列出的名稱，並設定 stripCacheControl: true 與清楚的 agent.description，讓主對話能點名 model-relay:<名稱> 子代理。如果終端機能直接執行 magpie，再為每家加上 launch: { "command": "magpie", "args": ["serve"] }；不能就告訴我，請我平常開著桌面版。
-3. 問過我才決定的兩件事：要不要把日常雜活（haiku）交給最便宜的模型；Claude 額度滿時由哪家接手。設定工具會把第一家加進 failover.chain，我不要備援就把它清空，完成後列給我核對。
-4. 檢查與實測：如果 ~/.claude/settings.json 設了 availableModels，把新增的外部模型補進去，避免子代理被默默換回 Claude。接著請我執行 /reload-plugins，再跑 /provider doctor --ping（轉發站還沒讀到新設定時先跑 /provider restart），確認每家模型都亮綠燈，最後用白話告訴我平常怎麼點名呼叫它們。
+/provider setup 加入 deepseek，金鑰在環境變數 DEEPSEEK_API_KEY，先不要改 haiku 的去向，也不要設定額度備援
 ```
 
----
+如果你要透過 magpie 接 Gemini，可以這樣寫：
 
-## 常見問題：設定與日常使用的三個實戰疑問
+```text
+/provider setup 透過本機的 magpie（http://127.0.0.1:3425）加入 Gemini，名稱用 gemini，token 填 magpie 當佔位就好。先列出 magpie 目前有哪些 Gemini 模型讓我選。agent.description 寫「潤稿與第二意見」。先不要改 haiku 的去向，也不要設定額度備援。改任何設定檔之前先告訴我要改什麼
+```
 
-**子代理不會帶著你的長篇對話出門，但它能讀哪些檔案要靠設定鎖住；尖離峰分流、帳號安全與生圖需求，也都有對應的簡單做法。**
+設定的過程中，不要把 API 金鑰直接貼進對話裡，Claude 也不應該跟你要金鑰。
 
-## 1. 說一句「給 Gemini 潤一次」，會不會把整個專案都送過去？
-不會整包送，但要看它有沒有自己去翻。子代理在獨立對話裡啟動，不帶你的長篇歷史對話，靠主線交辦的任務開工；不過它預設繼承主線的工具，有權限就能自己讀專案裡的檔案。碰到客戶資料時，在 `model-relay` 把該子代理的工具限制成你要的範圍（`providers.<name>.agent.tools`），不給能執行指令的工具，再掛一道工具攔截規則（`PreToolUse` Hook）鎖住可讀的資料夾，這兩件事都可以直接請 Claude 幫你設定；API 金鑰這類字串再交給 `magpie` 的隱私遮罩在送出前換成代號。
+等它設定完成之後，執行下面這個指令，檢查模型到底有沒有接成功：
 
-## 2. 可以設定離峰時段優先用 DeepSeek、尖峰時段改用 Codex 嗎？
-可以，直接請 Claude 幫你針對子代理呼叫設一條工具攔截規則（Hook）最穩：若離峰時段呼叫了非 DeepSeek 模型，或尖峰時段誤叫了 DeepSeek，規則就直接擋下並要求改派正確模型。詳細設定可參考〈[寫在 CLAUDE.md 也攔不住？為甚麼你叫子代理用便宜模型，帳單還是扣在最貴的 Opus 上](/articles/subagent-model-hook-guard/)〉。
+```text
+/provider doctor --ping
+```
 
-## 3. 用訂閱轉接會有被封號的風險嗎？想叫外部模型生圖怎麼辦？
-分廠牌看最清楚：Google Gemini 我一律只走官方 Google AI Studio 的 API 金鑰，不使用非官方訂閱反代以免帳號被封鎖；OpenAI 的 ChatGPT（Codex）是官方開放第三方工具登入，我是這樣用；實際方案與授權範圍以 OpenAI 當下公告為準。至於生圖需求，因為 Claude Code 對話通道是傳文字與工具呼叫，只要請 Claude 在終端機呼叫外部指令（如 `codex` CLI 或生圖腳本）把圖存進資料夾即可。
+你要確認兩個地方：
 
-下次當你又準備切視窗、把同一段內容複製去別的網頁問另一家模型時，先停下來問自己兩件事：
-1. **這家模型支援 Claude 訊息規格嗎？**（支援就用 `model-relay` 直連；不支援或想共用已登入的 ChatGPT 訂閱，就交給 `magpie` 轉換。）
-2. **這件事要換主線，還是派個分身去跑就好？**（讓主線留在原地控場，直接點名子代理去跑，別再自己切視窗重貼背景。）
+- 有出現 `Config OK`。
+- 最下面 `Upstream ping` 的清單裡，你剛加入的那一家前面有 `✓`。
+
+如果看到 `⚠`，後面會告訴你原因和修正方式，最常見的情況就是讀不到 API 金鑰，或是忘記打開 magpie。
+
+## 先不要急著開啟額度備援
+
+你可能有注意到，上面兩個設定的範例，我都特別交代不要設定額度備援。
+
+因為第一個加進來的模型，預設會在 Claude 額度用完的時候自動接手，但不同模型的能力有落差，我們未必希望原本交給 Claude 做的事情，做到一半就被換成其他模型。
+
+如果你不希望發生這種情況，保險起見，再輸入一次 `/provider failover off` 把它關掉。
+
+## 第四步：派出第一個子代理
+
+找一份不含客戶資料或公司機密的文件來試，例如一篇已經寫好的文章草稿，我們先讓 Gemini 幫忙看看有沒有哪裡寫得不夠清楚。
+
+```text
+請派 model-relay:gemini 子代理，讀「草稿.md」，列出三個讀者可能看不懂的地方，附上原文句子和建議改法。
+
+不要讓它修改檔案，結果拿回來之後，由你告訴我哪幾點值得改、哪幾點不用理會。
+```
+
+如果你接的是其他模型，把 `gemini` 換成剛才設定時取的名稱就好。
+
+子代理在執行的時候，可以輸入 `/tasks`，確認它使用的是不是你指定的模型。確定整個流程都能跑通之後，平常就不用每次都寫這麼詳細，直接跟 Claude 說「給 Gemini 潤一次」就可以了。
+
+## 小心，它有可能偷偷換回 Claude
+
+如果你的 Claude Code 有設定 `availableModels`，也就是允許使用的模型清單，而你剛加進來的模型不在清單裡，Claude Code 會默默換成其他模型。
+
+你以為自己找了 Gemini 來給第二個意見，結果搞不好從頭到尾都是 Claude 在看。
+
+所以我在 model-relay 裡做了檢查，子代理開始和結束的時候都會核對一次使用的模型，如果跟指定的模型不一致，就會跳出提示。
+
+看到提示的話，跟 Claude 說「把這個模型的 ID 加進 availableModels」，然後再派一次就好。
+
+## 接好模型之後，還有三個實用的指令
+
+除了把模型當成子代理來派工，下面這幾個功能也可以直接透過指令來調整。
+
+## 1. 只換目前這個視窗的模型
+
+輸入 `/provider`，在輸入框上方出現的面板選擇你想使用的模型，就可以切換目前這個對話使用的模型，其他開著的視窗不會受到影響。
+
+不過如果你已經在一個很長的對話裡工作，這時候切回 Claude，它會需要重新讀取整段對話，額度也會用得比較多。
+
+## 2. 把雜事交給便宜一點的模型
+
+輸入 `/provider alias haiku deepseek`，原本會交給 Haiku 處理的工作，例如讀網頁時的摘要，就會改交給 DeepSeek。
+
+如果想改回原本的設定，輸入 `/provider alias haiku claude` 就好。
+
+## 3. 解決手機遠端遙控連不上的問題
+
+輸入 `/provider rc on`，再開一個新的對話，這個設定才會生效。
+
+如果你還想進一步限制 Claude 只能派哪些模型出去，可以搭配〈[用 Hook 強制檢查派工模型](/articles/subagent-model-hook-guard/)〉這篇文章裡的做法。
+
+## 我的檔案會不會被送到其他家 AI？
+
+會，而且你要注意的範圍不只有你指定它讀的那份檔案。
+
+子代理雖然看不到你跟 Claude 的整段對話，但 Claude 寫給它的交辦內容、你的 `CLAUDE.md`，還有子代理自己打開來讀的檔案，都會送到你指定的那一家去。
+
+因為子代理預設可以使用主對話的大部分工具，所以它也有能力自己去翻你工作區裡的檔案。
+
+如果你的工作區裡有客戶資料或公司機密，最直接的做法就是不要把那個資料夾交給外部模型。
+
+如果只是想讓其他模型幫忙看一段文字，可以請 Claude 在 model-relay 的設定裡限制那個子代理能用的工具，不讓它自己去翻檔案，由主對話把需要看的文字交給它就好。不過那段文字和你的 `CLAUDE.md` 還是會被送出去，這點要注意。
+
+另外，使用 magpie 的人，可以到 **Settings → Privacy & Security** 打開遮罩功能，它會先在你的電腦上把金鑰、密碼、Email 這類字串換成代號，再把內容送出去，這個功能預設是關閉的。
+
+但它能辨識的是有固定格式的字串，像是客戶名稱、合約內容這些機密資訊，就不能指望它幫你擋掉。
+
+## 不想用了，怎麼把 Claude Code 恢復原狀？
+
+model-relay 移除之後，背景的轉發程式還是會繼續跑，所以不要只解除安裝外掛就以為結束了，照下面的順序來做：
+
+1. 先執行 `/provider doctor`，記下 `Router health` 那一行的 `pid` 號碼。
+2. 如果你開過手機遙控，先執行 `/provider rc off`。如果有改過 haiku 的去向，就執行 `/provider alias haiku claude` 改回來。
+3. 在終端機執行 `claude plugin uninstall model-relay@model-relay`。
+4. 打開 `~/.claude/settings.json`，刪掉 `ANTHROPIC_BASE_URL` 那一行，記得順手檢查前後的逗號，不要把設定檔的格式弄壞，不然 Claude Code 會讀不到設定。
+5. 關掉所有 Claude Code 視窗，再停掉第一步記下來的程式，Windows 執行 `taskkill /PID 號碼 /F`，macOS 執行 `kill 號碼`。
+
+最後重新打開 Claude Code，確認可以正常對話，就代表已經回到原本直接連 Claude 的狀態。
+
+## 接了這麼多模型，接下來要怎麼分工？
+
+我覺得接好不同家的模型之後，比較值得花時間研究的是，手上的哪些工作值得交給其他模型做？我又希望它做完之後，帶什麼東西回來給我？
+
+關於這部分，我另外整理了一篇〈[AI 子代理該怎麼用？派工前先搞清楚你要換回什麼](/articles/subagent-what-to-get-back/)〉，接好模型之後可以接著試試裡面的做法。

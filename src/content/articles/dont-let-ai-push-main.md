@@ -1,85 +1,173 @@
 ---
-title: "AI 幫你 push 完，正式站也跟著改了？三個勾讓 main 只能走 PR"
-description: "讓 Claude Code、Codex 幫忙 push，專案又接了 Vercel，推上 main 就直接正式部署。在 GitHub 勾三個選項讓 main 只能走 PR，並說明分支保護預設不管管理員、一個人開發為甚麼別勾 Require approvals。"
+title: "怎麼不讓 AI 直接推 main？用 GitHub Ruleset 鎖住，正式站只能走 PR 更新"
+description: "Claude Code、Codex 推上 main，正式站就跟著更新。這篇帶你在 GitHub 設定 Ruleset，讓 main 只能透過 PR 修改，附安全的測試指令，以及私人 repo 用不了時怎麼改 Vercel 的正式分支。"
 publishDate: 2026-11-05T00:45:00+08:00
+updatedDate: 2026-12-27
 category: AI工具實戰
 tags: [Claude Code, AI 工程實戰, 部署, GitHub]
-readingTime: 4
+readingTime: 6
 draft: false
-excerpt: "AI 在你電腦上 push，用的就是你的帳號，分支保護預設管不到管理員。勾三個選項，讓 main 只能走 PR、檢查過才合併，連你自己也不能繞過。"
+excerpt: "跟 AI 說不要推 main 不夠，要鎖在 GitHub。照六步設定 Ruleset，再安全地推一次看它被擋；免費帳號的私人 repo，改用 Vercel 的正式分支。"
 problemTag: "AI 推上 main 就直接上線"
 ---
-用 Claude Code、Codex 或 Cursor 寫程式，最煩的就是它改完順手 `git commit` 加 `git push`。終端機剛跑完，Vercel 正式部署通知就跳出來，還沒看它改了什麼，正式站已經更新了。
+如果你的專案接了 Vercel，而且 `main` 就是正式站的部署分支，我建議你直接去 GitHub 設定 Ruleset，讓 AI 不能直接推送到 `main`，所有改動都必須透過 PR 合併進去。
 
-解法很簡單，直接把 `main` 鎖在 GitHub 遠端就好。沒鎖前，AI 一行指令就換掉正式站；鎖住後，它改完只能先開 PR，等你看完 Vercel 預覽再按合併。
+PR（Pull Request）就是在改動合併進 `main` 之前提出的申請，你可以先看 Vercel 產生的預覽網站、等測試跑完，確認沒問題再合併上線。
 
-## 口頭交代跟本地擋，為什麼還不夠穩
+不過，限制 AI 直接推送和限制 AI 自己合併 PR 是兩件事，這篇會一起處理，最後也會教你怎麼實際驗證規則有沒有生效。
 
-很多人一開始會在對話裡交代 AI 改完別 push，但口頭約定根本攔不住送出去的指令。只要 AI 判斷這輪任務結束了，照樣有可能直接推上遠端。
+## 為什麼光在專案裡寫「不要推 main」不夠？
 
-在 Claude Code 官方 repo 的 [issue #74844](https://github.com/anthropics/claude-code/issues/74844) 裡，就有人回報明明喊了 "stop everything"，改動還是直接被合進 `main`，連分支都被刪掉。
+寫給 AI 看的規則，它有可能會忘記，尤其當你同時開了好幾個 Agent，也不見得每個 Agent 都有收到完整的指示。
 
-如果想先在本機擋一層，Claude Code 可以照 [Hooks 官方文件](https://code.claude.com/docs/en/hooks) 用 `PreToolUse` 攔 `git push`。但這只管得到 Claude Code，換用 Cursor 或 Codex 就失效了。
+Claude Code 的官方 repo 就有[一則使用者回報](https://github.com/anthropics/claude-code/issues/74844)，他都已經要求停止所有動作了，背景的另一個 Agent 還是把沒看過的改動合併進 `main` 並推了上去。
 
-最硬、最不挑工具的防線，還是直接鎖在 GitHub 遠端。只要推同一個 repo，不管換哪套工具都會被擋下來。
+所以我會直接在 GitHub 這一端設限制，不管你用的是 Claude Code、Codex 還是 Cursor，只要是往同一個 repo 的受保護分支推送，都得遵守這條規則。
 
-## GitHub 兩條設定路：新版 Rulesets 跟舊版 Classic
+## 在 GitHub 設定 Ruleset，照這六步做
 
-GitHub 目前有兩條路可以鎖 `main`。新專案直接用新版 Rulesets 最省事；舊專案如果還在用 Classic 頁面，要小心它預設放行管理員的坑。
+Ruleset 是 GitHub 用來限制分支可以怎麼被修改的功能，要設定它，你需要有這個 repo 的管理權限。
 
-| 比較項目 | 新版 Rulesets（2026 主推） | 舊版 Classic |
-| --- | --- | --- |
-| 設定路徑 | `Settings → Rules → Rulesets` | `Settings → Branches` |
-| 管理員權限 | 預設連管理員一起擋 | 預設放行管理員，漏勾等於白設 |
-| 必開設定 | 切 `Active`、開 PR 與狀態檢查 | 一定要勾滿三格（含禁止繞過） |
-| 暫時關掉 | 切 `Disabled` 就好，不用刪規則 | 舊介面較多專案沿用，但易踩坑 |
+另外要注意方案的限制，GitHub Free 只有公開的 repo 可以使用 Ruleset，私人 repo 要 Pro 以上的方案，舊版的分支保護也是一樣。如果你用的是免費帳號加私人 repo，可以直接跳到後面改 Vercel 正式分支的做法。
 
-## 作法一：新版 Rulesets（最省事）
+1. 打開 repo 頁面，進到 `Settings`，在左側找到 `Rulesets`，按 `New ruleset`，選擇 `New branch ruleset`。
+2. 取一個自己看得懂的名字，例如「main 只能走 PR」，接著把 `Enforcement status` 改成 `Active`。預設是 `Disabled`，忘了改這個，後面設再多東西都沒用。
+3. `Bypass list` 留空，這份名單上的人可以繞過規則。如果 AI 在你的電腦上用的是你的 GitHub 帳號，你把自己加進去，AI 也就跟著繞過去了。
+4. 在 `Target branches` 按 `Add target`，選擇預設分支，確認顯示的是你的正式站正在使用的分支。
+5. 勾選 `Require a pull request before merging`。如果你是一個人開發，需要幾個人核准的欄位維持 0 就好，GitHub 不允許 PR 的作者核准自己的 PR，設成 1 會把自己卡住。
+6. 保留原本已經勾選的禁止刪除和禁止強制推送，按下建立。
 
-新開的專案直接走新版 Rulesets 最省事。打開 GitHub 專案頁面之後，照著下面這個順序點過去就行了：
+建立完成後，回到清單確認這條 Ruleset 的狀態是 `Active`，如果還是 `Disabled`，記得回到第二步改過來。
 
-1. 進到 `Settings → Rules → Rulesets → New branch ruleset`。
-2. 把 `Enforcement status` 切到 `Active`（新建預設是 `Disabled`，沒切換就直接存檔會沒生效）。
-3. 套用目標選 `Default branch`，一般就是 `main`。
-4. 開啟 `Require a pull request before merging`，強制改動一律走 PR。
-5. 開啟 `Require status checks to pass`，沒寫自動測試的話，選 Vercel 回報的部署狀態即可。
+## 順便讓測試沒過的 PR 無法合併
 
-Rulesets 最大的好處，是預設連 repo 管理員都不能繞過，除非你自己把 admin 加進 Bypass list。想暫時關掉時直接切 `Disabled` 就好，不用整條刪掉。
+如果你的 PR 本來就會跑測試或 Vercel 部署，我建議一起勾選 `Require status checks to pass`，再把你要求必須通過的檢查名稱加進去。這樣就算有人開了 PR，只要檢查沒過，一樣不能合併。
 
-## 作法二：舊版 Classic（避開管理員大坑）
+如果你找不到檢查的名稱，可以先開一個 PR 讓檢查成功跑過一次，再回來設定，因為 GitHub 只會列出這個 repo 最近七天內成功過的檢查。
 
-如果舊專案還在用 Classic 頁面，路徑在 `Settings → Branches → Add classic branch protection rule`，分支名稱填 `main`。
+如果你目前什麼檢查都還沒做，這一項可以先不勾，不影響前面限制直接推送的規則。
 
-舊版有個大坑，就是預設放行管理員。自己的 repo 你就是管理員，AI 在你電腦推的時候用的是你的帳號，只勾前兩格根本擋不住。走 Classic 下面這三格一定要勾滿：
+## 免費帳號的私人 repo，先把 Vercel 的正式分支分開
 
-1. `Require a pull request before merging`：擋掉直接推 `main`。
-2. `Require status checks to pass before merging`：檢查或 Vercel 部署沒過就不能合。
-3. `Do not allow bypassing the above settings`：少了這格，你跟 AI 照樣推得上去，前面等於白設。
+如果你現在用不了 Ruleset，還有一個做法，就是讓 `main` 不再直接連著正式站。
 
-## 一個人開發別勾 Require approvals
+先從 `main` 開一條叫 `production` 的分支並推上去，接著到 Vercel 專案的 `Settings`，找到 `Environments`，點進 `Production`，在 `Branch Tracking` 把分支名稱改成 `production` 後儲存。
 
-不管新版還是舊版，設定時都別勾 `Require approvals`（需要他人核准）。GitHub 規定 PR 作者不能核准自己的 PR，一個人開發勾了會把自己鎖在門外，連自己都按不了合併。
+這樣之後 AI 推到 `main`，只會產生預覽網址，等你看過確認沒問題，再開一個從 `main` 到 `production` 的 PR，合併之後才更新正式站。
 
-## 在 CLAUDE.md 順手補一句，少讓 AI 撞牆
+要注意，這個做法並沒有真的鎖住分支，你還是得跟 AI 講清楚不能直接碰 `production`，但至少 AI 順手推 `main` 的時候，不會連正式站也一起更新了。
 
-GitHub 遠端鎖死後，AI 已經推不上去了。但為了省得它每次改完先撞牆報錯再重來，我會在 `CLAUDE.md` 或工具的規則檔（Cursor 放 `.cursor/rules`，Codex 放 `AGENTS.md`）補上這句：
+## 如果你以前就設過分支保護，記得多檢查一個選項
 
-```text
-改完先開一條新分支推上去，用 gh pr create 開 PR，不要直接推 main。
+到 GitHub repo 的 `Settings` 裡找到 `Branches`，如果你以前在這裡設過 `main` 的分支保護，記得檢查有沒有勾選 `Do not allow bypassing the above settings`。
+
+舊版的分支保護預設不限制管理員，而自己的 repo 通常自己就是管理員，沒有勾選這一項，AI 用你的帳號就還是有機會直接推上去。
+
+新舊兩種規則可以同時存在，也都會生效，不用急著把舊的刪掉。
+
+## 設完之後，真的叫 AI 推一次給你看
+
+我會建議你設完就直接測試，不要看到 GitHub 上顯示 `Active`，就以為 AI 一定推不上去了。
+
+不過，不要拿真的程式碼改動來測，萬一規則沒設好就真的上線了，我們用一個沒有內容的 commit 就好。
+
+先在專案資料夾的終端機執行：
+
+```bash
+git status --short
 ```
 
-如果電腦沒裝 `gh` CLI，把後半句改成「推上新分支後印出 GitHub 開 PR 網址讓我點」就好。遠端負責擋死，本地這句先跟 AI 講清楚規矩，它改完就會直接開新分支建 PR，跑起來順很多。
+確認什麼都沒印出來才繼續，如果有列出檔案，先把手邊的改動提交到自己的分支，因為已經 `git add` 的檔案會被一起提交，那就不是空的 commit 了。
 
-## 設完馬上測一次：看到 GH006 才算穩
+確認乾淨之後，把下面這段指令貼給 AI 執行，或自己執行也可以：
 
-規則存檔後別急著關掉網頁，直接叫 AI 試著推一次 `main`，親眼確認有跑到這三步才算真的鎖穩：
+```bash
+git fetch origin
+git switch -c test/main-lock origin/main
+git commit --allow-empty -m "test: 確認 main 不能直接推"
+git push origin HEAD:main
+```
 
-1. 直接推 `main` 時，終端機立刻跳 `GH006: Protected branch update failed` 退回。
-2. 改成開新分支提 PR 後，Vercel 只建預覽網址，不會動到正式站。
-3. 你自己看過預覽沒問題，再回 GitHub 按 Merge 上線。
+這幾行指令會從遠端最新的 `main` 開一條測試分支，建立一個空的 commit，再嘗試直接推到遠端的 `main`。
 
-## 走不走 PR，看你的專案階段
+如果規則有成功擋下推送，終端機會出現 `! [remote rejected]`，往上看，就找得到擋住它的規則：
 
-最後講一下我自己的立場。只要專案有正式環境與用戶，我一定鎖 PR，確保東西上線前自己有先看過 Vercel 預覽。
+- Ruleset 通常會顯示 `GH013: Repository rule violations found`。
+- 舊版分支保護會顯示 `GH006: Protected branch update failed`。
 
-如果你之後不只想驗 Vercel 部署狀態，還打算把自動測試也接進狀態檢查，可以接著看〈[AI 幫你寫的測試全綠，為甚麼上線還是壞掉？](/articles/ai-tests-false-safety-six-phase-overhaul/)〉。
+如果居然推上去了，就回去依序檢查規則是不是 `Active`、目標分支有沒有選對，以及自己是不是被加進了 `Bypass list`。因為我們用的是空的 commit，網站內容不會因此改變，頂多多部署一次。
+
+確認直接推送會被擋住之後，再來測試正常的開發流程能不能走得通：
+
+```bash
+git push -u origin test/main-lock
+```
+
+到 GitHub 用這條分支開一個 PR，看看 Vercel 有沒有產生預覽網址，以及正式站是不是維持原樣。確認完就把 PR 關掉、分支刪掉，不需要合併。
+
+## 等等，AI 還是可以自己開 PR、自己合併啊
+
+這是設定 Ruleset 之後很容易忽略的一件事，你要求了所有改動都必須經過 PR，但並沒有規定誰可以按下合併。
+
+如果 AI 能使用你已經登入的 GitHub 指令工具 `gh`，它一樣可以自己開 PR、自己合併 PR，甚至你的帳號有管理權限的話，它連 Ruleset 都可以自己關掉。
+
+另外，如果你的電腦上也登入了 Vercel 的指令工具，AI 還可以透過 `vercel --prod`，不經過 Git 就直接把手邊的程式碼部署到正式站。
+
+所以我會把開發流程寫進專案的 `CLAUDE.md`，如果你用的是 Codex，就放在 `AGENTS.md`：
+
+```text
+改完先開新分支推上去，再建立 PR，把 PR 網址和預覽網址給我。
+不要直接推 main，也不要合併 PR，合併由我自己在 GitHub 上按。
+不要用 vercel --prod 部署，也不要修改 GitHub 的分支規則。
+```
+
+如果你用的是 Claude Code，還可以直接透過權限設定，把常用的合併和正式部署指令擋下來。
+
+在專案的 `.claude/settings.json` 加上這段設定，如果原本就有其他設定，記得合併進去，不要整份蓋掉：
+
+```json
+{
+  "permissions": {
+    "deny": [
+      "Bash(gh pr merge *)",
+      "Bash(vercel --prod *)",
+      "PowerShell(gh pr merge *)",
+      "PowerShell(vercel --prod *)"
+    ]
+  }
+}
+```
+
+不過，這幾條規則擋的是 Claude 平常會使用的指令寫法，換一種寫法還是有機會繞過去。
+
+如果你的產品出事的代價很高，我會建議不要讓 AI 使用有 repo 管理權限的帳號，另外給它一個只有寫入權限的帳號，然後回到 Ruleset，把需要的核准人數改成 1，由你來核准 AI 開的 PR。
+
+也記得一起勾選 `Dismiss stale pull request approvals when new commits are pushed`，免得你看完程式碼、核准了 PR 之後，AI 又推了新的改動進去，卻還沿用你之前的核准。
+
+只是這樣設定之後，你自己開的 PR 也會需要另一個人核准。至於 Vercel 直接部署正式站的權限，則要另外管理，GitHub 的分支規則管不到這裡。
+
+## 如果 AI 已經把程式碼推上正式站了呢？
+
+先不要急著叫 AI 繼續改程式碼，這時候我會先請它把有問題的那次改動退回去，一樣透過 PR 處理。
+
+你可以直接把這段話給 AI：
+
+```text
+main 上的 [commit 編號] 還沒確認就上線了。
+請從最新的 main 開新分支，用 git revert 退回這次改動並建立 PR，不要改寫歷史，也不要強制推送。
+另外列出這次改動有沒有動到資料庫、寄出通知或呼叫外部服務，這些 revert 救不回來。
+```
+
+等你確認 PR 沒問題、合併上線之後，再打開正式站確認畫面有沒有恢復，接著處理 AI 列出來的其他影響。
+
+程式碼可以退回上一個狀態，但已經寄出去的通知、遺失的資料，都不是重新部署一次網站就能解決的。
+
+## 每個專案都需要這樣做嗎？
+
+如果只是還在自己電腦上玩的原型，直接推 `main` 我覺得沒差，我會要求走這套流程的前提，是這個專案已經有正式環境、有真實用戶在使用了。
+
+很多 Vibe Coder 沒有經歷過正式的軟體開發流程，不見得知道自己修改的功能會連帶影響哪些地方，AI 告訴你功能已經做完了，也不代表它適合直接上線。
+
+我自己不會省掉 PR 這個環節，因為有了預覽網站、CI 測試和分支保護，我可以在改動影響到真實用戶之前，先有機會發現問題，而不是等用戶遇到了問題才回頭處理。
+
+等你習慣走 PR 之後，下一步就是確認那些檢查真的有在檢查東西，可以接著看〈[AI 幫你寫的測試全綠，為甚麼上線還是壞掉？](/articles/ai-tests-false-safety-six-phase-overhaul/)〉。
