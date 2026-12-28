@@ -10,9 +10,9 @@ import { getOffer } from '../../config/offers';
 import '../../styles/library.css';
 
 const takeaways = [
-  '我平常用 AI 遇到哪些問題，後來怎麼解決',
-  '哪些工作值得交給 AI，哪些自己做比較快',
-  '有新的免費 PDF、課程或講座，也會寄給你',
+  '我平常在 Threads 分享怎麼用 AI、做產品，還有一個人經營事業的經驗。',
+  '想收到新資源、作品或活動的消息，可以留下 Email。',
+  '沒有固定寄送時間，隨時可以退訂。',
 ];
 // 送出後 KitForm 當場給的就是這一份，換禮物只改 offers.ts
 const gift = getOffer();
@@ -21,8 +21,8 @@ const gift = getOffer();
 <div class="sheets poster letter">
   <section class="sheet lib-hero" aria-labelledby="newsletter-card-title">
     <div class="lib-hero__text">
-      <BigLine as="h1" id="newsletter-card-title" text="Cab 的／AI 實戰／【電子報】" />
-      <ul class="letter-get" aria-label="你會收到">
+      <BigLine as="h1" id="newsletter-card-title" text="和我【保持聯繫】" />
+      <ul class="letter-get" aria-label="留下 Email 的用途">
         {takeaways.map((item) => <li>{item}</li>)}
       </ul>
     </div>
@@ -33,9 +33,21 @@ const gift = getOffer();
           <p>訂閱完，當場就能下載這份中文 PDF<strong>{gift.name}</strong></p>
         </div>
       )}
-      <KitForm />
+      <KitForm submitLabel="留下 Email" />
       <p class="letter-privacy"><a href="/privacy/">資料怎麼用</a></p>
     </div>
   </section>
   <slot />
 </div>
+
+<style>
+  .letter :global(#newsletter-card-title) { font-size: 2.125rem; line-height: 1.25; }
+  @media (max-width: 36rem) {
+    .letter .lib-hero__text, .letter .letter-form { padding: 1rem 1.25rem; }
+    .letter .letter-get { margin-top: .75rem !important; gap: .35rem; }
+    .letter .letter-get li { font-size: 1rem; line-height: 1.45; }
+    .letter .letter-form { gap: .75rem; }
+    .letter .letter-gift { grid-template-columns: 4rem 1fr; gap: 1rem; }
+    .letter .letter-gift strong { font-size: 1rem; }
+  }
+</style>

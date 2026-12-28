@@ -11,7 +11,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import BigLine from '../components/BigLine.astro';
 import Phrase from '../components/Phrase.astro';
 import NewsletterCard from '../components/common/NewsletterCard.astro';
-import { siteConfig } from '../config/siteConfig';
+
 
 const articles = (await getCollection('articles'))
   .filter((entry) => !entry.data.draft)
@@ -28,10 +28,10 @@ const breadcrumbJsonLd = {
 ---
 
 <BaseLayout
-  title="訂閱 Cab 的 AI 電子報｜AI 與 Claude Code 實戰經驗"
-  description={`Cab 的電子報。${siteConfig.newsletter.promise}${siteConfig.newsletter.cadence}`}
+  title="和 Cab 保持聯繫｜AI 電子報與 Claude Code 資源通知"
+  description={`留下 Email，接收 Cab 的新資源、作品或活動消息。沒有固定寄送時間，隨時可以退訂。`}
   image="/og/pages/subscribe.png"
-  imageAlt="訂閱 Cab 的電子報：AI 實戰經驗與資源分享"
+  imageAlt="和 Cab 保持聯繫"
   imageWidth={1200}
   imageHeight={630}
 >
@@ -44,7 +44,7 @@ const breadcrumbJsonLd = {
     </section>
     <section class="sheet sheet--ink half letter-who" aria-labelledby="letter-who">
       <div class="half__text">
-        <BigLine id="letter-who" text="寫信的人／【是我，Cab】" />
+        <BigLine id="letter-who" text="嗨，我是／【Cab】" />
         <p>工程師出身的 AI 講師，從農會推廣人員教到外商工程團隊，每天自己用 Claude Code 工作。</p>
         <a class="poster-more" href="/about/">我的經歷</a>
       </div>

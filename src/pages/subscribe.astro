@@ -9,10 +9,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SEO from '../components/SEO.astro';
 import NewsletterCard from '../components/common/NewsletterCard.astro';
 import { ArrowLeft } from '@lucide/astro';
-import { siteConfig } from '../config/siteConfig';
 
-const pageTitle = '訂閱 Cab 的 AI 電子報｜AI 與 Claude Code 實戰經驗 | CabLate';
-const pageDescription = `Cab 的電子報。${siteConfig.newsletter.promise}${siteConfig.newsletter.cadence}`;
+
+const pageTitle = '和 Cab 保持聯繫｜AI 電子報與 Claude Code 資源通知 | CabLate';
+const pageDescription = `留下 Email，接收 Cab 的新資源、作品或活動消息。沒有固定寄送時間，隨時可以退訂。`;
 ---
 
 <BaseLayout
@@ -26,7 +26,7 @@ const pageDescription = `Cab 的電子報。${siteConfig.newsletter.promise}${si
     title={pageTitle}
     description={pageDescription}
     image="/og/pages/subscribe.png"
-    imageAlt="訂閱 Cab 的電子報：AI 實戰經驗與資源分享"
+    imageAlt="和 Cab 保持聯繫"
     imageWidth={1200}
     imageHeight={630}
     canonicalPath="/newsletter/"

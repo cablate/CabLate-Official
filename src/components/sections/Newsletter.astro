@@ -6,12 +6,12 @@ import { siteConfig } from '../../config/siteConfig';
 
 <section class="newsletter-section" id="newsletter" aria-labelledby="newsletter-title">
   <div class="newsletter-text">
-    <BigLine id="newsletter-title" text="有新做法，／【就寄給你】" />
+    <BigLine id="newsletter-title" text="和我／【保持聯繫】" />
     <p class="newsletter-copy">{siteConfig.newsletter.promise}{siteConfig.newsletter.cadence}</p>
   </div>
 
   <div class="newsletter-form">
-    <KitForm />
+    <KitForm submitLabel="留下 Email" />
     <p class="newsletter-note">資料怎麼用寫在<a href="/privacy/">隱私權政策</a></p>
   </div>
 </section>
